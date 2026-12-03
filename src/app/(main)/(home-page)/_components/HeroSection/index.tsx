@@ -24,10 +24,10 @@ const HeroSection = () => {
   const desktop = getImageProps({ src: bg_hero_tablet, alt: '', sizes: '(min-width: 1440px) 767px, 492px' }).props;
   const mobile = getImageProps({ src: bg_hero, alt: '', sizes: '314px', loading: 'eager', fetchPriority: 'high' }).props;
   return (
-    <Section className="pt-[80px] md:pt-[124px] xl:pt-[100px]">
+    <Section className="pt-[113px]">
       <Container>
-        <div className="relative h-auto pt-[132px] pb-[170px] md:pb-[149px] xl:pt-[195px] xl:pb-[294px]">
-          <picture className="absolute -z-[1] -right-4 top-[105px] w-[314px] md:-right-8 md:top-[56px] md:w-[492px] xl:w-[767px] xl:right-0 xl:top-[104px]">
+        <div className="relative h-auto pt-[132px] pb-[178px] xl:pt-[195px] xl:pb-[294px]">
+          <picture className="absolute -z-[1] -right-4 top-[72px] w-[314px] md:-right-8 md:top-[76px] md:w-[492px] xl:w-[767px] xl:right-0 xl:top-10">
             <source media="(min-width: 768px)" srcSet={desktop.srcSet} sizes={desktop.sizes} />
             <img {...mobile} alt="" className="h-auto w-full" />
           </picture>
@@ -35,29 +35,29 @@ const HeroSection = () => {
             text="Надійні продавці поруч з домом"
             uName="Тамара"
             avatar={av_tamara}
-            styleSetting="z-[3] top-[473px] right-0 md:top-[444px] md:flex xl:flex xl:top-[618px] xl:right-[167px]"
+            styleSetting="z-[3] top-[483px] right-0 md:top-[450px] md:flex xl:flex xl:top-[618px] xl:right-[167px]"
           />
           <Response
             text="Відмінна якість"
             uName="Аліна"
             avatar={av_alina}
-            styleSetting="hidden z-[3] top-[417px] right-[223px] md:flex md:top-[378px] md:right-[271px] xl:flex xl:top-[443px] xl:right-0"
+            styleSetting="hidden z-[3] top-[417px] right-[223px] md:flex xl:flex xl:top-[443px] xl:right-0"
           />
           <Response
             text="Лояльні ціни"
             uName="Матвій"
             avatar={av_matvij}
-            styleSetting="hidden top-[40px] right-0 -z-[3] md:flex md:top-[26px] xl:flex xl:top-[220px] xl:z-[0]"
+            styleSetting="hidden top-[40px] right-0 -z-[3] md:flex xl:flex xl:top-[220px] xl:z-[0]"
             reverse={'xl:flex-row-reverse'}
           />
           <CommonRating />
           <div className="w-fit">
             <Ellipse settings="bg-[#89C0ED] w-2.5 h-2.5 top-[62px] left-[35px] md:max-xl:hidden xl:w-2 xl:h-2 xl:block xl:bg-[#FFCC80] xl:top-[123px] xl:left-[331px]" />
             <Ellipse settings="bg-[#D3DADF] w-3 h-3 top-[16px] left-[292px] md:max-xl:hidden xl:w-4 xl:h-4 xl:block xl:bg-[#FFCC80] xl:top-[96px] xl:left-[696px]" />
-            <Ellipse settings="bg-[#D3DADF] w-3 h-3 top-[16px] left-[295px] md:bg-[#FFDE9D] md:w-3.5 md:h-3.5 md:top-[132px] md:left-[708px] xl:w-3 xl:h-3 xl:bg-[#FFCC80] xl:top-[24px] xl:left-[1095px]" />
+            <Ellipse settings="bg-[#D3DADF] w-3 h-3 top-[16px] left-[295px] md:bg-[#FFDE9D] md:w-3.5 md:h-3.5 md:top-[156px] md:left-[740px] xl:w-3 xl:h-3 xl:bg-[#FFCC80] xl:top-[24px] xl:left-[1095px]" />
             <Ellipse settings="bg-[#F9E9CA] w-4 h-4 top-[92px] left-[179px] opacity-60 md:max-xl:hidden xl:w-5 xl:h-5 xl:block xl:bg-[#BBDEFB] xl:top-[44px] xl:left-[1233px]" />
             <Ellipse settings="bg-[#F9E9CA] w-4 h-[16px] top-[557px] left-[165px] md:bg-[#FFDE9D] md:w-3.5 md:h-3.5 md:top-[44px] md:left-[50px] xl:w-5 xl:h-5 xl:bg-[#BBDEFB] xl:top-[316px] xl:left-[604px]" />
-            <Ellipse settings="bg-[#98CFFC] w-2 h-2 top-[522px] left-[44px] md:w-2.5 md:h-2.5 md:top-[78px] md:left-[446px] xl:w-5 xl:h-5 xl:bg-[#BBDEFB] xl:top-[661px] xl:left-[37px]" />
+            <Ellipse settings="bg-[#98CFFC] w-2 h-2 top-[522px] left-[44px] md:w-2.5 md:h-2.5 md:top-[102px] md:left-[446px] xl:w-5 xl:h-5 xl:bg-[#BBDEFB] xl:top-[661px] xl:left-[37px]" />
             <Ellipse settings="bg-[#98CFFC] w-2 h-2 top-[522px] left-[47px] md:h-3.5 md:w-3.5 md:top-[24px] md:left-[676px] xl:w-2 xl:h-2 xl:bg-[#FFCC80] xl:top-[593px] xl:left-[217px]" />
             <Ellipse settings="hidden bg-[#FFCC80] w-5 h-5 top-[649px] right-[27px] xl:block" />
             <ColorSpot />

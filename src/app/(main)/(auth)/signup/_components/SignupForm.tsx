@@ -66,13 +66,13 @@ export default function SignupForm() {
 
   return (
     <>
-      <Section className="px-4 pt-1 pb-[80px] md:px-8 md:pt-[38px] xl:px-0 xl:py-[98px]">
+      <Section className="py-[80px] md:pt-[38px] xl:py-[98px]">
         <FormHeading
           heading="Реєстрація нового користувача"
           additionalText=""
         />
         <form
-          className="mx-auto mb-6 flex max-w-[410px] flex-col gap-5"
+          className="flex flex-col max-w-[400px] mx-auto mb-6 gap-5"
           onSubmit={formik.handleSubmit}
         >
           <FormInput
@@ -125,21 +125,21 @@ export default function SignupForm() {
             </span>
           </a>
 
-          <div className="mx-auto w-[179px] text-white md:w-[188px] md:text-base sm:text-sm">
-            <OrangeButton type="submit" cssSettings="w-full">
+          <div className="text-white md:text-base sm:text-sm">
+            <OrangeButton type="submit" cssSettings=" mx-auto">
               Зареєструватися
             </OrangeButton>
           </div>
         </form>
 
-        <p className="pb-3 text-center sm:text-sm md:pb-10">
+        <p className="text-center pb-3 sm:text-sm">
           Або увійдіть за допомогою:
         </p>
-        <div className="flex justify-center pb-3 md:pb-10">
+        <div className="flex justify-center pb-3">
           <GoogleSignInIcon />
         </div>
 
-        <div className="flex items-baseline justify-center">
+        <div className="flex justify-center pb-7 items-baseline">
           <p className="pr-6">Маєте профіль?</p>
 
           <Link href={signinPage} className="text-blue-90 text-sm">

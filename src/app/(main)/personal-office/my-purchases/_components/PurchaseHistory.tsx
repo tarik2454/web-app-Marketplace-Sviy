@@ -53,7 +53,7 @@ export default function PurchaseHistory() {
   };
 
   return (
-    <div className="pt-8 pb-8 md:pt-10 xl:pt-0">
+    <div className="max-xl:pt-8 pb-8">
       <form role="search" onSubmit={handleSearch} className="mb-5 flex min-w-0 items-center rounded-[20px] border border-blue-500 px-3 py-2">
         <input
           aria-label="Пошук у покупках"

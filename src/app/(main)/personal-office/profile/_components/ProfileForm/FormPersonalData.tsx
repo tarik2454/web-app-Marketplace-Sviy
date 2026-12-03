@@ -86,7 +86,7 @@ export default function FormPersonalData() {
 
   return (
     <div className="pb-2 md:pb-0">
-      <h3 className="mb-6 text-xl leading-8 md:mb-10 md:text-2xl md:leading-[1.6] xl:mb-10">Персональні дані</h3>
+      <h3 className="text-2xl xl:mb-7 md:mb-10 mb-6">Персональні дані</h3>
 
       <form
         className="flex flex-col gap-8 md:gap-10"

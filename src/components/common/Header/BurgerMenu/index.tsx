@@ -39,7 +39,7 @@ export default function BurgerMenu({
     <div
       className={twMerge(
         display,
-        `fixed inset-0 z-10 w-full overflow-y-auto bg-neutral-50 py-5 md:hidden`
+        `md:hidden w-full py-5 bg-neutral-50 fixed inset-0 z-10`
       )}
     >
       <Container>
@@ -52,7 +52,7 @@ export default function BurgerMenu({
 
         <nav>
           <Cabinet setDisplayMenu={setDisplayMenu} />
-          <div className="-mx-4 my-5 border-y py-5">
+          <div className="w-full max-w-[375px] py-5 border-y-2 absolute top-[158px] left-[50%] -translate-x-2/4">
             <div className="px-4 py-2.5 bg-white">
               <CatalogueButton
                 catalogueClick={() => setDisplayCategories('block')}

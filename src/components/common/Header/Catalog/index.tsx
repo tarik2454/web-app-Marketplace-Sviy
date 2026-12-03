@@ -28,52 +28,54 @@ export default function Catalog({
   error,
   onRetry,
 }: CatalogProps) {
-  const stylesCatalog = 'absolute inset-x-0 top-0 z-20 mx-auto h-full overflow-y-auto bg-neutral-50 shadow-default md:top-[var(--header-height)] md:h-[584px] md:max-h-[calc(100dvh-var(--header-height))] md:w-[calc(100%-64px)] md:max-w-[1280px] md:rounded-b-default xl:w-[calc(100%-160px)]';
+  const stylesCatalog = `w-full md:w-[704px] xl:w-[1280px] h-full md:h-[80vh] my-0 mx-auto bg-neutral-50 md:rounded-br-default md:rounded-bl-default shadow-[2px_2px_12px_0_rgba(186,186,186,0.40)] absolute top-0 md:top-[113px] left-[50%] z-20 -translate-x-2/4`;
 
   return (
     <div className={`${displayCategories} ${stylesCatalog}`}>
-      <div className="border-b py-5 md:hidden">
-        <Container>
-          <div className="flex items-center justify-between">
-            <p className="text-xl">Категорії товарів</p>
-            <CloseButton
-              closeButtonClick={closeButtonClick}
-              closeCatalogClick={closeCatalogClick}
-            />
-          </div>
-        </Container>
-      </div>
+      <div className="h-full md:h-[80vh] overflow-y-auto">
+        <div className="xl:hidden py-5 border-b-2">
+          <Container>
+            <div className="flex items-center justify-between">
+              <p className="text-xl">Категорії товарів</p>
+              <CloseButton
+                closeButtonClick={closeButtonClick}
+                closeCatalogClick={closeCatalogClick}
+              />
+            </div>
+          </Container>
+        </div>
 
-      <nav className="py-5 md:px-10 md:py-4">
-        <Link className="block px-4 py-2 text-blue-700" href="/catalogue" onClick={onNavigate}>Увесь каталог</Link>
-        {isLoading && (
-          <p className="px-4 py-2 text-gray-600" role="status">
-            Завантажуємо категорії…
-          </p>
-        )}
-        {error && (
-          <div className="flex flex-wrap items-center gap-3 px-4 py-2" role="alert">
-            <p className="text-red-700">{error}</p>
-            {onRetry && (
-              <button
-                type="button"
-                className="text-blue-800 underline"
-                onClick={onRetry}
-              >
-                Спробувати ще раз
-              </button>
-            )}
-          </div>
-        )}
-        {!isLoading && !error && catalogData.length === 0 && (
-          <p className="px-4 py-2 text-gray-600" role="status">
-            Категорій поки немає.
-          </p>
-        )}
-        <ul className="relative md:w-1/3">
-          {catalogData.map(category => <CatalogItem category={category} key={category.id} onNavigate={onNavigate} />)}
-        </ul>
-      </nav>
+        <nav className="max-w-[375px] my-0 mx-auto md:mx-0 py-5 md:w-full md:px-8 md:py-4">
+          <Link className="block px-4 py-2 text-blue-700" href="/catalogue" onClick={onNavigate}>Увесь каталог</Link>
+          {isLoading && (
+            <p className="px-4 py-2 text-gray-600" role="status">
+              Завантажуємо категорії…
+            </p>
+          )}
+          {error && (
+            <div className="flex flex-wrap items-center gap-3 px-4 py-2" role="alert">
+              <p className="text-red-700">{error}</p>
+              {onRetry && (
+                <button
+                  type="button"
+                  className="text-blue-800 underline"
+                  onClick={onRetry}
+                >
+                  Спробувати ще раз
+                </button>
+              )}
+            </div>
+          )}
+          {!isLoading && !error && catalogData.length === 0 && (
+            <p className="px-4 py-2 text-gray-600" role="status">
+              Категорій поки немає.
+            </p>
+          )}
+          <ul>
+            {catalogData.map(category => <CatalogItem category={category} key={category.id} onNavigate={onNavigate} />)}
+          </ul>
+        </nav>
+      </div>
     </div>
   );
 }

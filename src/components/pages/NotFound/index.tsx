@@ -8,14 +8,8 @@ export const metadata: Metadata = {
 
 export default function NotFoundPage() {
   return (
-    <div className="relative isolate overflow-clip bg-white md:bg-neutral-50 xl:bg-white">
-      <PageWrapper
-        breadcrumbCurrentPage="Сторінку не знайдено"
-        colorSpotClassName="-top-[436px] xl:-top-[436px]"
-        breadcrumbClassName="mt-4 md:mt-10"
-      >
-        <NotFoundContent />
-      </PageWrapper>
-    </div>
+    <PageWrapper breadcrumbCurrentPage="Сторінку не знайдено">
+      <NotFoundContent />
+    </PageWrapper>
   );
 }

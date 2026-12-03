@@ -12,7 +12,7 @@ export default function Logo({ placement }: { placement: 'header' | 'footer' }) 
   const alt = 'Свій — на головну';
   const fallback = getImageProps({ src: mobile, alt }).props;
   return (
-    <Link href="/" className={placement === 'footer' ? 'xl:ml-2 xl:mt-1' : undefined}>
+    <Link href="/">
       <picture>
         <source media="(min-width: 1440px)" width={desktop.width} height={desktop.height}
           srcSet={getImageProps({ src: desktop, alt }).props.srcSet} />

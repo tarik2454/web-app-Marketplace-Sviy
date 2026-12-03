@@ -1,7 +1,6 @@
 'use client';
 
 import type { ButtonHTMLAttributes } from 'react';
-import { twMerge } from 'tailwind-merge';
 
 type Props = Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'onClick'> & {
   cssSettings?: string;
@@ -18,11 +17,11 @@ export default function BlueBorderButton({
   return (
     <button
       type={type}
-      className={twMerge(
-        'flex h-[38px] items-center justify-center rounded-default border border-blue-700 px-4 text-sm text-blue-700 transition-colors hover:bg-blue-700 hover:text-white md:px-8 xl:text-base',
-        smallButton ? 'xl:h-[46px]' : 'xl:h-[58px]',
-        cssSettings
-      )}
+      className={`flex justify-center items-center text-blue-900 border-solid border-2 border-blue-900 px-[15px] md:px-[32px] text-sm md:text-base rounded-[20px] md:py-3 md:leading-[1.6] hover:bg-blue-900 hover:text-white active:bg-blue-900 transition-all ${cssSettings} ${
+        smallButton
+          ? 'py-[8px] xl:py-[7px] md:py-1'
+          : 'md:py-2 py-[10px] xl:py-[16px]'
+      }`}
       onClick={onClick}
     >
       {children}

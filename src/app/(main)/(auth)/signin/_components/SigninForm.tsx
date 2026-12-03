@@ -60,50 +60,46 @@ export default function SigninForm() {
 
   return (
     <>
-      <Section className="px-4 pt-[29px] pb-[80px] md:px-8 md:pt-[38px] xl:px-0 xl:py-[98px]">
+      <Section className="py-[80px] md:pt-[38px] xl:py-[98px]">
         <FormHeading
           heading="Увійти в акаунт"
           additionalText="Увійдіть, щоб мати можливість додавати товари до обраного та бачити свої замовлення."
         />
         <form
-          className="mx-auto flex max-w-[410px] flex-col"
+          className="flex flex-col max-w-[400px] mx-auto gap-5"
           onSubmit={formik.handleSubmit}
         >
-          <div className="flex flex-col gap-4 md:gap-5">
-            <FormInput
-              formik={formik}
-              name="email"
-              label={'Електронна пошта'}
-              inputType="email"
-              autoComplete="email"
-            />
-            <FormInput
-              formik={formik}
-              name="password"
-              label={'Пароль'}
-              inputType="password"
-              autoComplete="current-password"
-            />
-          </div>
-          <div className="mt-3 flex h-7 items-center justify-end md:mt-4">
-            <Link href={signinForgotPage} className="text-sm text-blue-900">
-              Нагадати пароль
-            </Link>
+          <FormInput
+            formik={formik}
+            name="email"
+            label={'Електронна пошта'}
+            inputType="email"
+            autoComplete="email"
+          />
+          <FormInput
+            formik={formik}
+            name="password"
+            label={'Пароль'}
+            inputType="password"
+            autoComplete="current-password"
+          />
+          <div className="flex justify-end items-center">
+          <Link href={signinForgotPage} className="text-blue-900 text-sm">
+            Нагадати пароль
+          </Link>
           </div>
 
-          <div className="mx-auto mt-6 w-[110px] pb-6 text-white md:mt-10 md:w-[112px] md:pb-10 md:text-base sm:text-sm">
-            <OrangeButton cssSettings="w-full" type="submit">
-              Увійти
-            </OrangeButton>
+          <div className="w-28 mt-10 mx-auto pb-6 text-white md:text-base sm:text-sm">
+            <OrangeButton type="submit">Увійти</OrangeButton>
           </div>
         </form>
 
-        <p className="pb-6 text-center text-sm md:pb-10">Або увійдіть за допомогою:</p>
-        <div className="flex justify-center pb-6 md:pb-10">
+        <p className="text-center pb-3 text-sm">Або увійдіть за допомогою:</p>
+        <div className="flex justify-center pb-3">
           <GoogleSignInIcon />
         </div>
 
-        <div className="flex items-baseline justify-center">
+        <div className="flex justify-center items-baseline pb-7">
           <p className="pr-6 ">Немає профілю?</p>
           <Link href={signupPage} className="text-blue-90 text-sm">
             Зареєструйся

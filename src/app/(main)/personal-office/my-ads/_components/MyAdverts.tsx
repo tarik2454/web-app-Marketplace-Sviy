@@ -48,9 +48,9 @@ function MyAdsResults({ query, onPageChange }: { query: Query; onPageChange: (pa
     <>
       <p className="mb-5">Всього: {result.count}</p>
       {result.products.length === 0 && <p>Оголошень не знайдено.</p>}
-      <ul className="flex flex-col gap-2 md:gap-5">
+      <ul className="flex flex-col gap-5">
         {result.products.map(product => (
-          <li key={product.id} className="flex min-h-[180px] flex-col justify-center rounded-default bg-white p-5 shadow-sm md:min-h-[104px]">
+          <li key={product.id} className="rounded-default bg-white p-5 shadow-sm">
             <Link href={'/product-card/' + product.id} className="text-lg text-blue-700 underline">{product.name}</Link>
             <p>{product.price} {CURRENCY_SYMBOL}</p>
             {product.location && <p className="text-gray-600">{product.location}</p>}
@@ -72,7 +72,7 @@ export default function MyAdverts() {
   const [query, setQuery] = useState<Query>({ page: 1, pageSize: DEFAULT_PRODUCT_PAGE_SIZE, q: '', sort: 'newest' });
 
   return (
-    <div className="py-8 md:py-0">
+    <div className="py-8 xl:py-0">
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <form role="search" className="flex flex-1 items-center gap-2" onSubmit={event => {
           event.preventDefault();

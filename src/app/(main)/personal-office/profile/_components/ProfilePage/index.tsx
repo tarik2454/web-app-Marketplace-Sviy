@@ -5,7 +5,7 @@ export function ProfilePage() {
   return (
     <PersonalOfficeScreen
       title="Мої дані"
-      breadcrumbClassName="mb-10 md:mb-[38px] xl:mb-[98px]"
+      breadcrumbClassName="xl:mb-[98px] md:mb-[38px] mb-[47px]"
       titleClassName="hidden xl:text-[40px] xl:block xl:mb-[88px]"
     >
       <ProfileForm />

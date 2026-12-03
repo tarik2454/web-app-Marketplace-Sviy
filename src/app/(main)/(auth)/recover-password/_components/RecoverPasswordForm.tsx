@@ -94,16 +94,13 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
   };
 
   return (
-    <Section className="px-4 pt-6 pb-[80px] md:px-8 md:pt-[38px] xl:px-0 xl:py-[98px]">
+    <Section className="py-[80px] md:pt-[38px] xl:py-[98px]">
       <FormHeading
         heading="Встановити новий пароль"
         additionalText="Для підтвердження вашої особи введіть адресу електронної пошти та 8-значний код із листа."
-        additionalTextClassName="text-base leading-[26px]"
-        headingClassName="text-2xl leading-[38px]"
-        headingGapClassName="md:gap-6"
       />
       <form
-        className="mx-auto flex max-w-[410px] flex-col justify-center"
+        className="flex flex-col justify-center max-w-[400px] mx-auto"
         onSubmit={formik.handleSubmit}
       >
         {!initialEmail.trim() && (
@@ -130,7 +127,7 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
         </div>
 
         <button
-          className="mb-5 flex h-7 items-center justify-start pl-4 text-sm leading-tight text-blue-90 disabled:opacity-50"
+          className="flex justify-start text-sm leading-tight text-blue-90 pl-5 pb-5 disabled:opacity-50"
           disabled={
             !formik.values.email.trim() ||
             Boolean(formik.errors.email) ||
@@ -152,15 +149,13 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
           />
         </div>
 
-        <p className="pt-2 text-xs leading-[17px] text-blue-900 md:pt-0">
+        <p className="text-xs text-blue-900 pt-4">
           Пароль повинен мати мінімум 8 символів. Для надійності пароля додайте
           великі, малі літери та цифри.
         </p>
 
-        <div className="mx-auto mt-6 flex w-[151px] justify-center text-white md:mt-10 md:w-[161px] md:text-base sm:text-sm">
-          <OrangeButton cssSettings="w-full" type="submit">
-            Підтвердити
-          </OrangeButton>
+        <div className="w-28 mt-10 mx-auto pb-6 flex justify-center text-white md:text-base sm:text-sm">
+          <OrangeButton type="submit">Підтвердити</OrangeButton>
         </div>
       </form>
       {isFormSubmitted && showModal && (

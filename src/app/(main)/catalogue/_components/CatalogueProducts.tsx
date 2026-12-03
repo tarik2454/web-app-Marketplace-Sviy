@@ -307,7 +307,7 @@ function CatalogueProductsContent() {
                 currentPage={effectivePage - 1}
                 isPageData={true}
                 onPageChange={page => updateQuery({ page: String(page + 1) }, false)}
-                styleUl="mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-x-6 xl:gap-y-10"
+                styleUl="mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-6"
                 renderItemLi={product => <Card key={product.id} product={product} />}
                 pageCount={pageCount}
               />

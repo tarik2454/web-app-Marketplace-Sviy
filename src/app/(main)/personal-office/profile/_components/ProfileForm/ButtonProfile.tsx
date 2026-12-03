@@ -14,11 +14,11 @@ export default function ButtonProfile({
   handleDeleteProfileButton,
 }: ButtonProfileProps) {
   return (
-    <div className="flex flex-col gap-4 text-nowrap sm:flex-row md:gap-6 xl:flex-row">
+    <div className="flex xl:flex-row md:flex-row sm:flex-row flex-col gap-6 text-nowrap">
       <OrangeButton
         onClick={handleUpdateProfileButton}
         type="submit"
-        cssSettings="text-white md:h-[38px] md:py-0 md:max-w-[159px] xl:h-[58px] xl:py-0 xl:max-w-[167px]"
+        cssSettings="text-white md:max-w-[159px] xl:max-w-[167px]"
       >
         Зберегти дані
       </OrangeButton>

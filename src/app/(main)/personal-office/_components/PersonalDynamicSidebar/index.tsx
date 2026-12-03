@@ -30,7 +30,7 @@ const sections = [
   { path: 'reviews', title: 'Відгуки', Icon: MessageIcon },
 ] as const;
 
-const itemClass = 'flex w-full items-center gap-5 px-4 py-5 text-xl hover:bg-blue-200 xl:col-start-1';
+const itemClass = 'flex w-full items-center gap-5 px-4 py-4 text-xl hover:bg-blue-200 xl:col-start-1';
 
 export default function PersonalDynamicSidebar({ children }: { children: ReactNode }) {
   const pathname = usePathname();

@@ -35,8 +35,8 @@ export default function Cabinet({ setDisplayMenu }: Props) {
   };
 
   return (
-    <div className="flex items-center gap-4">
-      <div className="grid size-[58px] shrink-0 place-items-center rounded-circle bg-blue-200">
+    <div className="flex gap-4 mb-[124px]">
+      <div className="p-4 bg-blue-200 border-2 rounded-circle border-transparent">
         <UserIcon width={32} height={32} />
       </div>
       <div>
