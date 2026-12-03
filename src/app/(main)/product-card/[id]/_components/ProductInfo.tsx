@@ -9,7 +9,7 @@ export default function ProductInfo({ product }: { product: Product }) {
   return (
     <Section className="pt-[42px] md:pt-[88px] xl:pt-[98px]">
       <Container>
-        <div className="grid items-start gap-6 md:grid-cols-2 xl:items-stretch">
+        <div className="grid items-start gap-[30px] md:grid-cols-2 md:gap-4 xl:gap-6 xl:items-stretch">
           <SliderInfo product={product} />
           <ProductDetails product={product} />
         </div>

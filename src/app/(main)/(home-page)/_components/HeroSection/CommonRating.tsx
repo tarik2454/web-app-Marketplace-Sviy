@@ -12,15 +12,12 @@ const CommonRating = () => {
   return (
     <div className="hidden absolute top-[557px] left-[577px]  flex-col items-center justify-center gap-2 w-fit h-fit px-4 py-3 bg-white rounded-default xl:flex">
       <div className="flex">
-        {avatarsArr.map((img, index) => (
+        {avatarsArr.map((img) => (
           <Image
-            key={index}
-            className={
-              'block rounded-[100%] w-[40px] h-[40px]' +
-              (index > 0 ? '-mr-[4px]' : '')
-            }
+            key={img.src}
+            className="block size-10 rounded-full [&:not(:first-child)]:-ml-1"
             src={img}
-            alt={`User number ${index}`}
+            alt=""
           />
         ))}
       </div>

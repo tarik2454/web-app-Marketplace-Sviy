@@ -98,8 +98,7 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
       <FormHeading
         heading="Встановити новий пароль"
         additionalText="Для підтвердження вашої особи введіть адресу електронної пошти та 8-значний код із листа."
-        additionalTextClassName="text-base leading-[26px]"
-        headingClassName="text-2xl leading-[38px]"
+        headingClassName="leading-[38px]"
         headingGapClassName="md:gap-6"
       />
       <form

@@ -11,7 +11,7 @@ export default function RecentlyViewed({
   excludeProductId?: number;
 }) {
   return (
-    <Section className={'pb-20 md:pb-[104px] xl:pb-[164px]'}>
+    <Section className="pt-20 pb-20 md:pt-[104px] md:pb-[104px] xl:pt-[164px] xl:pb-[164px]">
       <Container>
         <SectionTitle name="Переглянуті раніше" />
         <RecentlyViewedList excludeProductId={excludeProductId} />

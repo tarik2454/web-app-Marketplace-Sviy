@@ -16,10 +16,13 @@ export default function Marketing() {
   };
 
   return (
-    <Section className="mb-20 md:mb-[104px]">
+    <Section className="pt-[84px] mb-20 md:pt-[78px] md:mb-[104px] xl:pt-[138px] xl:mb-[164px]">
       <Container>
         <MarketingTextBlock />
-        <OrangeButton onClick={handleOrderAdClick}>
+        <OrangeButton
+          onClick={handleOrderAdClick}
+          cssSettings="md:py-[10px] md:text-sm md:leading-[18px] xl:py-4 xl:text-base xl:leading-[25.6px]"
+        >
           <span className="text-white text-sm xl:text-base">
             Замовити рекламу
           </span>

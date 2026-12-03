@@ -90,7 +90,7 @@ export default function SellerCatalog({ sellerId }: { sellerId: number }) {
             {products.length === 0 ? (
               <p>У цього продавця поки немає оголошень.</p>
             ) : (
-              <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-x-6 xl:gap-y-10">
+              <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-4 md:gap-y-6 xl:grid-cols-3 xl:gap-x-6 xl:gap-y-10">
                 {products.map(product => (
                   <li key={product.id} className="flex justify-center md:justify-start">
                     <Card product={product} />

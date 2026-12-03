@@ -3,13 +3,11 @@ import { twMerge } from 'tailwind-merge';
 export default function FormHeading({
   heading,
   additionalText,
-  additionalTextClassName,
   headingClassName,
   headingGapClassName,
 }: {
   heading: string;
   additionalText?: string;
-  additionalTextClassName?: string;
   headingClassName?: string;
   headingGapClassName?: string;
 }) {
@@ -27,10 +25,7 @@ export default function FormHeading({
         )}>
           {heading}
         </h1>
-        <p className={twMerge(
-          'text-center font-lato text-sm font-normal leading-5 text-neutral-800',
-          additionalTextClassName
-        )}>
+        <p className="text-center text-neutral-800 text-sm font-normal font-lato leading-snug">
           {additionalText}
         </p>
       </div>

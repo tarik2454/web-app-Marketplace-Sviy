@@ -15,7 +15,7 @@ export default function SellerProducts({
   if (sellerId === undefined) return null;
 
   return (
-    <Section>
+    <Section className="pt-[92px] md:pt-[104px] xl:pt-[164px]">
       <Container>
         <SectionTitle name="Інші оголошення продавця" />
         <SellerProductsList

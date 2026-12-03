@@ -22,12 +22,12 @@ import Link from 'next/link';
 
 const HeroSection = () => {
   const desktop = getImageProps({ src: bg_hero_tablet, alt: '', sizes: '(min-width: 1440px) 767px, 492px' }).props;
-  const mobile = getImageProps({ src: bg_hero, alt: '', sizes: '314px', loading: 'eager', fetchPriority: 'high' }).props;
+  const mobile = getImageProps({ src: bg_hero, alt: '', sizes: '331px', loading: 'eager', fetchPriority: 'high' }).props;
   return (
-    <Section className="pt-[80px] md:pt-[124px] xl:pt-[100px]">
+    <Section className="overflow-x-clip pt-[80px] md:pt-[124px] xl:pt-[100px]">
       <Container>
         <div className="relative h-auto pt-[132px] pb-[170px] md:pb-[149px] xl:pt-[195px] xl:pb-[294px]">
-          <picture className="absolute -z-[1] -right-4 top-[105px] w-[314px] md:-right-8 md:top-[56px] md:w-[492px] xl:w-[767px] xl:right-0 xl:top-[104px]">
+          <picture className="absolute -z-[1] -right-4 top-[51px] w-[331px] md:right-0 md:top-[23px] md:w-[492px] xl:right-0 xl:-top-[31px] xl:w-[767px]">
             <source media="(min-width: 768px)" srcSet={desktop.srcSet} sizes={desktop.sizes} />
             <img {...mobile} alt="" className="h-auto w-full" />
           </picture>
@@ -68,18 +68,18 @@ const HeroSection = () => {
               <CurvedArrowLeftIcon />
             </span>
             <div className="px-3 py-4 rounded-[20px] w-[185px] bg-[#FFFFFF32] backdrop-blur-[3px] mb-8 md:w-[403px] md:bg-transparent md:backdrop-blur-[0px] md:p-0 md:mb-10 xl:w-[634px] xl:mb-14">
-              <h1 className="text-[#103756] font-lora text-[40px] font-semibold md:text-[56px] md:mb-8 xl:text-[88px]">
+              <h1 className="text-[#103756] font-lora text-[40px] mb-4 font-semibold leading-[1.275] md:mb-8 md:text-[56px] md:leading-[1.28] xl:text-[88px] xl:leading-[1.2]">
                 Купуй місцеве
               </h1>
-              <p className="text-[#010031] text-[14px] font-lora font-normal md:w-[343px] md:text-[24px] xl:w-[100%]">
+              <p className="text-[#010031] font-lora text-sm font-normal leading-5 md:w-[343px] md:text-2xl md:leading-[38px] xl:w-full">
                 Українська продукція від господинь у Львові
               </p>
             </div>
-            <div className="flex flex-col items-start gap-5 xl:flex-row xl:gap-6">
-              <Link href="/catalogue" className="rounded-default bg-gradient-to-r from-amber-500 to-orange-300 px-8 py-3 text-white shadow md:text-base xl:py-4">
+            <div className="flex flex-col items-start gap-5 md:gap-6 xl:flex-row">
+              <Link href="/catalogue" className="custom-box-shadow inline-flex min-h-[38px] items-center justify-center rounded-default bg-primary-action from-amber-500 to-orange-300 px-8 text-sm leading-[18px] text-white md:min-h-[50px] md:text-base xl:min-h-[58px]">
                 Обрати товар
               </Link>
-              <Link href="/personal-office/new-ad" className="group flex items-center gap-3 rounded-full px-[18px] py-3 hover:bg-blue-200">
+              <Link href="/personal-office/new-ad" className="group flex min-h-10 items-center gap-3 rounded-full px-[18px] text-sm hover:bg-blue-200 md:min-h-[52px] md:text-base xl:min-h-[58px]">
                 Продати товар
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-700 text-white transition-transform group-hover:rotate-[50deg]">
                   <ArrowUpRightIcon />
@@ -88,7 +88,7 @@ const HeroSection = () => {
             </div>
           </div>
         </div>
-        <ul className="flex gap-4 font-normal leading-[160%]">
+        <ul className="grid grid-cols-2 gap-4 font-normal xl:gap-6">
           <BottomListItem
             icon={<WheatIcon />}
             title="Українськи вироби"

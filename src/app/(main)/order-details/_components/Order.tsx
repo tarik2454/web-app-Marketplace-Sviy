@@ -260,23 +260,30 @@ export default function Order() {
           }}
         >
           {formik => (
-            <Form id="orderFormSubmit" className="xl:flex xl:items-start xl:gap-6">
-              <div className="min-w-0 flex-1 xl:max-w-[845px]">
-                <OrderCheckout formik={formik} />
-                <OrderListHeader />
-                <Delivery />
-                <OrderPaymentDetails />
-                {typeof formik.status === 'string' && (
-                  <p
-                    role="alert"
-                    data-testid="order-submit-error"
-                    className="mb-6 rounded-default border border-red-800 bg-white p-4 text-red-800"
-                  >
-                    {formik.status}
-                  </p>
-                )}
+            <Form
+              id="orderFormSubmit"
+              className="md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-[52px] xl:flex xl:items-start xl:gap-6"
+            >
+              <div className="md:contents xl:block xl:min-w-0 xl:max-w-[845px] xl:flex-1">
+                <div className="md:col-start-1 md:row-start-1">
+                  <OrderCheckout formik={formik} />
+                </div>
+                <div className="min-w-0 md:col-span-2 md:row-start-2 xl:col-span-1 xl:row-start-auto">
+                  <OrderListHeader />
+                  <Delivery />
+                  <OrderPaymentDetails />
+                  {typeof formik.status === 'string' && (
+                    <p
+                      role="alert"
+                      data-testid="order-submit-error"
+                      className="mb-6 rounded-default border border-red-800 bg-white p-4 text-red-800"
+                    >
+                      {formik.status}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="h-fit w-full xl:sticky xl:top-[137px] xl:w-[392px]">
+              <div className="h-fit w-full md:col-start-2 md:row-start-1 xl:sticky xl:top-[137px] xl:w-[411px]">
                 <OrderFinalPrice
                   itemsQuantity={itemCount}
                   totalPrice={subtotal}

@@ -17,7 +17,7 @@ export default function TabMenu({ product }: { product: Product }) {
   };
 
   return (
-    <Section>
+    <Section className="pt-10 md:pt-10 xl:pt-[164px]">
       <Container>
         <div>
           <ul className="flex gap-[2px] mb-6 xl:mb-12 md:mb-10">

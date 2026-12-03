@@ -46,7 +46,6 @@ export default function SigninForgotForm() {
       <FormHeading
         heading="Забули свій пароль"
         additionalText="Нічого страшного! Заповніть свою електронну адресу, і ми надішлемо вам"
-        additionalTextClassName="text-base leading-[26px]"
         headingGapClassName="md:gap-4"
       />
       <form

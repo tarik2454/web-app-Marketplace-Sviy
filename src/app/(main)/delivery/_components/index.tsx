@@ -6,7 +6,7 @@ export default function DeliveryPage() {
   return (
     <PageWrapper
       title="Доставка та оплата"
-      breadcrumbClassName="mb-[44px] md:mb-[98px]"
+      breadcrumbClassName="mt-4 mb-[44px] md:mb-[98px]"
       titleClassName="visually-hidden"
     >
       <DeliveryInfo />

@@ -6,7 +6,7 @@ import React from 'react'
 export default function DeliveryInfo() {
   return (
     <Section className={
-        'pt-0 md:pt-0 xl:pt-0 pb-[80px] md:pb-[88px]  xl:pb-[88px] xl:text-xl md:text-xl text-base'
+        'pt-0 md:pt-0 xl:pt-0 pb-[60px] md:pb-[48px] xl:text-xl md:text-xl text-base'
       }>
       <Container>
       <SectionTitle name={'Доставка'} className="mb-5 xl:mb-10 md:mb-10"/>

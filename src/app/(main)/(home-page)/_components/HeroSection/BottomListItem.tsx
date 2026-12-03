@@ -8,13 +8,13 @@ type Props = {
 
 const BottomListItem = ({ icon, title, text }: Props) => {
   return (
-    <li className="flex flex-col justify-center items-center gap-4 px-3 py-[10px] rounded-default bg-white shadow-[2px_2px_12px_0px_rgba(186, 186, 186, 0.12)] md:py-6 md:px-[76px] xl:flex-row xl:gap-6 xl:py-8">
-      <div className="w-10 h-10 md:min-w-[72px] md:min-h-[72px] md:mb-4 xl:mb-0">
+    <li className="flex min-h-[234px] flex-col items-center justify-center gap-4 rounded-default bg-white px-3 py-2.5 shadow-default md:min-h-[251px] md:px-12 md:py-6 xl:min-h-[168px] xl:flex-row xl:gap-6 xl:px-12 xl:py-8">
+      <div className="size-10 shrink-0 [&>svg]:size-full md:size-[72px]">
         {icon}
       </div>
-      <div className="flex gap-4 flex-col xl:gap-5">
+      <div className="flex flex-col gap-3 xl:gap-5">
         <h3 className="text-center xl:text-start xl:text-[20px]">{title}</h3>
-        <p className="text-center text-[14px] md:text-[12px] xl:text-start xl:text-[16px]">
+        <p className="text-center text-sm leading-5 md:text-xs xl:text-start xl:text-base">
           {text}
         </p>
       </div>

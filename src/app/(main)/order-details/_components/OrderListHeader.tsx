@@ -17,7 +17,7 @@ export default function OrderListHeader() {
       <h3 id="checkout-items-title" className="mb-6 text-xl md:text-2xl">
         Товари замовлення
       </h3>
-      <CartItems />
+      <CartItems variant="checkout" />
       <div className="mt-5 flex justify-between border-t border-neutral-400 pt-4 font-medium">
         <p>Разом за {itemCount} товар(и)</p>
         <p data-testid="checkout-subtotal">

@@ -18,13 +18,13 @@ export default function ProductImage({
   const size = thumbnail
     ? 'h-full w-full'
     : detail
-      ? 'aspect-square w-full max-w-[520px] xl:h-[505px] xl:aspect-auto'
+      ? 'h-[333px] w-full max-w-[520px] md:h-[326px] xl:h-[505px]'
       : 'h-[216px] w-full';
   const imageSizes = thumbnail
-    ? '(min-width: 1280px) 84px, 64px'
+    ? '(min-width: 1440px) 84px, 64px'
     : detail
-      ? '(max-width: 552px) calc(100vw - 32px), 520px'
-      : '(max-width: 375px) calc(100vw - 32px), 343px';
+      ? '(max-width: 767px) calc(100vw - 32px), (max-width: 1439px) 344px, 520px'
+      : '(max-width: 375px) calc(100vw - 32px), (max-width: 1439px) 344px, 302px';
   return (
     <div
       className={`relative flex items-center justify-center overflow-hidden rounded-t-default bg-neutral-100 ${size} ${className ?? ''}`}
