@@ -1,10 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 
 import type { AccountOrderRecord } from '@/types/account-records';
-import { RecordStatus } from '@/app/(main)/personal-office/_components/AccountRecords';
+import { ChevronDownIcon, ChevronUpIcon } from '@/assets/icons';
+import {
+  getRecordStatusBorderClassName,
+  OrderItemThumbnails,
+  RecordStatus,
+} from '@/app/(main)/personal-office/_components/AccountRecords';
 import InfoAboutOrder from './InfoAboutOrder';
 import MyOrderItemsList from './MyOrderItemsList';
 import MyOrderPaymentDetails from './MyOrderPaymentDetails';
@@ -14,61 +18,41 @@ type Props = {
   onCancel: (order: AccountOrderRecord) => Promise<void>;
 };
 
-function safeImageUrl(value?: string): string | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value, typeof window === 'undefined' ? 'https://localhost' : window.location.origin);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? value : null;
-  } catch {
-    return null;
-  }
-}
-
 export default function MyOrderList({ order, onCancel }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const detailsId = `purchase-details-${encodeURIComponent(String(order.id))}`;
-  const images = order.items.flatMap(item => {
-    const image = safeImageUrl(item.imageUrl);
-    return image ? [{ id: item.id, name: item.name, src: image }] : [];
-  });
+  const detailLabel = isOpen ? 'Згорнути' : 'Деталі';
 
   return (
     <li className="w-full">
-      <article className="w-full rounded-[20px] border-l-4 border-blue-700 bg-white p-4 shadow">
-        <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex shrink-0 -space-x-2">
-              {images.slice(0, 3).map(image => (
-                <Image
-                  key={image.id}
-                  src={image.src}
-                  alt={image.name}
-                  width={57}
-                  height={60}
-                  unoptimized
-                  className="h-[57px] w-[57px] rounded-[10px] border-2 border-white object-cover"
-                />
-              ))}
-              {images.length === 0 && <div aria-hidden="true" className="h-[57px] w-[57px] rounded-[10px] bg-gray-100" />}
-            </div>
-            <div className="min-w-0">
-              <p className="font-medium">Замовлення №{order.number}</p>
-              <p className="text-sm text-gray-600">{order.createdAt || 'Дата не вказана'}</p>
-            </div>
+      <article className={`w-full rounded-[20px] border-l-4 ${getRecordStatusBorderClassName(order.status)} bg-white p-4 shadow`}>
+        <div className="min-w-0 md:flex md:items-center md:justify-between">
+          <div className="mb-2.5 flex items-center gap-3 md:order-2">
+            <p className="font-medium">Замовлення №{order.number}</p>
+            <time className="text-sm text-gray-600 md:text-base" dateTime={order.createdAt || undefined}>
+              {order.createdAt || 'Дата не вказана'}
+            </time>
           </div>
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 md:justify-end">
-            <RecordStatus status={order.status} />
-            <p className="font-medium">
+          <div className="mb-2.5 flex min-w-0 justify-between gap-3 md:order-3 md:mb-0 md:gap-6">
+            <p className="shrink-0 font-medium">
+              <span className="mr-2 block text-sm md:mb-2.5 md:inline md:text-base">Сума замовлення</span>
               {order.total === undefined ? '—' : `${order.total} ${order.currency}`}
             </p>
+          </div>
+          <div className="mb-2.5 flex items-center md:order-1 md:mb-0">
+            <OrderItemThumbnails items={order.items} />
+          </div>
+          <div className="flex items-center justify-between gap-3 md:order-4">
+            <RecordStatus status={order.status} />
             <button
               type="button"
               aria-expanded={isOpen}
               aria-controls={detailsId}
+              aria-label={detailLabel}
               onClick={() => setIsOpen(value => !value)}
-              className="rounded-full px-3 py-2 text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+              className="flex h-8 w-8 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
             >
-              {isOpen ? 'Згорнути' : 'Деталі'}
+              {isOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
             </button>
           </div>
         </div>

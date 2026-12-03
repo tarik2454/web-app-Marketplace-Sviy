@@ -6,7 +6,11 @@ import Dropdown from '@/components/ui/Dropdown';
 import type { AccountOrderRecord } from '@/types/account-records';
 import { getRecordErrorMessage } from '@/api/account-records';
 import { ACCOUNT_ORDER_STATUS_OPTIONS } from '@/constants/account-records';
-import { RecordStatus } from '@/app/(main)/personal-office/_components/AccountRecords';
+import { ChevronDownIcon, ChevronUpIcon } from '@/assets/icons';
+import {
+  getRecordStatusBorderClassName,
+  OrderItemThumbnails,
+} from '@/app/(main)/personal-office/_components/AccountRecords';
 import MySalesListOpen from './MySalesListOpen';
 
 type Props = {
@@ -18,6 +22,7 @@ export default function MySalesList({ order, onUpdateStatus }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const detailLabel = isOpen ? 'Згорнути' : 'Деталі';
 
   const handleStatus = async (option: { value: string; label: string } | null) => {
     if (!option || option.value === order.status) return;
@@ -35,15 +40,27 @@ export default function MySalesList({ order, onUpdateStatus }: Props) {
 
   return (
     <li className="w-full">
-      <article className="w-full rounded-[20px] border-l-4 border-amber-500 bg-white p-4 shadow">
-        <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0">
+      <article className={`w-full rounded-[20px] border-l-4 ${getRecordStatusBorderClassName(order.status)} bg-white p-4 shadow`}>
+        <div className="flex min-w-0 flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+          <div className="mb-2.5 flex items-center gap-3 md:order-2 md:mb-0">
             <p className="font-medium">Замовлення №{order.number}</p>
-            <p className="text-sm text-gray-600">{order.createdAt || 'Дата не вказана'}</p>
+            <time className="text-sm text-gray-600 md:text-base" dateTime={order.createdAt || undefined}>
+              {order.createdAt || 'Дата не вказана'}
+            </time>
           </div>
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 md:justify-end">
-            <RecordStatus status={order.status} />
-            <p className="font-medium">{order.total === undefined ? '—' : `${order.total} ${order.currency}`}</p>
+          <div className="mb-2.5 flex min-w-0 justify-between gap-3 md:order-3 md:mb-0 md:gap-6">
+            {order.items[0] && (
+              <p className="min-w-0 break-words md:mb-2.5">{order.items[0].name}</p>
+            )}
+            <p className="shrink-0 font-medium">
+              <span className="mr-2 block text-sm md:mb-2.5 md:inline md:text-base">Сума замовлення</span>
+              {order.total === undefined ? '—' : `${order.total} ${order.currency}`}
+            </p>
+          </div>
+          <div className="mb-2.5 flex items-center md:order-1 md:mb-0">
+            <OrderItemThumbnails items={order.items} />
+          </div>
+          <div className="flex min-w-0 items-center justify-between gap-3 md:order-4 md:justify-end">
             <Dropdown
               options={[...ACCOUNT_ORDER_STATUS_OPTIONS]}
               value={order.status}
@@ -51,17 +68,18 @@ export default function MySalesList({ order, onUpdateStatus }: Props) {
               placeholder="Статус"
               id={`sale-status-${encodeURIComponent(String(order.id))}`}
               dropdownName="Статус замовлення"
-              wrapperClassName="w-[180px]"
-              menuClassName="!w-[180px]"
+              wrapperClassName="w-[142px] md:w-[193px] [&>label]:sr-only"
+              menuClassName="!w-[142px] md:!w-[193px]"
             />
             <button
               type="button"
               aria-expanded={isOpen}
               aria-controls={`sale-details-${encodeURIComponent(String(order.id))}`}
+              aria-label={detailLabel}
               onClick={() => setIsOpen(value => !value)}
-              className="rounded-full px-3 py-2 text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
             >
-              {isOpen ? 'Згорнути' : 'Деталі'}
+              {isOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
             </button>
           </div>
         </div>

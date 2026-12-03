@@ -53,60 +53,63 @@ export default function ProductDetails({ product }: { product: Product }) {
   };
 
   return (
-    <div className="flex min-w-0 flex-col rounded-default bg-white md:px-4 md:py-5 xl:px-6 xl:py-[22px]">
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <h1 className="text-xl md:text-2xl">{product.name}</h1>
+    <div className="flex min-w-0 flex-1 flex-col xl:rounded-default xl:bg-white xl:px-6 xl:py-[22px]">
+      <div className="mb-5 flex items-start gap-4 md:mb-3 xl:mb-5">
+        <h1 className="min-w-0 flex-1 text-xl md:text-base xl:text-2xl">{product.name}</h1>
         <ButtonAddFavorite
           product={product}
           isFavorite={isFavorite}
           onClick={() => toggleFavorite(product)}
+          stylesWrapper="relative hidden xl:block"
         />
       </div>
 
-      <p className="mb-4 flex items-center gap-2 text-sm text-blue-900">
-        <span aria-hidden="true"><MapPinIcon /></span>
-        {product.location || 'Місце розташування не вказано'}
-      </p>
-
-      <p
-        className={`mb-6 text-sm ${canPurchase ? 'text-green-700' : 'text-neutral-600'}`}
-        data-testid="product-availability"
-      >
-        {availabilityLabel(product.availability)}
-      </p>
-
-      <Price price={product.price} unit={product.unit} stylesWrapper="mb-5" />
-
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <ButtonCounter
-          counter={quantity}
-          productName={product.name}
-          handleMinusClick={() => setQuantity(current => Math.max(1, current - 1))}
-          handlePlusClick={() => setQuantity(current => Math.min(maxAdditionalQuantity, current + 1))}
-          minusDisabled={quantity <= 1}
-          plusDisabled={quantity >= maxAdditionalQuantity}
-        />
-        {quantityInCart > 0 && (
-          <p className="text-sm text-neutral-600" data-testid="product-cart-quantity">
-            У кошику: {quantityInCart}
-          </p>
-        )}
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:mb-6 md:text-xs xl:mb-7 xl:text-base">
+        <p className="flex min-w-0 items-center gap-2 text-sm text-blue-900">
+          <span aria-hidden="true"><MapPinIcon /></span>
+          {product.location || 'Місце розташування не вказано'}
+        </p>
+        <p
+          className={`text-sm ${canPurchase ? 'text-green-700' : 'text-neutral-600'}`}
+          data-testid="product-availability"
+        >
+          {availabilityLabel(product.availability)}
+        </p>
       </div>
 
-      <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="md:flex md:justify-between xl:block">
+        <Price price={product.price} unit={product.unit} stylesWrapper="mb-6" />
+        <div className="mb-6 flex flex-wrap items-center gap-4">
+          <ButtonCounter
+            counter={quantity}
+            productName={product.name}
+            handleMinusClick={() => setQuantity(current => Math.max(1, current - 1))}
+            handlePlusClick={() => setQuantity(current => Math.min(maxAdditionalQuantity, current + 1))}
+            minusDisabled={quantity <= 1}
+            plusDisabled={quantity >= maxAdditionalQuantity}
+          />
+          {quantityInCart > 0 && (
+            <p className="text-sm text-neutral-600" data-testid="product-cart-quantity">
+              У кошику: {quantityInCart}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-6 xl:mb-7 xl:justify-normal xl:gap-6">
         <button
           type="button"
           aria-label={`Додати ${product.name} в кошик`}
           onClick={addProductToCart}
           disabled={!canAddToCart}
-          className="rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-8 py-3 text-white shadow transition-colors hover:from-amber-500 hover:to-amber-500 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300"
+          className="rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-8 py-3 text-base font-normal leading-relaxed text-white shadow transition-colors hover:from-amber-500 hover:to-amber-500 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300 md:py-[10px] md:text-sm xl:py-3 xl:text-base"
         >
           {addToCartLabel}
         </button>
         {product.ownerId !== undefined && (
           <Link
             href={`/catalogue-seller?owner=${product.ownerId}`}
-            className="rounded-[20px] border border-blue-700 px-5 py-3 text-center text-blue-900 hover:bg-blue-50"
+            className="rounded-[20px] border border-blue-700 px-[18px] py-3 text-center text-sm text-blue-900 transition-colors hover:bg-blue-50 xl:text-base"
           >
             Оголошення продавця
           </Link>

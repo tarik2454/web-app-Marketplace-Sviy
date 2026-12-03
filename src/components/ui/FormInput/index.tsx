@@ -107,9 +107,11 @@ export default function FormInput<Values extends FormikValues>({
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
             aria-required={required || undefined}
-            className={`${textAreaStyle} w-full min-h-6 outline-none flex-grow order-2 ${
-              readOnly ? 'text-gray-600' : ''
-            }`}
+            className={twMerge(
+              'order-2 h-6 w-full flex-grow outline-none',
+              textAreaStyle,
+              readOnly && 'text-gray-600'
+            )}
             pattern={inputType === 'number' ? '[0-9]*' : undefined}
             readOnly={readOnly}
             disabled={disabled}

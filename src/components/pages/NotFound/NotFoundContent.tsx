@@ -43,7 +43,10 @@ export default function NotFoundContent() {
             Можливо, ви перейшли за застарілим посиланням або сторінка була
             переміщена. Щоб повернутися на головну сторінку, натисніть кнопку.
           </p>
-          <Link href="/" className="mx-auto flex w-fit items-center justify-center rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-8 py-2.5 font-medium text-white shadow transition-all hover:to-amber-500 active:from-orange-300 md:py-3 xl:py-4">
+          <Link
+            href="/"
+            className="mx-auto flex w-fit items-center justify-center rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-[32px] py-[10px] font-medium text-white shadow transition-all hover:from-amber-500 hover:to-amber-500 active:from-orange-300 active:to-orange-300 md:py-3 md:leading-[1.6] xl:py-[16px]"
+          >
             На головну
           </Link>
         </div>

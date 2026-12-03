@@ -1,6 +1,6 @@
 import PageWrapper from '@/components/common/PageWrapper';
 
-import SellerCatalog from './SellerCatalog';
+import CatalogueProducts from '../../catalogue/_components/CatalogueProducts';
 import SellerData from './SellerData';
 
 export default function CatalogueSellerPage({
@@ -11,7 +11,7 @@ export default function CatalogueSellerPage({
   return (
     <PageWrapper>
       <SellerData sellerId={sellerId} />
-      {sellerId !== null && <SellerCatalog key={sellerId} sellerId={sellerId} />}
+      {sellerId !== null && <CatalogueProducts key={sellerId} ownerId={sellerId} />}
     </PageWrapper>
   );
 }

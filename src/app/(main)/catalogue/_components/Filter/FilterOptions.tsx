@@ -19,7 +19,7 @@ export default function FilterOptions({
   if (!hasFilters) return null;
 
   return (
-    <div className="mt-6 flex flex-col gap-3">
+    <div className="mt-10 flex flex-col gap-4">
       <OrangeButton onClick={clearAll} cssSettings="w-fit">
         Скинути все
       </OrangeButton>

@@ -55,7 +55,7 @@ export default function FunctionalButtons({
         <button
           aria-label="Пошук товарів"
           onClick={toggleSearchVisibility}
-          className="grid size-9 place-items-center text-blue-700 md:size-7 hover:text-neutral-800 active:text-neutral-400"
+          className="w-8 text-blue-700 hover:text-neutral-800 active:text-neutral-400"
         >
           <SearchIcon />
         </button>
@@ -63,7 +63,7 @@ export default function FunctionalButtons({
         <button
           aria-label={isLoggedIn ? "Особистий кабінет" : "Увійти"}
           onClick={handleUserClick}
-          className={`hidden size-7 place-items-center md:grid hover:text-neutral-800 active:text-neutral-400
+          className={`hidden items-center md:flex hover:text-neutral-800 active:text-neutral-400
             ${isLoggedIn ? 'text-orange-500' : 'text-blue-700'}`}
         >
           <UserIcon />
@@ -72,19 +72,19 @@ export default function FunctionalButtons({
         <button
           onClick={handleFavoritesClick}
           aria-label={`Обране, товарів: ${favoriteIds.length}`}
-          className="relative hidden size-7 place-items-center md:grid text-blue-700 hover:text-neutral-800 active:text-neutral-400"
+          className="relative hidden w-8 md:block text-blue-700 hover:text-neutral-800 active:text-neutral-400"
         >
           <Counter count={favoriteIds.length} />
-          <HeartIcon width={28} height={28} />
+          <HeartIcon width={28} height={28} className="[&_path]:[vector-effect:non-scaling-stroke]" />
         </button>
 
         <button
           onClick={openModal}
           aria-label={`Кошик, товарів: ${itemCount}`}
-          className="relative grid size-9 place-items-center text-blue-700 md:size-7 hover:text-neutral-800 active:text-neutral-400"
+          className="relative w-8 text-blue-700 hover:text-neutral-800 active:text-neutral-400"
         >
           <Counter count={itemCount} />
-          <CartIcon width={28} height={28} />
+          <CartIcon width={24} height={25} />
         </button>
       </div>
     </>

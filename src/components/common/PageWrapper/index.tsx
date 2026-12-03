@@ -11,6 +11,7 @@ type PageWrapperProps = {
   breadcrumbCurrentPage?: string;
   titleClassName?: string;
   showIntro?: boolean;
+  showColorSpot?: boolean;
 };
 
 export default function PageWrapper({
@@ -20,12 +21,13 @@ export default function PageWrapper({
   breadcrumbCurrentPage,
   titleClassName,
   showIntro = true,
+  showColorSpot = true,
 }: PageWrapperProps) {
   return (
     <div className="pt-[81px] md:pt-[113px]">
       {showIntro && (
         <>
-          <ColorSpot />
+          {showColorSpot && <ColorSpot />}
           <Breadcrumbs containerClasses={breadcrumbClassName} currentPageTitle={breadcrumbCurrentPage} />
         </>
       )}

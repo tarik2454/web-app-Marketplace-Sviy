@@ -22,15 +22,15 @@ import Container from '@/components/common/Container';
 import Section from '@/components/common/Section';
 
 const sections = [
-  { path: 'profile', title: 'Профіль', Icon: UserIcon },
-  { path: 'my-purchases', title: 'Мої замовлення', Icon: CartIcon },
-  { path: 'my-ads', title: 'Мої оголошення', Icon: MegaphoneIcon },
-  { path: 'my-sales', title: 'Мої продажі', Icon: PriceTagIcon },
-  { path: 'selected', title: 'Обране', Icon: HeartIcon },
-  { path: 'reviews', title: 'Відгуки', Icon: MessageIcon },
+  { path: 'profile', title: 'Профіль', Icon: UserIcon, row: 'xl:row-start-1' },
+  { path: 'my-purchases', title: 'Мої замовлення', Icon: CartIcon, row: 'xl:row-start-2' },
+  { path: 'my-ads', title: 'Мої оголошення', Icon: MegaphoneIcon, row: 'xl:row-start-3' },
+  { path: 'my-sales', title: 'Мої продажі', Icon: PriceTagIcon, row: 'xl:row-start-4' },
+  { path: 'selected', title: 'Обране', Icon: HeartIcon, row: 'xl:row-start-5' },
+  { path: 'reviews', title: 'Відгуки', Icon: MessageIcon, row: 'xl:row-start-6' },
 ] as const;
 
-const itemClass = 'flex w-full items-center gap-5 px-4 py-4 text-xl hover:bg-blue-200 xl:col-start-1';
+const itemClass = 'group relative flex w-full cursor-pointer items-center gap-5 px-4 py-4 text-xl hover:bg-blue-200 hover:text-blue-700 xl:col-start-1 xl:z-10';
 
 export default function PersonalDynamicSidebar({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -51,15 +51,15 @@ export default function PersonalDynamicSidebar({ children }: { children: ReactNo
   return (
     <Section className="pt-0 md:pt-0 xl:pt-0 pb-[80px] md:pb-[104px] xl:pb-[164px]">
       <Container>
-        <div className="xl:grid xl:grid-cols-[minmax(220px,302px)_minmax(0,1fr)] xl:grid-rows-[repeat(6,max-content)_1fr] xl:items-start xl:gap-x-6">
-          {sections.map(({ path, title, Icon }) => {
+        <div className="relative xl:grid xl:grid-cols-[minmax(220px,302px)_minmax(0,1fr)] xl:grid-rows-[repeat(7,max-content)] xl:items-start xl:gap-x-6 xl:before:pointer-events-none xl:before:absolute xl:before:left-0 xl:before:top-0 xl:before:z-0 xl:before:h-[448px] xl:before:w-[302px] xl:before:rounded-[20px] xl:before:bg-white xl:before:shadow-md xl:before:content-['']">
+          {sections.map(({ path, title, Icon, row }) => {
             const href = '/personal-office/' + path;
             const active = pathname === href;
             const ChevronIcon = active ? ChevronUpIcon : ChevronDownIcon;
             return (
               <Fragment key={path}>
                 <Link href={href} aria-current={active ? 'page' : undefined}
-                  className={itemClass + (active ? ' bg-blue-200 text-blue-700' : ' xl:bg-white')}>
+                  className={`${itemClass} ${row} ${path === 'profile' ? 'rounded-t-[20px]' : ''}${active ? ' bg-blue-200 text-blue-700' : ' xl:bg-white'}`}>
                   <Icon />
                   {title}
                   <span className="ml-auto xl:hidden" aria-hidden="true">
@@ -70,7 +70,7 @@ export default function PersonalDynamicSidebar({ children }: { children: ReactNo
               </Fragment>
             );
           })}
-          <button type="button" className={itemClass + ' rounded-b-default xl:bg-white'} onClick={logout}>
+          <button type="button" className={`${itemClass} xl:row-start-7 rounded-b-lg xl:bg-white`} onClick={logout}>
             <LogOutIcon /> Вийти
           </button>
         </div>

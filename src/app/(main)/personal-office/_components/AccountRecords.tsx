@@ -40,22 +40,27 @@ export function RecordPagination({
 }
 
 export function RecordStatus({ status }: { status: string }) {
-  const statusStyles: Record<string, { label: string; className: string }> = {
-    new: { label: 'Нове', className: 'border-blue-700' },
-    created: { label: 'Нове', className: 'border-blue-700' },
-    accepted: { label: 'Нове', className: 'border-blue-700' },
-    inprogress: { label: 'В роботі', className: 'border-amber-500' },
-    fulfilled: { label: 'Виконано', className: 'border-green-700' },
-    canceled: { label: 'Скасовано', className: 'border-neutral-400' },
-    published: { label: 'Опубліковано', className: 'border-blue-700' },
-    pending: { label: 'Очікує перевірки', className: 'border-amber-500' },
-  };
-  const known = statusStyles[status.toLowerCase()];
+  const known = RECORD_STATUS_STYLES[status.toLowerCase()];
   return (
-    <span className={`inline-flex rounded-full border-l-4 px-2 py-1 text-sm ${known?.className ?? 'border-neutral-400'}`}>
+    <span className="text-sm text-gray-900">
       {known?.label ?? status}
     </span>
   );
+}
+
+const RECORD_STATUS_STYLES: Record<string, { label: string; borderClassName: string }> = {
+  new: { label: 'Нове', borderClassName: 'border-blue-700' },
+  created: { label: 'Нове', borderClassName: 'border-blue-700' },
+  accepted: { label: 'Нове', borderClassName: 'border-blue-700' },
+  inprogress: { label: 'В роботі', borderClassName: 'border-amber-500' },
+  fulfilled: { label: 'Виконано', borderClassName: 'border-green-700' },
+  canceled: { label: 'Скасовано', borderClassName: 'border-neutral-400' },
+  published: { label: 'Опубліковано', borderClassName: 'border-blue-700' },
+  pending: { label: 'Очікує перевірки', borderClassName: 'border-amber-500' },
+};
+
+export function getRecordStatusBorderClassName(status: string) {
+  return RECORD_STATUS_STYLES[status.toLowerCase()]?.borderClassName ?? 'border-neutral-400';
 }
 
 function safeImageUrl(value?: string): string | null {
@@ -67,6 +72,33 @@ function safeImageUrl(value?: string): string | null {
   } catch {
     return null;
   }
+}
+
+export function OrderItemThumbnails({ items }: { items: AccountOrderItem[] }) {
+  const images = items.flatMap(item => {
+    const src = safeImageUrl(item.imageUrl);
+    return src ? [{ id: item.id, name: item.name, src }] : [];
+  });
+
+  if (images.length === 0) {
+    return <div aria-hidden="true" className="h-[60px] w-[57px] shrink-0 rounded-[10px] bg-gray-100" />;
+  }
+
+  return (
+    <div className="flex shrink-0 items-center gap-2.5">
+      {images.slice(0, 3).map((image, index) => (
+        <Image
+          key={image.id}
+          src={image.src}
+          alt={image.name}
+          width={57}
+          height={60}
+          unoptimized
+          className={`h-[60px] w-[57px] shrink-0 rounded-[10px] object-cover ${index === 2 ? 'hidden md:block' : ''}`}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function OrderItems({ items }: { items: AccountOrderItem[] }) {

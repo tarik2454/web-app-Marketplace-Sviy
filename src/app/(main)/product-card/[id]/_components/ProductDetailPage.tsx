@@ -39,7 +39,7 @@ function ProductNotice({
   children?: React.ReactNode;
 }) {
   return (
-    <PageWrapper>
+    <PageWrapper showColorSpot={false}>
       <Container>
         <section className="mx-auto max-w-xl py-12 text-center" role="alert">
           <h1 className="mb-3 text-2xl text-blue-900">{title}</h1>
@@ -109,7 +109,7 @@ export default function ProductDetailPage({
 
   if (visibleState.status === 'loading') {
     return (
-      <PageWrapper>
+      <PageWrapper showColorSpot={false}>
         <Container>
           <p role="status" className="py-12 text-center">Завантажуємо оголошення…</p>
         </Container>
@@ -158,7 +158,7 @@ export default function ProductDetailPage({
 
   const { product } = visibleState;
   return (
-    <PageWrapper>
+    <PageWrapper showColorSpot={false}>
       <div data-testid="product-detail-page">
         <ProductInfo product={product} />
         <TabMenu product={product} />

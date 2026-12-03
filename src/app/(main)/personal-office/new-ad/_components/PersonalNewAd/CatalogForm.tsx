@@ -29,11 +29,11 @@ export default function CatalogForm({
   return (
     <fieldset className="mb-6 mt-6" disabled={disabled}>
       <legend className="block text-xl text-gray-900 mb-4">
-        Категорія та підкатегорія
+        Категорія та підкатегорія <span className="text-red-900">*</span>
       </legend>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
-          <label htmlFor="category-dropdown" className="block mb-2">
+          <label htmlFor="category-dropdown" className="sr-only">
             Категорія <span className="text-red-600">*</span>
           </label>
           <DropDownForm
@@ -60,7 +60,7 @@ export default function CatalogForm({
           />
         </div>
         <div>
-          <label htmlFor="subcategory-dropdown" className="block mb-2">
+          <label htmlFor="subcategory-dropdown" className="sr-only">
             Підкатегорія
           </label>
           <DropDownForm
@@ -86,7 +86,7 @@ export default function CatalogForm({
           />
         </div>
         <div>
-          <label htmlFor="subsubcategory-dropdown" className="block mb-2">
+          <label htmlFor="subsubcategory-dropdown" className="sr-only">
             Детальніше
           </label>
           <DropDownForm

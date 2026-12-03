@@ -30,10 +30,10 @@ export default function CatalogItem({ category, active, mobile, select, onNaviga
         </button>
       ) : (
         <>
-          <Link href={href} onClick={onNavigate} className={label}>{category.name}</Link>
+          <Link href={href} onClick={onNavigate} className={label + (hasChildren ? ' pr-0' : '')}>{category.name}</Link>
           {hasChildren && (
             <button type="button" aria-expanded={active} aria-label={'Підкатегорії: ' + category.name}
-              className="flex items-center px-2.5 md:pr-5" onClick={select}>
+              className="flex items-center pr-4 md:pr-5" onClick={select}>
               {arrow}
             </button>
           )}

@@ -46,6 +46,7 @@ test('mobile search carries the district and query to the catalogue', async ({ p
   await page.goto('/about-us');
   await page.getByRole('button', { name: 'Пошук товарів' }).click();
   const search = page.getByRole('search');
+  await search.getByRole('button', { name: 'Фільтри пошуку' }).click();
   await search.getByLabel('Район').selectOption({ label: 'Галицький' });
   await search.getByRole('searchbox').fill('томати');
   await search.getByRole('searchbox').press('Enter');
