@@ -1,16 +1,43 @@
 import { expect, test } from '@playwright/test';
 
-test('category links keep a shareable catalogue filter', async ({ page }) => {
-  await page.route('**/api/catalog/category/', route => route.fulfill({ json: {
-    results: [{ id: 11, name: 'Фермерські овочі', sub_categories: [{ id: 12, name: 'Томати', sub_categories: [] }] }],
-  } }));
-  await page.route('**/api/catalog/adverts/**', route => route.fulfill({ json: [] }));
-  await page.goto('/about-us');
-  await page.getByRole('button', { name: 'Каталог', exact: true }).click();
-  await page.locator('summary').filter({ hasText: 'Фермерські овочі' }).last().click();
-  await page.getByRole('link', { name: 'Томати', exact: true }).click();
-  await expect(page).toHaveURL(/\/catalogue\?category=12$/);
-});
+for (const width of [375, 768, 1440]) {
+  test(`catalogue shows nested categories and preserves the filter at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route('**/api/catalog/category/', route => route.fulfill({ json: {
+      results: [{ id: 11, name: 'Фермерські овочі', sub_categories: [
+        { id: 12, name: 'Сезонні', sub_categories: [{ id: 13, name: 'Томати', sub_categories: [] }] },
+      ] }],
+    } }));
+    await page.route('**/api/catalog/adverts/**', route => route.fulfill({ json: [] }));
+    await page.goto('/about-us');
+    if (width === 375) await page.getByRole('button', { name: 'Відкрити меню' }).click();
+    await page.getByRole('button', { name: 'Каталог', exact: true }).click();
+    const menu = page.getByRole('navigation', { name: 'Каталог товарів' });
+    const lists = menu.getByRole('list');
+    await expect(lists).toHaveCount(1);
+
+    if (width === 375) {
+      await menu.getByRole('button', { name: 'Фермерські овочі', exact: true }).click();
+      await menu.getByRole('button', { name: 'Сезонні', exact: true }).click();
+      await expect(lists).toHaveCount(1);
+    } else {
+      await menu.getByRole('link', { name: 'Фермерські овочі', exact: true }).hover();
+      await menu.getByRole('link', { name: 'Сезонні', exact: true }).hover();
+      await expect(lists).toHaveCount(width === 768 ? 2 : 3);
+      const positions = await lists.evaluateAll(nodes => nodes.map(node => {
+        const { x, y, width } = node.getBoundingClientRect();
+        return { x, y, width };
+      }));
+      expect(new Set(positions.map(box => box.y)).size).toBe(1);
+      expect(positions.every(box => box.width === 302)).toBe(true);
+      expect(Math.abs(positions[1].x - positions[0].x)).toBe(310);
+    }
+
+    await menu.getByRole('link', { name: 'Томати', exact: true }).click();
+    await expect(page).toHaveURL(/\/catalogue\?category=13$/);
+    await expect(menu).toHaveCount(0);
+  });
+}
 
 test('mobile search carries the district and query to the catalogue', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
