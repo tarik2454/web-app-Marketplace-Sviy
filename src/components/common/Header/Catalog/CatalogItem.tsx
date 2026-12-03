@@ -1,29 +1,44 @@
 import Link from 'next/link';
+import { ChevronRightIcon } from '@/assets/icons';
 import type { CatalogCategory } from '@/types/catalogue';
 
 type CatalogItemProps = {
   category: CatalogCategory;
+  active: boolean;
+  mobile: boolean;
+  select: () => void;
   onNavigate: () => void;
 };
 
-export default function CatalogItem({ category, onNavigate }: CatalogItemProps) {
-  const link = (
-    <Link href={'/catalogue?category=' + category.id} onClick={onNavigate}
-      className="block rounded px-4 py-2 hover:bg-blue-100 focus-visible:bg-blue-100">
-      {category.name}
-    </Link>
-  );
+export default function CatalogItem({ category, active, mobile, select, onNavigate }: CatalogItemProps) {
+  const hasChildren = category.sub_categories.length > 0;
+  const href = '/catalogue?category=' + category.id;
+  const label = 'flex min-w-0 flex-1 items-center px-4 py-2.5 text-left md:pl-5';
+  const arrow = <ChevronRightIcon className="shrink-0 text-[#333] [&_path]:stroke-1" />;
 
-  if (!category.sub_categories.length) return <li>{link}</li>;
   return (
-    <li>
-      <details>
-        <summary className="cursor-pointer rounded px-4 py-2 hover:bg-blue-100">{category.name}</summary>
-        <ul className="ml-4 border-l border-blue-200">
-          <li>{link}</li>
-          {category.sub_categories.map(child => <CatalogItem key={child.id} category={child} onNavigate={onNavigate} />)}
-        </ul>
-      </details>
+    <li
+      data-active={active}
+      className="flex items-stretch bg-neutral-50 text-black hover:bg-blue-200 focus-within:bg-blue-200 data-[active=true]:bg-blue-200 md:bg-white"
+      onPointerEnter={event => {
+        if (!mobile && event.pointerType === 'mouse') select();
+      }}
+    >
+      {mobile && hasChildren ? (
+        <button type="button" className={label + ' justify-between gap-2'} onClick={select}>
+          {category.name}{arrow}
+        </button>
+      ) : (
+        <>
+          <Link href={href} onClick={onNavigate} className={label}>{category.name}</Link>
+          {hasChildren && (
+            <button type="button" aria-expanded={active} aria-label={'Підкатегорії: ' + category.name}
+              className="flex items-center px-2.5 md:pr-5" onClick={select}>
+              {arrow}
+            </button>
+          )}
+        </>
+      )}
     </li>
   );
 }

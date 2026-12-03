@@ -1,6 +1,8 @@
 'use client';
 
-import type { MouseEventHandler } from 'react';
+import { useState, type MouseEventHandler } from 'react';
+import { ChevronLeftIcon } from '@/assets/icons';
+import useScreenSize from '@/hooks/useMediaQuery';
 import Link from 'next/link';
 import CatalogItem from './CatalogItem';
 import Container from '@/components/common/Container';
@@ -28,6 +30,20 @@ export default function Catalog({
   error,
   onRetry,
 }: CatalogProps) {
+  const { isOnMobile, isOnTablet } = useScreenSize();
+  const [path, setPath] = useState<CatalogCategory[]>([]);
+  const columns = [catalogData, ...path.map(category => category.sub_categories)];
+  const last = columns.length - 1;
+  let first = 0;
+  if (isOnMobile) first = last;
+  else if (isOnTablet) first = Math.max(0, last - 1);
+
+  function select(category: CatalogCategory, level: number) {
+    if (path[level]?.id === category.id) return;
+    if (category.sub_categories.length) setPath([...path.slice(0, level), category]);
+    else if (path[level]) setPath(path.slice(0, level));
+  }
+
   const stylesCatalog = `w-full md:w-[704px] xl:w-[1280px] h-full md:h-[80vh] my-0 mx-auto bg-neutral-50 md:rounded-br-default md:rounded-bl-default shadow-[2px_2px_12px_0_rgba(186,186,186,0.40)] absolute top-0 md:top-[113px] left-[50%] z-20 -translate-x-2/4`;
 
   return (
@@ -36,7 +52,17 @@ export default function Catalog({
         <div className="xl:hidden py-5 border-b-2">
           <Container>
             <div className="flex items-center justify-between">
-              <p className="text-xl">Категорії товарів</p>
+              <button
+                type="button"
+                className="flex items-center gap-3 text-xl leading-8"
+                onClick={event => {
+                  if (path.length) setPath(path.slice(0, -1));
+                  else closeCatalogClick?.(event);
+                }}
+              >
+                <ChevronLeftIcon />
+                {path.at(-1)?.name ?? 'Категорії товарів'}
+              </button>
               <CloseButton
                 closeButtonClick={closeButtonClick}
                 closeCatalogClick={closeCatalogClick}
@@ -45,8 +71,7 @@ export default function Catalog({
           </Container>
         </div>
 
-        <nav className="max-w-[375px] my-0 mx-auto md:mx-0 py-5 md:w-full md:px-8 md:py-4">
-          <Link className="block px-4 py-2 text-blue-700" href="/catalogue" onClick={onNavigate}>Увесь каталог</Link>
+        <nav aria-label="Каталог товарів" className="mx-auto max-w-[375px] py-5 md:mx-0 md:max-w-none md:px-8 md:py-4">
           {isLoading && (
             <p className="px-4 py-2 text-gray-600" role="status">
               Завантажуємо категорії…
@@ -71,9 +96,45 @@ export default function Catalog({
               Категорій поки немає.
             </p>
           )}
-          <ul>
-            {catalogData.map(category => <CatalogItem category={category} key={category.id} onNavigate={onNavigate} />)}
-          </ul>
+          <div
+            className="grid items-start gap-2 md:grid-cols-[repeat(2,302px)] xl:grid-cols-[repeat(auto-fit,302px)]"
+            onPointerLeave={event => {
+              if (!isOnMobile && event.pointerType === 'mouse') setPath([]);
+            }}
+          >
+            {columns.map((items, level) => {
+              if (level < first) return null;
+              const parent = path[level - 1];
+              // On tablet the third level replaces the first column and the middle level stays in place.
+              let tabletColumn = '';
+              if (isOnTablet) tabletColumn = level % 2 === 1 ? 'md:col-start-2' : 'md:col-start-1';
+              return (
+                <div key={parent?.id ?? 'root'} className={tabletColumn + ' md:row-start-1 xl:row-auto'}>
+                  <ul aria-label={parent?.name ?? 'Категорії товарів'}>
+                    {items.map(category => (
+                      <CatalogItem
+                        key={category.id}
+                        category={category}
+                        active={path[level]?.id === category.id}
+                        mobile={isOnMobile}
+                        select={() => select(category, level)}
+                        onNavigate={onNavigate}
+                      />
+                    ))}
+                  </ul>
+                  {(!parent || isOnMobile) && (
+                    <Link
+                      href={parent ? '/catalogue?category=' + parent.id : '/catalogue'}
+                      onClick={onNavigate}
+                      className="block px-4 py-2 text-blue-700 md:px-5"
+                    >
+                      {parent ? 'Усі товари: ' + parent.name : 'Увесь каталог'}
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </nav>
       </div>
     </div>

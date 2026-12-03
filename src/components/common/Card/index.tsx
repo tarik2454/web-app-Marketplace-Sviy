@@ -23,7 +23,7 @@ export default function Card({ product }: { product: Product }) {
 
   return (
     <article
-      className="relative max-w-[343px] rounded-default bg-white shadow-default"
+      className="relative flex h-full w-full max-w-[343px] flex-col rounded-default bg-white shadow-default"
       data-testid={`product-card-${id}`}
     >
       <Link href={`/product-card/${id}`} className="block rounded-t-default">
@@ -53,20 +53,22 @@ export default function Card({ product }: { product: Product }) {
         <HeartIcon className="text-orange-500" />
       </button>
 
-      <button
-        type="button"
-        aria-label={`Додати ${name} в кошик`}
-        onClick={() => addToCart(product)}
-        disabled={!canPurchase}
-        className="mx-[18px] mb-[18px] flex w-[calc(100%-36px)] items-center justify-center gap-2 rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-4 py-3 text-white shadow transition-colors hover:from-amber-500 hover:to-amber-500 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300"
-      >
-        <span>{canPurchase ? 'В кошик' : 'Немає в наявності'}</span>
-        {quantityInCart > 0 && (
-          <span aria-live="polite" className="rounded-full bg-white/25 px-2 py-0.5 text-sm">
-            {quantityInCart}
-          </span>
-        )}
-      </button>
+      <div className="!mt-auto px-[18px] pb-[18px]">
+        <button
+          type="button"
+          aria-label={`Додати ${name} в кошик`}
+          onClick={() => addToCart(product)}
+          disabled={!canPurchase}
+          className="flex w-full items-center justify-center gap-2 rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-4 py-3 text-white shadow transition-colors hover:from-amber-500 hover:to-amber-500 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300"
+        >
+          <span>{canPurchase ? 'В кошик' : 'Немає в наявності'}</span>
+          {quantityInCart > 0 && (
+            <span aria-live="polite" className="rounded-full bg-white/25 px-2 py-0.5 text-sm">
+              {quantityInCart}
+            </span>
+          )}
+        </button>
+      </div>
     </article>
   );
 }
