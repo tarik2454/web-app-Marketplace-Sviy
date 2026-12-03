@@ -4,27 +4,39 @@
 
 @font-face {
   font-family: 'Lato';
-  src: url('../assets/fonts/Lato/Lato-Regular.ttf') format('truetype');
+  src: url('../assets/fonts/Lato/Lato-Regular.woff2') format('woff2');
+  font-display: swap;
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
   font-family: 'Lora';
-  src: url('../assets/fonts/Lora/Lora-SemiBold.ttf') format('truetype');
+  src: url('../assets/fonts/Lora/Lora-SemiBold.woff2') format('woff2');
+  font-display: swap;
   font-weight: 600;
   font-style: normal;
 }
 
 @font-face {
   font-family: 'Lora';
-  src: url('../assets/fonts/Lora/Lora-Regular.ttf') format('truetype');
+  src: url('../assets/fonts/Lora/Lora-Regular.woff2') format('woff2');
+  font-display: swap;
   font-weight: 400;
   font-style: normal;
 }
 
 html {
+  --header-height: 80px;
   box-sizing: border-box;
+}
+
+@screen md {
+  html { --header-height: 95px; }
+}
+
+@screen xl {
+  html { --header-height: 100px; }
 }
 
 html,
@@ -33,7 +45,7 @@ body {
 }
 
 main {
-  height: calc(100% - 175px); /* 175px it's footer height */
+  flex: 1 0 auto;
 }
 
 *,
@@ -93,6 +105,9 @@ select {
 }
 
 body {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
   font-family: Lato, sans-serif;
   font-size: 16px;
   font-style: normal;

@@ -1,14 +1,13 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/modules/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/shared/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
+    screens: {
+      sm: '375px',
+      md: '768px',
+      xl: '1440px',
+    },
     extend: {
       colors: {
         blue: {
@@ -46,16 +45,12 @@ const config: Config = {
         lato: 'Lato',
         lora: 'Lora',
       },
-      screens: {
-        sm: '375px',
-        md: '768px',
-        lg: '-1px',
-        xl: '1440px',
-        '2xl': '-1px',
-      },
       borderRadius: {
         default: '20px',
         circle: '50%',
+      },
+      backgroundImage: {
+        'primary-action': 'linear-gradient(105deg, var(--tw-gradient-stops))',
       },
       boxShadow: {
         default: '2px 2px 12px 0px rgba(186, 186, 186, 0.12)',

@@ -1,2 +1,8 @@
 node_modules
-build
+.next
+.git
+.env*
+!.env.example
+test-results
+playwright-report
+*.tsbuildinfo

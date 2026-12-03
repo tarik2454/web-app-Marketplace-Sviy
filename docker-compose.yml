@@ -1,9 +1,14 @@
 services:
   next-app:
     build:
-      context: .  
-      dockerfile: Dockerfile
+      context: .
+      args:
+        MARKETPLACE_PROXY_ORIGIN: ${MARKETPLACE_PROXY_ORIGIN:-}
+        NEXT_PUBLIC_MEDIA_BASE_URL: ${NEXT_PUBLIC_MEDIA_BASE_URL:-}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
     ports:
       - '3000:3000'
     environment:
-      NODE_ENV: production
+      APP_ORIGIN: ${APP_ORIGIN:-}
+      MARKETPLACE_API_BASE_URL: ${MARKETPLACE_API_BASE_URL:-}
+      NOVA_POSHTA_API_KEY: ${NOVA_POSHTA_API_KEY:-}
