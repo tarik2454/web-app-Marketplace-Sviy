@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons';
+import { PageNextIcon } from '@/assets/icons';
 import React, { ReactNode, useState } from 'react';
 import ReactPaginate from 'react-paginate';
 
@@ -56,15 +56,15 @@ export default function Pagination<T extends PaginationItem>({
       <ReactPaginate
         className="flex justify-center items-center gap-5"
         breakLabel="..."
-        nextLabel={<ChevronRightIcon className="text-neutral-400" />}
-        nextClassName="flex px-px py-1"
+        nextLabel={<PageNextIcon className="text-neutral-400" />}
+        nextClassName="flex p-[9px]"
         onPageChange={handlePageClick}
         activeClassName="text-blue-900"
         pageRangeDisplayed={3}
         marginPagesDisplayed={1}
         pageCount={pageCount}
-        previousLabel={<ChevronLeftIcon className="text-neutral-400" />}
-        previousClassName="flex px-px py-1"
+        previousLabel={<PageNextIcon className="rotate-180 text-neutral-400" />}
+        previousClassName="flex p-[9px]"
         forcePage={currentPage}
         renderOnZeroPageCount={null}
       />

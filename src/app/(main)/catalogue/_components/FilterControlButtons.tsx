@@ -24,7 +24,7 @@ export default function FilterControlButtons({
       <div className="flex mb-5 md:gap-6 md:mb-0 ">
         <button
           onClick={filterButtonClick}
-          className="flex items-center gap-2 py-[10px] pl-[10px] pr-[80px] mr-auto bg-white border-[1px] border-slate-300 rounded-default xl:hidden"
+          className="flex items-center gap-2 py-[10px] pl-[10px] pr-[80px] max-sm:pr-5 mr-auto bg-white border-[1px] border-slate-300 rounded-default xl:hidden"
         >
           <FilterIcon />
           <p>Фільтр</p>
@@ -32,7 +32,7 @@ export default function FilterControlButtons({
 
         <button
           onClick={sortingMenuButtonClick}
-          className="flex items-center gap-[33px] py-[10px] px-[10px] bg-white border-2 rounded-default md:hidden"
+          className="flex items-center gap-[33px] max-sm:gap-2 py-[10px] px-[10px] bg-white border-2 rounded-default md:hidden"
         >
           <p>Сортування</p>
           <ChevronDownIcon className="text-neutral-400" />

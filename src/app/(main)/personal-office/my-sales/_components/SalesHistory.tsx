@@ -53,7 +53,7 @@ export default function SalesHistory() {
 
   return (
     <div className="min-w-0 pb-8">
-      <div className="mb-5 mt-5 flex flex-wrap items-end justify-between gap-4 md:justify-end md:gap-6 xl:mt-0">
+      <div className="flex mt-5 mb-5 sm:justify-between md:justify-end md:gap-6 xl:mt-0">
         <Dropdown
           options={[...ACCOUNT_RECORD_SORT_OPTIONS]}
           value={ordering}
@@ -65,7 +65,7 @@ export default function SalesHistory() {
           placeholder="Сортувати"
           dropdownName="Сортувати продажі"
           id="sales-sort"
-          wrapperClassName="w-[164px] md:w-[193px]"
+          wrapperClassName="w-[164px] md:w-[193px] [&>label]:sr-only"
           menuClassName="!w-[164px] md:!w-[193px]"
         />
         <Dropdown
@@ -79,7 +79,7 @@ export default function SalesHistory() {
           placeholder="Всі замовлення"
           dropdownName="Фільтр за статусом"
           id="sales-status-filter"
-          wrapperClassName="w-[165px] md:w-[193px]"
+          wrapperClassName="w-[165px] md:w-[193px] [&>label]:sr-only"
           menuClassName="!w-[165px] md:!w-[193px]"
         />
       </div>

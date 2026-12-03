@@ -84,12 +84,90 @@ export default function InputPhoto({
     .filter(Boolean)
     .join(' ');
 
+  const renderPhotoSlot = (slot: number) => {
+    const photo = photos.find(item => item.slot === slot);
+    const inputId = `ad-photo-upload-${slot + 1}`;
+
+    return (
+      <div
+        key={slot}
+        className={`relative min-w-0 overflow-hidden rounded-[20px] border focus-within:ring-2 focus-within:ring-blue-700 ${slot === 0 ? 'h-[243px] w-full max-w-[262px]' : 'h-[113px] w-[121px]'}`}
+      >
+        {photo ? (
+          <>
+            <Image
+              src={photo.previewUrl}
+              alt={`Попередній перегляд фото ${slot + 1}: ${photo.file.name}`}
+              fill
+              sizes="(max-width: 640px) 262px, 325px"
+              className="object-cover"
+            />
+            {photo.status !== 'uploaded' && (
+              <button
+                type="button"
+                aria-label={`Видалити фото ${slot + 1}: ${photo.file.name}`}
+                disabled={disabled || photo.status === 'uploading'}
+                onClick={() => onRemovePhoto(photo.id)}
+                className="absolute right-2 top-2 z-10 rounded-full bg-white px-3 py-1 text-sm text-red-700 shadow disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Видалити
+              </button>
+            )}
+            {photo.status === 'uploading' && (
+              <span className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-sm">
+                Завантаження…
+              </span>
+            )}
+            {photo.status === 'uploaded' && (
+              <span className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-sm text-green-800">
+                Завантажено
+              </span>
+            )}
+            {photo.status === 'failed' && (
+              <span className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-sm text-red-700" role="status">
+                {photo.error ?? 'Не завантажено. Повторіть спробу.'}
+              </span>
+            )}
+          </>
+        ) : (
+          <>
+            <input
+              id={inputId}
+              type="file"
+              accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+              aria-label={`Додати фото ${slot + 1}`}
+              aria-describedby={describedBy}
+              aria-invalid={Boolean(error || validationError)}
+              aria-required={slot === 0}
+              disabled={disabled || photos.length >= MAX_AD_PHOTOS}
+              className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+              onChange={event => handleFileChange(event, slot)}
+            />
+            <label
+              htmlFor={inputId}
+              className="flex h-full cursor-pointer flex-col items-center justify-center gap-2 text-center text-sm text-gray-700"
+            >
+              <Image
+                src={AddImage}
+                alt=""
+                width={slot === 0 ? 112 : 48}
+                height={slot === 0 ? 112 : 53}
+                aria-hidden="true"
+              />
+              <span aria-hidden="true">Додати фото {slot + 1}</span>
+            </label>
+          </>
+        )}
+      </div>
+    );
+  };
+
   return (
     <fieldset
       aria-describedby={describedBy}
       aria-invalid={Boolean(error || validationError)}
       aria-required="true"
-      className="box-border min-w-0 w-full max-w-[325px] border-0 p-0 xl:w-[325px] rounded-[20px] bg-white px-4 py-6 sm:px-5"
+      className="box-border min-w-0 w-full max-w-[325px] border-0 p-0 md:max-w-none xl:max-w-[325px] xl:w-[325px] rounded-[20px] bg-white px-4 py-6 sm:px-5"
     >
       <legend id="ad-photo-heading" className="mb-3 block text-xl">
         Фото товару <span className="text-red-700">*</span>
@@ -108,84 +186,11 @@ export default function InputPhoto({
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-3">
-        {PHOTO_SLOTS.map(slot => {
-          const photo = photos.find(item => item.slot === slot);
-          const inputId = `ad-photo-upload-${slot + 1}`;
-
-          return (
-            <div
-              key={slot}
-              className={`relative aspect-square min-w-0 overflow-hidden rounded-[16px] border focus-within:ring-2 focus-within:ring-blue-700 ${slot === 0 ? 'col-span-3' : ''}`}
-            >
-              {photo ? (
-                <>
-                  <Image
-                    src={photo.previewUrl}
-                    alt={`Попередній перегляд фото ${slot + 1}: ${photo.file.name}`}
-                    fill
-                    sizes="(max-width: 640px) 88vw, 325px"
-                    className="object-cover"
-                  />
-                  {photo.status !== 'uploaded' && (
-                    <button
-                      type="button"
-                      aria-label={`Видалити фото ${slot + 1}: ${photo.file.name}`}
-                      disabled={disabled || photo.status === 'uploading'}
-                      onClick={() => onRemovePhoto(photo.id)}
-                      className="absolute right-2 top-2 z-10 rounded-full bg-white px-3 py-1 text-sm text-red-700 shadow disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      Видалити
-                    </button>
-                  )}
-                  {photo.status === 'uploading' && (
-                    <span className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-sm">
-                      Завантаження…
-                    </span>
-                  )}
-                  {photo.status === 'uploaded' && (
-                    <span className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-sm text-green-800">
-                      Завантажено
-                    </span>
-                  )}
-                  {photo.status === 'failed' && (
-                    <span className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-sm text-red-700" role="status">
-                      {photo.error ?? 'Не завантажено. Повторіть спробу.'}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <>
-                  <input
-                    id={inputId}
-                    type="file"
-                    accept="image/jpeg,image/png,.jpg,.jpeg,.png"
-                    aria-label={`Додати фото ${slot + 1}`}
-                    aria-describedby={describedBy}
-                    aria-invalid={Boolean(error || validationError)}
-                    aria-required={slot === 0}
-                    disabled={disabled || photos.length >= MAX_AD_PHOTOS}
-                    className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-                    onChange={event => handleFileChange(event, slot)}
-                  />
-                  <label
-                    htmlFor={inputId}
-                    className="flex h-full cursor-pointer flex-col items-center justify-center gap-2 text-center text-sm text-gray-700"
-                  >
-                    <Image
-                      src={AddImage}
-                      alt=""
-                      width={slot === 0 ? 56 : 32}
-                      height={slot === 0 ? 56 : 32}
-                      aria-hidden="true"
-                    />
-                    <span aria-hidden="true">Додати фото {slot + 1}</span>
-                  </label>
-                </>
-              )}
-            </div>
-          );
-        })}
+      <div className="flex flex-col gap-3 md:flex-row xl:flex-col">
+        {renderPhotoSlot(0)}
+        <div className="flex flex-wrap gap-3">
+          {PHOTO_SLOTS.slice(1).map(renderPhotoSlot)}
+        </div>
       </div>
     </fieldset>
   );

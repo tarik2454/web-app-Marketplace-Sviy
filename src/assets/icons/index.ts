@@ -1,5 +1,7 @@
 export { default as ArrowUpRightIcon } from './arrow-up-right.svg';
 export { default as CartIcon } from './cart.svg';
+export { default as CardArrowIcon } from './card-arrow.svg';
+export { default as CardPartIcon } from './card-part.svg';
 export { default as CatalogIcon } from './catalog.svg';
 export { default as CheckboxCheckedIcon } from './checkbox-checked.svg';
 export { default as CheckboxUncheckedIcon } from './checkbox-unchecked.svg';
@@ -27,6 +29,7 @@ export { default as MenuIcon } from './menu.svg';
 export { default as MessageIcon } from './message.svg';
 export { default as MinusIcon } from './minus.svg';
 export { default as NotFoundFourIcon } from './not-found-four.svg';
+export { default as PageNextIcon } from './page-next.svg';
 export { default as PlusIcon } from './plus.svg';
 export { default as PriceTagIcon } from './price-tag.svg';
 export { default as SearchIcon } from './search.svg';

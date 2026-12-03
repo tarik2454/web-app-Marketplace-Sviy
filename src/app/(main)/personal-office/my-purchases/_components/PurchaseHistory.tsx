@@ -54,7 +54,7 @@ export default function PurchaseHistory() {
 
   return (
     <div className="max-xl:pt-8 pb-8">
-      <form role="search" onSubmit={handleSearch} className="mb-5 flex min-w-0 items-center rounded-[20px] border border-blue-500 px-3 py-2">
+      <form role="search" onSubmit={handleSearch} className="mb-5 flex h-[50px] min-w-0 items-center rounded-[20px] border border-blue-500 px-3 py-2">
         <input
           aria-label="Пошук у покупках"
           className="min-w-0 flex-1 bg-transparent px-2 py-1 outline-none"
@@ -66,8 +66,8 @@ export default function PurchaseHistory() {
         <button type="submit" className="shrink-0 px-3 text-blue-800">Знайти</button>
       </form>
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <span aria-live="polite">Всього: {visible?.count ?? 0}</span>
+      <div className="mb-5 flex items-center justify-between">
+        <span className="pt-5" aria-live="polite">Всього: {visible?.count ?? 0}</span>
         <Dropdown
           options={[...ACCOUNT_RECORD_SORT_OPTIONS]}
           value={ordering}
@@ -79,7 +79,7 @@ export default function PurchaseHistory() {
           placeholder="Сортувати"
           id="purchase-sort"
           dropdownName="Сортувати покупки"
-          wrapperClassName="w-[193px]"
+          wrapperClassName="w-[193px] [&>label]:sr-only"
           menuClassName="!w-[193px]"
         />
       </div>

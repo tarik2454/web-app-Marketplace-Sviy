@@ -93,6 +93,7 @@ export default function SignupForm() {
             name="phone"
             label={'Телефон'}
             inputType="tel"
+            placeholder="+38 (0"
           />
           <FormInput
             formik={formik}

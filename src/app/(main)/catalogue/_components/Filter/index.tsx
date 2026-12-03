@@ -75,7 +75,7 @@ export default function Filter({
         onChange={onFiltersChange}
       />
 
-      <div className="mt-8 flex flex-col gap-7">
+      <div className="mt-8 flex flex-col gap-8">
         <OptionsButtons
           availability={filters.availability}
           onChange={availability => change({ availability })}

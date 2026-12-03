@@ -37,7 +37,7 @@ const products = [
   },
 ];
 
-test('catalogue card actions stay within cards and align across content sizes', async ({
+test('catalogue cards retain the original cart button size and corner link', async ({
   page,
 }) => {
   await page.route('**/api/catalog/category/', route =>
@@ -45,11 +45,16 @@ test('catalogue card actions stay within cards and align across content sizes', 
   );
   await page.route('**/api/catalog/adverts/**', route =>
     route.fulfill({
-      json: { count: products.length, next: null, previous: null, results: products },
+      json: {
+        count: products.length,
+        next: null,
+        previous: null,
+        results: products,
+      },
     })
   );
 
-  for (const width of [375, 768, 1440]) {
+  for (const [index, width] of [375, 768, 1440].entries()) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/catalogue');
 
@@ -57,41 +62,41 @@ test('catalogue card actions stay within cards and align across content sizes', 
     await expect(cards).toHaveCount(products.length);
     await expect(cards.first()).toBeVisible();
 
-    const geometry = await cards.evaluateAll(elements =>
-      elements.map(element => {
-        const card = element.getBoundingClientRect();
-        const button = element.querySelector('button[aria-label$=" в кошик"]');
-        if (!(button instanceof HTMLElement)) {
-          throw new Error('Card add-to-cart button was not found');
-        }
-        const action = button.getBoundingClientRect();
-        return {
-          top: Math.round(card.top),
-          left: card.left,
-          right: card.right,
-          bottom: card.bottom,
-          actionLeft: action.left,
-          actionRight: action.right,
-          actionBottom: action.bottom,
-        };
-      })
+    await page.mouse.move(0, 0);
+    for (const card of await cards.all()) {
+      const action = card.getByRole('button', { name: / в кошик$/ });
+      const link = card.getByTestId('product-details-arrow');
+      const [cardBox, buttonBox, linkBox] = await Promise.all([
+        card.boundingBox(),
+        action.boundingBox(),
+        link.boundingBox(),
+      ]);
+      if (!cardBox || !buttonBox || !linkBox)
+        throw new Error('Card actions must be visible');
+
+      expect(buttonBox.width).toBeCloseTo(width === 1440 ? 186 : 214, 0);
+      expect(buttonBox.height).toBeCloseTo(50, 0);
+      expect(buttonBox.x - cardBox.x).toBeCloseTo(18, 0);
+      expect(
+        cardBox.y + cardBox.height - buttonBox.y - buttonBox.height
+      ).toBeCloseTo(18, 0);
+      expect(linkBox.width).toBeCloseTo(52, 0);
+      expect(
+        cardBox.y + cardBox.height - linkBox.y - linkBox.height
+      ).toBeCloseTo(16, 0);
+      expect(buttonBox.x + buttonBox.width).toBeLessThan(linkBox.x);
+    }
+
+    const first = cards.first();
+    const action = first.getByRole('button', { name: / в кошик$/ });
+    await action.click();
+    await expect(action.locator('[aria-live]')).toHaveText(String(index + 1));
+    expect((await action.boundingBox())?.width).toBeCloseTo(
+      width === 1440 ? 186 : 214,
+      0
     );
-
-    for (const card of geometry) {
-      expect(card.actionLeft - card.left).toBeCloseTo(18, 0);
-      expect(card.right - card.actionRight).toBeCloseTo(18, 0);
-      expect(card.bottom - card.actionBottom).toBeCloseTo(18, 0);
-    }
-
-    const rows = new Map<number, number[]>();
-    for (const card of geometry) {
-      const buttons = rows.get(card.top) ?? [];
-      buttons.push(card.actionBottom);
-      rows.set(card.top, buttons);
-    }
-    for (const buttonBottoms of rows.values()) {
-      if (buttonBottoms.length < 2) continue;
-      expect(Math.max(...buttonBottoms) - Math.min(...buttonBottoms)).toBeLessThanOrEqual(1);
-    }
+    await expect(
+      first.getByRole('link', { name: products[0].name, exact: true })
+    ).toHaveAttribute('href', '/product-card/901');
   }
 });

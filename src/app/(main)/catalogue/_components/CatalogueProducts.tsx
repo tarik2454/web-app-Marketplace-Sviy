@@ -37,15 +37,17 @@ function CatalogueLoading() {
   return <p role="status" className="px-4 py-10">Завантажуємо оголошення…</p>;
 }
 
-export default function CatalogueProducts() {
+type CatalogueProductsProps = { ownerId?: number };
+
+export default function CatalogueProducts({ ownerId }: CatalogueProductsProps) {
   return (
     <Suspense fallback={<CatalogueLoading />}>
-      <CatalogueProductsContent />
+      <CatalogueProductsContent ownerId={ownerId} />
     </Suspense>
   );
 }
 
-function CatalogueProductsContent() {
+function CatalogueProductsContent({ ownerId }: CatalogueProductsProps) {
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [loadedPage, setLoadedPage] = useState<LoadedPage | null>(null);
@@ -88,9 +90,10 @@ function CatalogueProductsContent() {
     () =>
       JSON.stringify({
         ...queryState,
+        ownerId,
         pageSize: itemsPerPage,
       }),
-    [itemsPerPage, queryState]
+    [itemsPerPage, ownerId, queryState]
   );
 
   useEffect(() => {
@@ -118,6 +121,7 @@ function CatalogueProductsContent() {
   useEffect(() => {
     let active = true;
     const query = {
+      ownerId,
       page: queryState.page,
       pageSize: itemsPerPage,
       q: queryState.query,
@@ -149,7 +153,7 @@ function CatalogueProductsContent() {
     return () => {
       active = false;
     };
-  }, [itemsPerPage, loadProducts, queryState, requestKey]);
+  }, [itemsPerPage, loadProducts, ownerId, queryState, requestKey]);
 
   useEffect(() => {
     const shouldLockScroll = filterOpen || sortMenuOpen;
@@ -226,6 +230,7 @@ function CatalogueProductsContent() {
   const retry = () => {
     setRequestError(null);
     void loadProducts({
+      ownerId,
       page: queryState.page,
       pageSize: itemsPerPage,
       q: queryState.query,

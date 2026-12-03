@@ -260,23 +260,32 @@ export default function Order() {
           }}
         >
           {formik => (
-            <Form id="orderFormSubmit" className="xl:flex xl:items-start xl:gap-6">
-              <div className="min-w-0 flex-1 xl:max-w-[845px]">
+            <Form
+              id="orderFormSubmit"
+              className="grid grid-cols-1 items-start md:grid-cols-[minmax(0,1fr)_190px] md:gap-x-4 xl:grid-cols-[minmax(0,845px)_392px] xl:gap-x-6"
+            >
+              <div className="md:col-start-1 md:row-start-1 xl:col-start-1">
                 <OrderCheckout formik={formik} />
-                <OrderListHeader />
-                <Delivery />
-                <OrderPaymentDetails />
-                {typeof formik.status === 'string' && (
-                  <p
-                    role="alert"
-                    data-testid="order-submit-error"
-                    className="mb-6 rounded-default border border-red-800 bg-white p-4 text-red-800"
-                  >
-                    {formik.status}
-                  </p>
-                )}
               </div>
-              <div className="h-fit w-full xl:sticky xl:top-[137px] xl:w-[392px]">
+              <div className="md:col-span-2 xl:col-start-1 xl:col-span-1">
+                <OrderListHeader />
+              </div>
+              <div className="md:col-span-2 xl:col-start-1 xl:col-span-1">
+                <Delivery />
+              </div>
+              <div className="md:col-span-2 xl:col-start-1 xl:col-span-1">
+                <OrderPaymentDetails />
+              </div>
+              {typeof formik.status === 'string' && (
+                <p
+                  role="alert"
+                  data-testid="order-submit-error"
+                  className="mb-6 rounded-default border border-red-800 bg-white p-4 text-red-800 md:col-span-2 xl:col-start-1 xl:col-span-1"
+                >
+                  {formik.status}
+                </p>
+              )}
+              <div className="mt-10 h-fit w-full md:col-start-2 md:row-start-1 md:mt-0 md:w-[190px] xl:sticky xl:top-[137px] xl:col-start-2 xl:row-start-1 xl:row-span-5 xl:w-[392px]">
                 <OrderFinalPrice
                   itemsQuantity={itemCount}
                   totalPrice={subtotal}

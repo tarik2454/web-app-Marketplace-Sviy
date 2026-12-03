@@ -24,7 +24,7 @@ const HeroSection = () => {
   const desktop = getImageProps({ src: bg_hero_tablet, alt: '', sizes: '(min-width: 1440px) 767px, 492px' }).props;
   const mobile = getImageProps({ src: bg_hero, alt: '', sizes: '314px', loading: 'eager', fetchPriority: 'high' }).props;
   return (
-    <Section className="pt-[113px]">
+    <Section className="pt-[113px] overflow-x-clip">
       <Container>
         <div className="relative h-auto pt-[132px] pb-[178px] xl:pt-[195px] xl:pb-[294px]">
           <picture className="absolute -z-[1] -right-4 top-[72px] w-[314px] md:-right-8 md:top-[76px] md:w-[492px] xl:w-[767px] xl:right-0 xl:top-10">
@@ -76,12 +76,18 @@ const HeroSection = () => {
               </p>
             </div>
             <div className="flex flex-col items-start gap-5 xl:flex-row xl:gap-6">
-              <Link href="/catalogue" className="rounded-default bg-gradient-to-r from-amber-500 to-orange-300 px-8 py-3 text-white shadow md:text-base xl:py-4">
+              <Link
+                href="/catalogue"
+                className="flex items-center justify-center rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-[32px] py-[10px] font-medium text-white shadow transition-all hover:from-amber-500 hover:to-amber-500 active:from-orange-300 active:to-orange-300 md:py-3 md:leading-[1.6] xl:py-[16px]"
+              >
                 Обрати товар
               </Link>
-              <Link href="/personal-office/new-ad" className="group flex items-center gap-3 rounded-full px-[18px] py-3 hover:bg-blue-200">
+              <Link
+                href="/personal-office/new-ad"
+                className="group flex items-center gap-3 rounded-full px-[18px] py-3 transition-all hover:bg-blue-200 active:bg-blue-700 active:text-white"
+              >
                 Продати товар
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-700 text-white transition-transform group-hover:rotate-[50deg]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-700 text-white transition-all group-hover:rotate-[50deg] group-active:bg-white group-active:text-blue-700 xl:h-[34px] xl:w-[34px]">
                   <ArrowUpRightIcon />
                 </span>
               </Link>

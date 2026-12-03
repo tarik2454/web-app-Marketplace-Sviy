@@ -52,7 +52,7 @@ export default function PersonalFeedback() {
 
   return (
     <div className="min-w-0 pb-8">
-      <div className="mb-5 flex flex-wrap justify-end gap-4 pt-8 md:pt-10 xl:pt-0">
+      <div className="w-full justify-end flex gap-10 mb-5 pt-8 md:pt-10 xl:pt-0">
         <Dropdown
           options={[...ACCOUNT_REVIEW_DIRECTION_OPTIONS]}
           value={direction}
@@ -64,7 +64,7 @@ export default function PersonalFeedback() {
           placeholder="Всі відгуки"
           dropdownName="Тип відгуків"
           id="review-direction"
-          wrapperClassName="w-[166px] md:w-[193px]"
+          wrapperClassName="w-[166px] md:w-[193px] [&>label]:sr-only"
           menuClassName="!w-[193px]"
         />
         <Dropdown
@@ -78,7 +78,7 @@ export default function PersonalFeedback() {
           placeholder="Сортувати"
           dropdownName="Сортувати відгуки"
           id="review-sort"
-          wrapperClassName="w-[166px] md:w-[193px]"
+          wrapperClassName="w-[166px] md:w-[193px] [&>label]:sr-only"
           menuClassName="!w-[166px] md:!w-[193px]"
         />
       </div>

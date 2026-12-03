@@ -19,7 +19,7 @@ const Breadcrumbs = ({
   currentPageTitle,
   separator = (
     <span className="flex items-center justify-center w-[18px] h-[18px]">
-      <ChevronRightIcon width={18} height={18} />
+      <ChevronRightIcon width={18} height={18} className="[&_path]:stroke-[2.67]" />
     </span>
   ),
   containerClasses,
@@ -38,13 +38,13 @@ const Breadcrumbs = ({
   return (
     <Container>
       <nav aria-label="Навігаційний шлях">
-        <ol className={twMerge('mt-[21px] flex flex-wrap items-center xl:mt-[26px]', containerClasses)}>
+        <ol className={twMerge('mt-[21px] flex items-center md:mt-[21px] xl:mt-[26px]', containerClasses)}>
           <li className={linkClasses}><Link href="/" className="hover:underline">Головна</Link></li>
           {items.map(({ path, href, title }, index) => (
             <li key={path} className={twMerge('flex items-center', linkClasses)}>
               <span aria-hidden="true">{separator}</span>
               {index === items.length - 1 && !currentPageTitle ? (
-                <span aria-current="page" className={twMerge('text-blue-700', activeClasses)}>{title}</span>
+              <span aria-current="page" className={twMerge('text-[#1565C0]', activeClasses)}>{title}</span>
               ) : (
                 <Link href={href} className="hover:underline">{title}</Link>
               )}
@@ -53,7 +53,7 @@ const Breadcrumbs = ({
           {currentPageTitle && (
             <li className={twMerge('flex items-center', linkClasses)}>
               <span aria-hidden="true">{separator}</span>
-              <span aria-current="page" className={twMerge('text-blue-700', activeClasses)}>
+              <span aria-current="page" className={twMerge('text-[#1565C0]', activeClasses)}>
                 {currentPageTitle}
               </span>
             </li>

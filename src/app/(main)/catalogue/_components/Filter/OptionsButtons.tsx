@@ -12,7 +12,7 @@ const options = [
 
 export default function OptionsButtons({ availability, onChange }: Props) {
   return (
-    <div className="flex flex-wrap gap-3 items-center">
+    <div className="flex flex-wrap items-center gap-4">
       {options.map(option => {
         const selected = availability === option.value;
         return (
@@ -21,7 +21,7 @@ export default function OptionsButtons({ availability, onChange }: Props) {
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(selected ? '' : option.value)}
-            className={`px-5 py-3 border-2 rounded-default ${
+            className={`rounded-default border-2 px-7 py-3 ${
               selected ? 'border-blue-700 bg-blue-50' : 'border-gray-300'
             }`}
           >

@@ -12,6 +12,8 @@ type Props = {
   stylesDelivery?: string;
   stylesTotal?: string;
   stylesSumWrapper?: string;
+  stylesSumText?: string;
+  stylesSumNumber?: string;
   stylesPaymentWrapper?: string;
   stylesPaymentNumber?: string;
   totalPrice: number;
@@ -27,6 +29,8 @@ export default function OrderFinalPrice({
   stylesDelivery,
   stylesTotal,
   stylesSumWrapper,
+  stylesSumText,
+  stylesSumNumber,
   stylesPaymentWrapper,
   stylesPaymentNumber,
   totalPrice,
@@ -52,15 +56,15 @@ export default function OrderFinalPrice({
       )}
       aria-label="Підсумок замовлення"
     >
-      <h2 className={twMerge('mb-5 text-xl text-gray-900 md:mb-8 md:text-2xl xl:text-[32px]', stylesTotal)}>
+      <h2 className={twMerge('mb-5 text-xl text-gray-900 md:mb-8 md:text-2xl xl:font-lora xl:text-[32px] xl:leading-[1.3]', stylesTotal)}>
         Сума товарів
       </h2>
 
       <div className={twMerge('mb-4 flex justify-between md:mb-5', stylesSumWrapper)}>
-        <p className="text-sm leading-[1.4] xl:text-base">
+        <p className={twMerge('text-sm leading-[1.4] xl:text-base', stylesSumText)}>
           Товари ({itemsQuantity} {itemsQuantity === 1 ? 'товар' : 'товарів'})
         </p>
-        <p data-testid="order-total" className="text-sm md:text-base">
+        <p data-testid="order-total" className={twMerge('text-sm md:text-base', stylesSumNumber)}>
           {formatMoney(totalPrice)} {CURRENCY_SYMBOL}
         </p>
       </div>
@@ -80,7 +84,7 @@ export default function OrderFinalPrice({
       </div>
 
       <OrangeButton
-        cssSettings="w-full py-3 text-white xl:py-4"
+        cssSettings={`w-full py-3 text-white xl:py-4 ${isCart ? 'md:py-[10px]' : ''}`}
         onClick={handleButtonClick}
         type={isCart ? 'button' : 'submit'}
         disabled={disabled || isSubmitting}

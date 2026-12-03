@@ -67,7 +67,7 @@ export default function CartContents({ closeModal }: CartProps) {
     <section aria-labelledby="cart-title">
       <h2
         id="cart-title"
-        className="mb-5 font-lora text-[32px] font-normal leading-[1.3] after:mt-6 after:block after:h-px after:w-full after:bg-neutral-400 md:text-2xl md:font-lato xl:text-[32px] xl:font-lora"
+        className="mb-5 font-lora text-[32px] font-normal leading-[1.3] after:mt-6 after:block after:h-px after:w-full after:bg-neutral-400 md:text-2xl md:font-lato md:after:mt-[18px] xl:text-[32px] xl:font-lora xl:leading-[1.28] xl:after:mt-6"
       >
         Кошик
       </h2>
@@ -116,10 +116,16 @@ export default function CartContents({ closeModal }: CartProps) {
         </div>
       ) : (
         <div className="flex flex-col gap-5 md:flex-row md:gap-4 xl:gap-5">
-          {cartLines.length > 0 && <CartItems />}
+          {cartLines.length > 0 && <CartItems variant="cart" />}
           <OrderFinalPrice
             stylesWrapper="md:w-[190px] xl:w-[392px] py-10 md:py-5 md:px-[10px] xl:py-10 xl:px-4"
             stylesDelivery="hidden"
+            stylesTotal="mb-[32px] font-lora text-[32px] leading-[1.28] md:mb-6 md:font-lato md:text-2xl xl:mb-8 xl:font-lora xl:text-[32px]"
+            stylesSumWrapper="mb-8 border-b border-gray-600 pb-6 md:mb-5 md:pb-5 xl:mb-8 xl:pb-6"
+            stylesSumText="text-base"
+            stylesSumNumber="text-base md:text-base"
+            stylesPaymentWrapper="mb-10 md:mb-[28px] xl:mb-10"
+            stylesPaymentNumber="text-xl md:text-base"
             itemsQuantity={itemCount}
             totalPrice={subtotal}
             mode="cart"

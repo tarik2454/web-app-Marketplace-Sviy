@@ -6,7 +6,7 @@ import SectionTitle from '@/components/ui/SectionTitle';
 
 export default function SellerData({ sellerId }: { sellerId: number | null }) {
   return (
-    <Section className="p-0 pb-8 md:p-0 md:pb-10 xl:p-0 xl:pb-12">
+    <Section className="p-0 md:p-0 xl:p-0">
       <Container>
         {sellerId === null ? (
           <div role="alert" className="max-w-2xl">
@@ -19,9 +19,9 @@ export default function SellerData({ sellerId }: { sellerId: number | null }) {
             </Link>
           </div>
         ) : (
-          <div>
+          <div className="flex flex-col items-start md:flex-row md:justify-between md:gap-6">
             <SectionTitle name={`Оголошення продавця №${sellerId}`} className="mb-3" />
-            <p className="text-neutral-700">
+            <p className="text-neutral-700 md:mb-10 md:text-right">
               Перегляньте товари, опубліковані цим продавцем.
             </p>
           </div>
