@@ -42,15 +42,13 @@ export default function SigninForgotForm() {
   });
 
   return (
-    <Section className="px-4 pt-6 pb-[80px] md:px-8 md:pt-[38px] xl:px-0 xl:py-[98px]">
+    <Section className="py-[80px] md:pt-[38px] xl:py-[98px]">
       <FormHeading
         heading="Забули свій пароль"
         additionalText="Нічого страшного! Заповніть свою електронну адресу, і ми надішлемо вам"
-        additionalTextClassName="text-base leading-[26px]"
-        headingGapClassName="md:gap-4"
       />
       <form
-        className="mx-auto flex max-w-[410px] flex-col"
+        className="flex flex-col max-w-[400px] mx-auto gap-5"
         onSubmit={formik.handleSubmit}
       >
         <FormInput
@@ -61,19 +59,17 @@ export default function SigninForgotForm() {
           autoComplete="email"
         />
 
-        <div className="mt-6 mb-6 flex flex-col items-center gap-5 text-white md:mt-10 md:mb-10">
-          <div className="w-[133px] md:w-[140px] md:text-base">
-            <OrangeButton cssSettings="w-full" type="submit">
-              Надіслати
-            </OrangeButton>
-          </div>
-          <Link
-            href="/signin"
-            className="flex h-[38px] items-center justify-center text-center text-sm text-blue-900"
-          >
-            Я згадав свій пароль
-          </Link>
+        <div className="flex justify-center w-28 mt-10 mx-auto pb-7 text-white md:text-base sm:text-sm">
+          <OrangeButton type="submit">
+            Надіслати
+          </OrangeButton>
         </div>
+        <Link
+          href="/signin"
+          className="text-center pb-8 text-blue-900 text-sm"
+        >
+          Я згадав свій пароль
+        </Link>
       </form>
 
       {isFormSubmitted && showModal && (
@@ -84,8 +80,8 @@ export default function SigninForgotForm() {
         </Modal>
       )}
 
-      <p className="pb-6 text-center text-sm md:pb-10">Або увійдіть за допомогою:</p>
-      <div className="flex justify-center pb-6 md:pb-10">
+      <p className="text-center pb-3 text-sm">Або увійдіть за допомогою:</p>
+      <div className="flex justify-center pb-3">
         <GoogleSignInIcon />
       </div>
       <div className="flex justify-center items-baseline">

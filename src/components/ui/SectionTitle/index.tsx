@@ -11,7 +11,7 @@ export default function SectionTitle({
   return (
     <h2
       className={twMerge(
-        `mb-10 font-lato text-[24px] font-normal leading-[38.4px] md:font-lora md:text-[32px] md:leading-[1.28] xl:text-[40px] xl:mb-[88px]`,
+        `mb-10 font-lato text-[24px] font-normal leading-[38.4px] md:font-lora md:text-[32px] md:leading-normal xl:text-[40px] xl:mb-[88px]`,
         className
       )}
     >

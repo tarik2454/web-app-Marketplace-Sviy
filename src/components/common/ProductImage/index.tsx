@@ -18,7 +18,7 @@ export default function ProductImage({
   const size = thumbnail
     ? 'h-full w-full'
     : detail
-      ? 'aspect-square w-full max-w-[520px] xl:h-[505px] xl:aspect-auto'
+      ? 'aspect-square w-full max-w-[520px]'
       : 'h-[216px] w-full';
   const imageSizes = thumbnail
     ? '(min-width: 1280px) 84px, 64px'

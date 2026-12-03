@@ -23,7 +23,7 @@ export default function Card({ product }: { product: Product }) {
 
   return (
     <article
-      className="relative flex min-h-[455px] max-w-[343px] flex-col rounded-default bg-white shadow-default"
+      className="relative max-w-[343px] rounded-default bg-white shadow-default"
       data-testid={`product-card-${id}`}
     >
       <Link href={`/product-card/${id}`} className="block rounded-t-default">
@@ -58,7 +58,7 @@ export default function Card({ product }: { product: Product }) {
         aria-label={`Додати ${name} в кошик`}
         onClick={() => addToCart(product)}
         disabled={!canPurchase}
-        className="mx-[18px] mb-[18px] mt-auto flex w-[calc(100%-36px)] items-center justify-center gap-2 rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-4 py-3 text-white shadow transition-colors hover:from-amber-500 hover:to-amber-500 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300"
+        className="mx-[18px] mb-[18px] flex w-[calc(100%-36px)] items-center justify-center gap-2 rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-4 py-3 text-white shadow transition-colors hover:from-amber-500 hover:to-amber-500 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300"
       >
         <span>{canPurchase ? 'В кошик' : 'Немає в наявності'}</span>
         {quantityInCart > 0 && (

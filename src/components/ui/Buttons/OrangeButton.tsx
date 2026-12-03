@@ -18,10 +18,10 @@ const OrangeButton = ({
     <button
       type={type}
       className={twMerge(
-        `custom-box-shadow flex items-center justify-center rounded-default px-8 py-2.5 text-sm font-medium leading-[18px] text-white transition-colors md:py-3 md:text-base md:font-normal`,
+        `flex justify-center items-center px-[32px] py-[10px] text-white text-14x1 font-medium rounded-[20px] shadow md:py-3 md:tex-[16px] md:leading-[1.6] xl:py-[16px] transition-all`,
         disabled
           ? 'bg-gray-300 cursor-not-allowed'
-          : 'bg-primary-action from-amber-500 from-[5%] to-orange-300 to-[95%] hover:from-amber-500 hover:to-amber-500 active:from-orange-300 active:to-orange-300',
+          : 'bg-gradient-to-r from-amber-500 to-orange-300 hover:from-amber-500 hover:to-amber-500 active:from-orange-300 active:to-orange-300',
         cssSettings
       )}
       onClick={onClick}

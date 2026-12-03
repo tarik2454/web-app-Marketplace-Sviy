@@ -23,7 +23,6 @@ export function PersonalOfficeScreen({
       title={title}
       breadcrumbClassName={breadcrumbClassName}
       titleClassName={titleClassName}
-      colorSpotClassName="-left-[353px] -top-[168px] xl:-left-[353px] xl:-top-[168px]"
     >
       {withSidebar ? (
         <PersonalDynamicSidebar>{children}</PersonalDynamicSidebar>

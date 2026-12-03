@@ -49,9 +49,6 @@ const config: Config = {
         default: '20px',
         circle: '50%',
       },
-      backgroundImage: {
-        'primary-action': 'linear-gradient(105deg, var(--tw-gradient-stops))',
-      },
       boxShadow: {
         default: '2px 2px 12px 0px rgba(186, 186, 186, 0.12)',
       },

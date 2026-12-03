@@ -16,7 +16,7 @@ export default function CatalogButton({
     <button
       aria-expanded={isClicked}
       onClick={catalogueClick}
-      className={`hidden h-[50px] items-center gap-2 pl-8 pr-5 xl:pl-5 xl:pr-8 md:flex border border-blue-700 text-blue-700 rounded-default transition-all ${
+      className={`hidden md:flex gap-2 py-3 pl-5 pr-8 border-2 border-blue-700 text-blue-700 rounded-default transition-all ${
         (isClicked && 'text-neutral-50 bg-blue-700') || null
       } `}
     >

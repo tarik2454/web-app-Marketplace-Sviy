@@ -53,7 +53,7 @@ export default function SalesHistory() {
 
   return (
     <div className="min-w-0 pb-8">
-      <div className="mb-5 mt-8 flex flex-wrap items-end justify-between gap-4 md:mt-10 md:justify-end md:gap-6 xl:mt-0">
+      <div className="mb-5 mt-5 flex flex-wrap items-end justify-between gap-4 md:justify-end md:gap-6 xl:mt-0">
         <Dropdown
           options={[...ACCOUNT_RECORD_SORT_OPTIONS]}
           value={ordering}

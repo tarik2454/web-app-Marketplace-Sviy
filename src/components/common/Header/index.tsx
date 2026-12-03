@@ -80,9 +80,9 @@ export default function Header() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 bg-neutral-50 shadow-default">
+      <header className="w-full py-[22.5px] md:py-[30px] bg-neutral-50 shadow-[2px_2px_12px_0_rgba(186,186,186,0.40)] fixed top-0 left-0 z-50">
         <Container>
-          <div className="relative flex h-[var(--header-height)] items-center justify-between xl:pt-2.5">
+          <div className="flex items-center gap-auto ">
             {displayMenu !== 'hidden' && <BurgerMenu
               catalogData={catalogData}
               display={displayMenu}
@@ -100,7 +100,7 @@ export default function Header() {
 
             <HamburgerButton hamburgerClick={() => { closeBackdrop(); setDisplayMenu('block'); void loadCatalog(); }} />
 
-            <div className="absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0 xl:absolute xl:-translate-x-1/2 xl:-translate-y-0.5">
+            <div className="mx-auto">
               <Logo placement="header" />
             </div>
 
@@ -116,7 +116,7 @@ export default function Header() {
 
       {showCatalog && (
         <div
-          className="fixed inset-0 z-40 bg-black/40"
+          className="w-full h-full bg-black bg-opacity-40 fixed top-0 left-0 z-10"
           onClick={handleBackdropClick}
         >
           <Catalog
@@ -133,7 +133,7 @@ export default function Header() {
 
       {showSearch && (
         <div
-          className="fixed inset-0 z-40 bg-black/40"
+          className="w-full h-full bg-black bg-opacity-40 fixed top-0 left-0 z-10"
           onClick={handleBackdropClick}
         >
           <SearchProducts categories={catalogData} toggleSearchVisibility={toggleSearchVisibility} />

@@ -5,7 +5,7 @@ export function ReviewsPage() {
   return (
     <PersonalOfficeScreen
       title="Відгуки"
-      breadcrumbClassName="mb-10 md:mb-[38px] xl:mb-[98px]"
+      breadcrumbClassName="xl:mb-[98px]"
       titleClassName="hidden xl:block xl:mb-[88px]"
     >
       <PersonalFeedback />

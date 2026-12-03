@@ -10,6 +10,7 @@ import type { CatalogCategory } from '@/types/catalogue';
 import { createAdvert, uploadAdvertPhotos } from '@/api/adverts';
 import type { NewAdvertPayload } from '@/types/advert';
 import ArrowButton from '@/components/ui/Buttons/ArrowButton';
+import Container from '@/components/common/Container';
 import FormInput from '@/components/ui/FormInput';
 import Modal from '@/components/ui/Modal';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
@@ -239,7 +240,7 @@ export default function PersonalNewAd() {
 
   return (
     <Section className="pt-0 pb-[80px] md:pb-[104px] xl:pb-[164px]">
-      <div className="mx-auto w-full px-4 md:px-8 xl:ml-20 xl:mr-0 xl:w-[1303px] xl:px-0">
+      <Container>
         <form noValidate onSubmit={formik.handleSubmit}>
           <div className="flex min-w-0 flex-col gap-6 xl:flex-row xl:items-start">
             <fieldset
@@ -552,7 +553,7 @@ export default function PersonalNewAd() {
             handleDelete={handleDiscardDraft}
           />
         </Modal>
-      </div>
+      </Container>
     </Section>
   );
 }

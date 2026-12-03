@@ -51,7 +51,7 @@ export default function FunctionalButtons({
 
   return (
     <>
-      <div className="flex translate-y-1 gap-4 md:translate-y-0 md:gap-8">
+      <div className="flex gap-4 md:gap-8">
         <button
           aria-label="Пошук товарів"
           onClick={toggleSearchVisibility}

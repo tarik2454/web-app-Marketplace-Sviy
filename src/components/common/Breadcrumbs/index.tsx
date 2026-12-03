@@ -38,10 +38,10 @@ const Breadcrumbs = ({
   return (
     <Container>
       <nav aria-label="Навігаційний шлях">
-        <ol className={twMerge('mt-5 flex flex-wrap items-center gap-x-1 text-sm leading-5 md:mt-10 md:text-base', containerClasses)}>
+        <ol className={twMerge('mt-[21px] flex flex-wrap items-center xl:mt-[26px]', containerClasses)}>
           <li className={linkClasses}><Link href="/" className="hover:underline">Головна</Link></li>
           {items.map(({ path, href, title }, index) => (
-            <li key={path} className={twMerge('flex items-center gap-1', linkClasses)}>
+            <li key={path} className={twMerge('flex items-center', linkClasses)}>
               <span aria-hidden="true">{separator}</span>
               {index === items.length - 1 && !currentPageTitle ? (
                 <span aria-current="page" className={twMerge('text-blue-700', activeClasses)}>{title}</span>
@@ -51,7 +51,7 @@ const Breadcrumbs = ({
             </li>
           ))}
           {currentPageTitle && (
-            <li className={twMerge('flex items-center gap-1', linkClasses)}>
+            <li className={twMerge('flex items-center', linkClasses)}>
               <span aria-hidden="true">{separator}</span>
               <span aria-current="page" className={twMerge('text-blue-700', activeClasses)}>
                 {currentPageTitle}

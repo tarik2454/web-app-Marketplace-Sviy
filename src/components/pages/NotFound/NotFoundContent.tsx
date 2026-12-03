@@ -1,42 +1,49 @@
-import Image from 'next/image';
-import Link from 'next/link';
+'use client';
 
-import { NotFoundFourIcon } from '@/assets/icons';
-import cake from '@/assets/images/not-found/cake.png';
 import Container from '@/components/common/Container';
+import Link from 'next/link';
 import Section from '@/components/common/Section';
+import { NotFoundFourIcon } from '@/assets/icons';
+import Image from 'next/image';
+import cake from '@/assets/images/not-found/cake.png';
+import { useEffect, useState } from 'react';
 
 export default function NotFoundContent() {
-  return (
-    <Section className="pb-20 pt-11 md:pb-[104px] md:pt-16 xl:pb-[98px] xl:pt-[50px]">
-      <Container>
-        <div className="mx-auto max-w-[624px] text-center">
-          <div
-            aria-hidden="true"
-            className="relative mx-auto aspect-[343/236] w-full max-w-[343px] md:aspect-[542/340] md:max-w-[542px]"
-          >
-            <NotFoundFourIcon className="absolute -left-[3.5%] top-[16%] w-[34.5%] md:-left-[3.2%] md:top-[17.7%] md:w-[31.6%]" />
-            <NotFoundFourIcon className="absolute left-[54.2%] top-[20.5%] w-[34.5%] -rotate-[31.8deg] md:left-[57.7%] md:top-[19.4%] md:w-[31.6%]" />
-            <Image
-              src={cake}
-              alt=""
-              sizes="(min-width: 768px) 203px, (min-width: 375px) 126px, 36vw"
-              className="absolute left-[28.5%] top-[21.6%] w-[36.7%] md:left-[29.9%] md:top-[14.2%] md:w-[37.5%]"
-            />
-          </div>
+  const [rotate, setRotate] = useState('rotate-0');
 
-          <h1 className="text-xl text-blue-700 xl:text-2xl">
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRotate('rotate-[-30deg]'), 1000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <Section className="pt-11 pb-20 md:pt-16 md:pb-[103px] xl:pt-15 xl:pb-[98px]">
+      <Container>
+        <div className="text-center mx-auto">
+          <div className="flex mx-auto items-center relative max-w-[343px] h-[216px] md:max-w-[542px] md:h-[234px]">
+            <NotFoundFourIcon className="w-[100px] md:w-[170px]" />
+            <div className="max-w-[126px] md:max-w-[200px]">
+              <Image
+                src={cake}
+                alt=""
+                sizes="(min-width: 768px) 200px, 126px"
+              />
+            </div>
+            <div
+              className={`${rotate} transition-transform ease-in-out origin-bottom`}
+            >
+              <NotFoundFourIcon className="w-[100px] md:w-[170px]" />
+            </div>
+          </div>
+          <h1 className="text-blue-700 text-xl mb-4 xl:text-2xl">
             <span className="sr-only">404. </span>
             На жаль, сторінку, яку ви шукаєте, не знайдено.
           </h1>
-          <p className="mt-3 text-sm leading-5 md:mt-4 md:text-base md:leading-[26px]">
+          <p className="text-sm mb-8 md:text-base">
             Можливо, ви перейшли за застарілим посиланням або сторінка була
             переміщена. Щоб повернутися на головну сторінку, натисніть кнопку.
           </p>
-          <Link
-            href="/"
-            className="custom-box-shadow mt-6 inline-flex items-center justify-center min-h-[38px] min-w-[141px] rounded-default bg-primary-action from-amber-500 from-[5%] to-orange-300 to-[95%] px-8 py-2.5 text-sm leading-[18px] text-white hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 md:mt-8 xl:min-w-[147px] xl:py-3 xl:text-base"
-          >
+          <Link href="/" className="mx-auto flex w-fit items-center justify-center rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-8 py-2.5 font-medium text-white shadow transition-all hover:to-amber-500 active:from-orange-300 md:py-3 xl:py-4">
             На головну
           </Link>
         </div>
