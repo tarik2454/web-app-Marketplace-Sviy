@@ -2,8 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Lato';
+  src: url('../assets/fonts/Lato/Lato-Regular.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Lora';
+  src: url('../assets/fonts/Lora/Lora-SemiBold.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Lora';
+  src: url('../assets/fonts/Lora/Lora-Regular.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400;
+  font-style: normal;
+}
+
 html {
+  --header-height: 80px;
   box-sizing: border-box;
+}
+
+@screen md {
+  html { --header-height: 95px; }
+}
+
+@screen xl {
+  html { --header-height: 100px; }
 }
 
 html,
@@ -12,7 +45,7 @@ body {
 }
 
 main {
-  height: calc(100% - 175px); /* 175px it's footer height */
+  flex: 1 0 auto;
 }
 
 *,
@@ -72,6 +105,9 @@ select {
 }
 
 body {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
   font-family: Lato, sans-serif;
   font-size: 16px;
   font-style: normal;
@@ -83,6 +119,19 @@ body {
 
 .custom-box-shadow {
   box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.14);
+}
+
+.visually-hidden {
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  margin: -1px;
 }
 
 /* Swiper-slider */
@@ -99,8 +148,8 @@ body {
   }
 }
 
-.mySwiper .mySwiper-prev,
-.mySwiper .mySwiper-next {
+.mySwiper-prev,
+.mySwiper-next {
   display: inline-flex !important;
   justify-content: center !important;
   align-items: center !important;
@@ -249,27 +298,6 @@ body {
   background-color: #ff9800 !important;
 }
 
-@font-face {
-  font-family: 'Lato';
-  src: url('../assets/fonts/Lato/Lato-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Lora';
-  src: url('../assets/fonts/Lora/Lora-SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Lora';
-  src: url('../assets/fonts/Lora/Lora-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-}
-
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -277,9 +305,9 @@ input:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0 30px white inset !important;
 }
 
-@media(min-width: 768px) {
+@media (min-width: 768px) {
   ::-webkit-scrollbar {
-  width: 10px;
+    width: 10px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
@@ -295,10 +323,20 @@ input:-webkit-autofill:active {
   }
 }
 
-
-
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+.customInput input:focus + .prevIcon {
+  color: #1565c0;
+}
+
+.error {
+  font-size: 14px;
+  line-height: 140%;
+  letter-spacing: 0%;
+  text-align: right;
+  color: #c60000;
 }

@@ -1,15 +1,12 @@
-import { NotFound } from '@/modules'
-import { Breadcrumbs, ColorSpot, PageWrapper } from '@/shared/components'
- 
-export default function Page () {
+import MainShell from '@/components/common/MainShell';
+import NotFoundPage from '@/components/pages/NotFound';
+
+export { metadata } from '@/components/pages/NotFound';
+
+export default function NotFound() {
   return (
-    <PageWrapper>
-      <ColorSpot />
-      <Breadcrumbs 
-        homeElement={<span>Головна</span>}
-        containerClasses={'pt-[21px] md:pt-10 mb-0 md-mb-0'}  
-      />
-      <NotFound />
-    </PageWrapper>
-  )
+    <MainShell>
+      <NotFoundPage />
+    </MainShell>
+  );
 }
