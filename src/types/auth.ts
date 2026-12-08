@@ -5,6 +5,7 @@ export type AuthUser = {
   email?: string;
   phone?: string;
   address?: Address;
+  googleLinked?: boolean;
 };
 
 export type AuthFailureCode =
@@ -13,6 +14,7 @@ export type AuthFailureCode =
   | 'unauthenticated'
   | 'superseded'
   | 'forbidden'
+  | 'conflict'
   | 'network'
   | 'server';
 

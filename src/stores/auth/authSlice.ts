@@ -38,6 +38,7 @@ const initialState: AuthState = {
   email: '',
   phone: '',
   address: emptyAddress,
+  googleLinked: false,
   isLoggedIn: false,
   isLoading: false,
   isRefresh: false,
@@ -51,6 +52,7 @@ function clearUser(state: AuthState): void {
   state.email = '';
   state.phone = '';
   state.address = emptyAddress;
+  state.googleLinked = false;
   state.isLoggedIn = false;
   state.isRefresh = false;
 }
@@ -83,6 +85,7 @@ export const authSlice = createSlice({
         state.email = payload.user.email ?? '';
         state.phone = payload.user.phone ?? '';
         state.address = payload.user.address ?? emptyAddress;
+        state.googleLinked = payload.user.googleLinked ?? false;
         state.isLoggedIn = true;
         state.isRefresh = true;
         state.sessionStatus = 'authenticated';
@@ -94,6 +97,7 @@ export const authSlice = createSlice({
         state.email = payload.user.email ?? '';
         state.phone = payload.user.phone ?? '';
         state.address = payload.user.address ?? emptyAddress;
+        state.googleLinked = payload.user.googleLinked ?? false;
         state.isLoggedIn = true;
         state.isRefresh = true;
         state.sessionStatus = 'authenticated';
@@ -133,6 +137,7 @@ export const authSlice = createSlice({
         state.email = payload.email ?? state.email;
         state.phone = payload.phone ?? state.phone;
         state.address = payload.address ?? state.address;
+        state.googleLinked = payload.googleLinked ?? state.googleLinked;
         state.error = null;
       })
       .addCase(currentUserThunk.fulfilled, (state, { payload }) => {
@@ -140,6 +145,7 @@ export const authSlice = createSlice({
         state.email = payload.email ?? '';
         state.phone = payload.phone ?? '';
         state.address = payload.address ?? emptyAddress;
+        state.googleLinked = payload.googleLinked ?? false;
         state.error = null;
       })
       .addCase(updatePasswordThunk.fulfilled, state => {

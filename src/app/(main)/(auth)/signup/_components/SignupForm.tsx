@@ -13,11 +13,12 @@ import { getFailureMessage } from '@/types/auth';
 
 import Modal from '@/components/ui/Modal';
 import AuthSuccessMessage from '@/components/pages/auth/AuthSuccessMessage';
-import { GoogleSignInIcon } from '@/assets/icons';
 import FormInput from '@/components/ui/FormInput';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import Section from '@/components/common/Section';
 import FormHeading from '@/components/pages/auth/FormHeading';
+import GoogleAuthButton from '@/components/pages/auth/GoogleAuthButton';
+import GoogleAuthFeedback from '@/components/pages/auth/GoogleAuthFeedback';
 
 type SignupFormValues = {
   full_name: string;
@@ -136,8 +137,9 @@ export default function SignupForm() {
         <p className="text-center pb-3 sm:text-sm">
           Або увійдіть за допомогою:
         </p>
-        <div className="flex justify-center pb-3">
-          <GoogleSignInIcon />
+        <GoogleAuthFeedback />
+        <div className="flex justify-center">
+          <GoogleAuthButton returnTo="/signup" />
         </div>
 
         <div className="flex justify-center pb-7 items-baseline">

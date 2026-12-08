@@ -16,9 +16,10 @@ import FormInput from '@/components/ui/FormInput';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import FormHeading from '@/components/pages/auth/FormHeading';
 import Section from '@/components/common/Section';
-import { GoogleSignInIcon } from '@/assets/icons';
 import Modal from '@/components/ui/Modal';
 import AuthSuccessMessage from '@/components/pages/auth/AuthSuccessMessage';
+import GoogleAuthButton from '@/components/pages/auth/GoogleAuthButton';
+import GoogleAuthFeedback from '@/components/pages/auth/GoogleAuthFeedback';
 
 type SigninFormValues = {
   email: string | undefined;
@@ -95,8 +96,9 @@ export default function SigninForm() {
         </form>
 
         <p className="text-center pb-3 text-sm">Або увійдіть за допомогою:</p>
-        <div className="flex justify-center pb-3">
-          <GoogleSignInIcon />
+        <GoogleAuthFeedback />
+        <div className="flex justify-center">
+          <GoogleAuthButton returnTo="/signin" />
         </div>
 
         <div className="flex justify-center items-baseline pb-7">

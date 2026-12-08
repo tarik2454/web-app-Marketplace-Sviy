@@ -5,7 +5,6 @@ import Section from '@/components/common/Section';
 import FormHeading from '@/components/pages/auth/FormHeading';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
-import { GoogleSignInIcon } from '@/assets/icons';
 import { useState } from 'react';
 import Link from 'next/link';
 import Modal from '@/components/ui/Modal';
@@ -14,6 +13,7 @@ import { toast } from 'react-toastify';
 import { useAppDispatch } from '@/hooks/useAppStore';
 import { requestPasswordResetThunk } from '@/stores/auth/operations';
 import { getFailureMessage } from '@/types/auth';
+import GoogleAuthButton from '@/components/pages/auth/GoogleAuthButton';
 export default function SigninForgotForm() {
   const dispatch = useAppDispatch();
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
@@ -80,9 +80,8 @@ export default function SigninForgotForm() {
         </Modal>
       )}
 
-      <p className="text-center pb-3 text-sm">Або увійдіть за допомогою:</p>
-      <div className="flex justify-center pb-3">
-        <GoogleSignInIcon />
+      <div className="flex justify-center">
+        <GoogleAuthButton returnTo="/signin" />
       </div>
       <div className="flex justify-center items-baseline">
         <p className="pr-6">Немає профілю?</p>

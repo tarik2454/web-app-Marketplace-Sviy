@@ -178,6 +178,9 @@ export function authUserFrom(data: unknown): AuthUser | undefined {
   if (typeof source.full_name === 'string') user.full_name = source.full_name;
   if (typeof source.email === 'string') user.email = source.email;
   if (typeof source.phone === 'string') user.phone = source.phone;
+  if (typeof source.googleLinked === 'boolean') {
+    user.googleLinked = source.googleLinked;
+  }
   if (isJsonRecord(source.address)) {
     const address: NonNullable<AuthUser['address']> = {};
     if (typeof source.address.city === 'string')

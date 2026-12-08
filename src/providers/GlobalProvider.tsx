@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Slide, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -15,13 +15,17 @@ type GlobalProviderProps = {
 
 export default function GlobalProvider({ children }: GlobalProviderProps) {
   const dispatch = useAppDispatch();
+  const didStartInitialRefresh = useRef(false);
 
   useEffect(() => {
     clearLegacyAuthStorage();
 
     const handleExpiredSession = () => dispatch(sessionExpired());
     window.addEventListener('auth:expired', handleExpiredSession);
-    void dispatch(refreshThunk());
+    if (!didStartInitialRefresh.current) {
+      didStartInitialRefresh.current = true;
+      void dispatch(refreshThunk());
+    }
 
     return () => {
       window.removeEventListener('auth:expired', handleExpiredSession);
