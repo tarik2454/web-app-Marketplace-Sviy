@@ -254,9 +254,9 @@ test('catalogue keeps filters while paging and restores the previous page from h
   await expect(page.getByTestId('product-card-72')).toBeVisible();
 });
 
-for (const { width, pageSize } of [
-  { width: 375, pageSize: 6 },
-  { width: 1440, pageSize: 9 },
+for (const { width, pageSize, lastPageSize } of [
+  { width: 375, pageSize: 6, lastPageSize: 1 },
+  { width: 1440, pageSize: 9, lastPageSize: 2 },
 ]) {
   test(`catalogue pagination keeps the viewport steady at ${width}px`, async ({
     page,
@@ -264,17 +264,19 @@ for (const { width, pageSize } of [
     await page.setViewportSize({ width, height: 812 });
     await mockCategories(page);
     const secondPage = Promise.withResolvers<void>();
+    const lastPage = Promise.withResolvers<void>();
     await page.route('**/api/catalog/adverts/**', async (route) => {
       const params = new URL(route.request().url()).searchParams;
-      const startId = params.get('page') === '2' ? 200 : 100;
-      if (startId === 200) await secondPage.promise;
+      const pageNumber = Number(params.get('page'));
+      if (pageNumber === 2) await secondPage.promise;
+      if (pageNumber === 3) await lastPage.promise;
       await route.fulfill({
         json: {
-          count: pageSize * 2,
-          results: Array.from({ length: pageSize }, (_, index) => ({
-            ...product,
-            id: startId + index,
-          })),
+          count: pageSize * 2 + lastPageSize,
+          results: Array.from(
+            { length: pageNumber === 3 ? lastPageSize : pageSize },
+            (_, index) => ({ ...product, id: pageNumber * 100 + index })
+          ),
         },
       });
     });
@@ -302,6 +304,36 @@ for (const { width, pageSize } of [
     await expect(page.getByTestId('product-card-200')).toBeVisible();
     await expect(page.getByTestId('product-card-100')).toHaveCount(0);
     expect(await page.evaluate(() => window.scrollY)).toBe(initialScroll);
+
+    const pagination = page.getByRole('navigation', { name: 'Pagination' });
+    const paginationTop = () =>
+      pagination.evaluate((element) => element.getBoundingClientRect().top);
+    const initialPaginationTop = await paginationTop();
+
+    try {
+      await pagination.getByRole('button', { name: 'Next page' }).click();
+      await expect(page).toHaveURL(
+        (url) => url.searchParams.get('page') === '3'
+      );
+      await expect(page.getByTestId('product-card-200')).toBeVisible();
+      expect(await paginationTop()).toBe(initialPaginationTop);
+    } finally {
+      lastPage.resolve();
+    }
+
+    await expect(page.getByTestId('product-card-200')).toHaveCount(0);
+    await expect(page.getByTestId('product-card-300')).toBeInViewport();
+    expect(
+      Math.abs((await paginationTop()) - initialPaginationTop)
+    ).toBeLessThan(2);
+
+    await pagination.getByRole('button', { name: 'Previous page' }).click();
+    await expect(page).toHaveURL((url) => url.searchParams.get('page') === '2');
+    await expect(page.getByTestId('product-card-200')).toBeVisible();
+    await expect(page.getByTestId('product-card-300')).toHaveCount(0);
+    expect(
+      Math.abs((await paginationTop()) - initialPaginationTop)
+    ).toBeLessThan(2);
   });
 }
 

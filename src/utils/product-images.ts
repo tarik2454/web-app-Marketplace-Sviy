@@ -2,9 +2,21 @@ const mediaBase =
   process.env.NEXT_PUBLIC_MEDIA_BASE_URL ||
   process.env.NEXT_PUBLIC_API_BASE_URL;
 
+const cloudinaryCloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const cloudinaryBase =
+  cloudinaryCloud && /^[a-z0-9_-]+$/i.test(cloudinaryCloud)
+    ? `https://res.cloudinary.com/${cloudinaryCloud}/image/upload/`
+    : undefined;
+
 function mediaUrl(value: unknown): string | undefined {
   if (typeof value !== 'string' || !value.trim() || /[\\\s]/.test(value))
     return;
+  if (cloudinaryBase && value.startsWith(cloudinaryBase)) {
+    const url = new URL(value);
+    if (url.href.startsWith(cloudinaryBase) && !url.search && !url.hash)
+      return url.href;
+    return;
+  }
   if (!mediaBase) {
     if (value.startsWith('/media/') && !value.includes('..')) return value;
     return;

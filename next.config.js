@@ -12,6 +12,16 @@ if (mediaBase) {
   });
 }
 
+const cloudinaryCloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+if (cloudinaryCloud && /^[a-z0-9_-]+$/i.test(cloudinaryCloud)) {
+  mediaPatterns.push({
+    protocol: 'https',
+    hostname: 'res.cloudinary.com',
+    pathname: `/${cloudinaryCloud}/image/upload/**`,
+    search: '',
+  });
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',

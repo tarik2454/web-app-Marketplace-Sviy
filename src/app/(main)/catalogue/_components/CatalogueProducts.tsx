@@ -3,9 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 
 import Container from '@/components/common/Container';
-import ProductCardListItem from '@/components/common/ProductCardListItem';
 import Section from '@/components/common/Section';
-import Pagination from '@/components/ui/Pagination';
 import { BUYER_SORT_OPTIONS } from '@/constants/marketplace';
 import useScreenSize from '@/hooks/useMediaQuery';
 import {
@@ -13,6 +11,7 @@ import {
   type TBuyerCategory,
 } from '@/queries/category-options';
 
+import CataloguePagination from './CataloguePagination';
 import Filter from './Filter';
 import FilterControlButtons from './FilterControlButtons';
 import SortingMenu from './SortingMenu';
@@ -139,20 +138,14 @@ function CatalogueProductsContent({ ownerId }: TCatalogueProductsProps) {
               <p>Оголошень за вибраними умовами не знайдено.</p>
             )}
             {showResults && hasProducts && (
-              <div aria-busy={catalogue.isPaging}>
-                <Pagination
-                  itemsPerPage={itemsPerPage}
-                  array={catalogue.visibleProducts}
-                  currentPage={catalogue.page - 1}
-                  isPageData={true}
-                  onPageChange={(page) => catalogue.setPage(page + 1)}
-                  styleUl="mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-6"
-                  renderItemLi={(product) => (
-                    <ProductCardListItem key={product.id} product={product} />
-                  )}
-                  pageCount={catalogue.pageCount}
-                />
-              </div>
+              <CataloguePagination
+                products={catalogue.visibleProducts}
+                itemsPerPage={itemsPerPage}
+                page={catalogue.page}
+                pageCount={catalogue.pageCount}
+                isPaging={catalogue.isPaging}
+                onPageChange={catalogue.setPage}
+              />
             )}
             {catalogue.error && (
               <div role="alert" className="flex items-center gap-4">
