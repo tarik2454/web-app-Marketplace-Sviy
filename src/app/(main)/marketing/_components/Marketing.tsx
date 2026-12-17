@@ -1,12 +1,14 @@
 'use client';
 
+import { useState } from 'react';
+
+import Container from '@/components/common/Container';
 import Section from '@/components/common/Section';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import Container from '@/components/common/Container';
-import { useState } from 'react';
 import Modal from '@/components/ui/Modal';
-import OrderAd from './OrderAd';
+
 import MarketingTextBlock from './MarketingTextBlock';
+import OrderAd from './OrderAd';
 
 export default function Marketing() {
   const [showModal, setShowModal] = useState(false);
@@ -16,18 +18,19 @@ export default function Marketing() {
   };
 
   return (
-    <Section className="mb-20 md:mb-[104px]">
+    <Section className="pb-20 pt-8 md:pb-[104px] md:pt-16 xl:pb-[164px] xl:pt-[78px]">
       <Container>
         <MarketingTextBlock />
-        <OrangeButton onClick={handleOrderAdClick}>
-          <span className="text-white text-sm xl:text-base">
-            Замовити рекламу
-          </span>
+        <OrangeButton
+          onClick={handleOrderAdClick}
+          cssSettings="h-[38px] py-0 md:py-0 xl:h-[58px] xl:py-0"
+        >
+          Замовити рекламу
         </OrangeButton>
         {showModal && (
           <Modal
-            stylesWrapper="sm:h-screen sm:pt-[28px] sm:rounded-none md:rounded-default md:h-auto xl:rounded-default xl:h-auto"
-            stylesCloseButton="sm:top-8 sm:right-6"
+            stylesWrapper="h-dvh w-full max-w-none rounded-none pt-6 md:h-auto md:max-w-[530px] md:rounded-default md:pb-6 md:pl-[47px] md:pr-[60px] md:pt-[60px] xl:pb-[60px]"
+            stylesCloseButton="top-9 md:right-6 md:top-6"
             ariaLabel="Замовити рекламу"
             isOpen={showModal}
             onClose={() => setShowModal(false)}

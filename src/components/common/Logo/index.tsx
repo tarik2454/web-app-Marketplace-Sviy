@@ -1,25 +1,29 @@
-import { getImageProps } from 'next/image';
+import Image from 'next/image';
 import Link from 'next/link';
-import headerMobile from '@/assets/images/logo/logo-header-mobile.png';
-import footerMobile from '@/assets/images/logo/logo-footer-mobile.png';
-import tablet from '@/assets/images/logo/logo-tablet.png';
-import footerDesktop from '@/assets/images/logo/logo-footer-desktop.png';
-import headerDesktop from '@/assets/images/logo/logo-header-desktop.png';
 
-export default function Logo({ placement }: { placement: 'header' | 'footer' }) {
-  const mobile = placement === 'header' ? headerMobile : footerMobile;
-  const desktop = placement === 'header' ? headerDesktop : footerDesktop;
-  const alt = 'Свій — на головну';
-  const fallback = getImageProps({ src: mobile, alt }).props;
+import logo from '@/assets/images/logo/sviy-logo.svg?url';
+
+const LOGO_SIZES = {
+  header: 'h-[30px] w-[84px] md:h-[45px] md:w-[130px]',
+  footer:
+    'h-[52px] w-[140px] md:h-[45px] md:w-[130px] xl:h-[52px] xl:w-[150px]',
+};
+
+export default function Logo({
+  placement,
+}: {
+  placement: 'header' | 'footer';
+}) {
   return (
     <Link href="/">
-      <picture>
-        <source media="(min-width: 1440px)" width={desktop.width} height={desktop.height}
-          srcSet={getImageProps({ src: desktop, alt }).props.srcSet} />
-        <source media="(min-width: 768px)" width={tablet.width} height={tablet.height}
-          srcSet={getImageProps({ src: tablet, alt }).props.srcSet} />
-        <img {...fallback} alt={alt} />
-      </picture>
+      <Image
+        src={logo}
+        alt="Свій — на головну"
+        width={130}
+        height={45}
+        className={`object-contain ${LOGO_SIZES[placement]}`}
+        unoptimized
+      />
     </Link>
   );
 }

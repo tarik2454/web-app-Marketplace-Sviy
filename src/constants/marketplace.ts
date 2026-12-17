@@ -1,3 +1,5 @@
+import type { TCatalogueFilters } from '@/types/marketplace';
+
 export const CURRENCY_SYMBOL = '₴';
 
 export const UNIT_LABELS: Readonly<Record<string, string>> = {
@@ -7,11 +9,26 @@ export const UNIT_LABELS: Readonly<Record<string, string>> = {
   l: 'л',
 };
 
-export const AVAILABLE_STATUSES = new Set(['available', 'order']);
+export const PRODUCT_AVAILABILITY_OPTIONS = [
+  { value: 'available', label: 'В наявності' },
+  { value: 'order', label: 'Під замовлення' },
+];
+
+export const AVAILABLE_STATUSES = new Set(
+  PRODUCT_AVAILABILITY_OPTIONS.map((option) => option.value)
+);
 
 export function isProductPurchasable(availability: string): boolean {
   return AVAILABLE_STATUSES.has(availability.toLowerCase());
 }
+
+export const EMPTY_CATALOGUE_FILTERS: Readonly<TCatalogueFilters> = {
+  category: '',
+  area: '',
+  availability: '',
+  minPrice: '',
+  maxPrice: '',
+};
 
 export const CART_STORAGE_KEY = 'sviy-buyer-cart-v1';
 export const FAVORITES_STORAGE_KEY = 'sviy-buyer-favorites-v1';
@@ -28,4 +45,4 @@ export const BUYER_SORT_OPTIONS = [
   { value: 'price-asc', label: 'Від дешевих до дорогих' },
 ] as const;
 
-export type BuyerSortKey = (typeof BUYER_SORT_OPTIONS)[number]['value'];
+export type TBuyerSortKey = (typeof BUYER_SORT_OPTIONS)[number]['value'];

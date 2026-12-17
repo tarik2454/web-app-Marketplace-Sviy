@@ -1,4 +1,4 @@
-export type Product = {
+export type TProduct = {
   imageUrls: string[];
   id: number;
   name: string;
@@ -12,17 +12,17 @@ export type Product = {
   createdAt?: string;
 };
 
-export type CartItem = {
+export type TCartItem = {
   productId: number;
   quantity: number;
 };
 
-export type CartLine = CartItem & {
-  product: Product;
+export type TCartLine = TCartItem & {
+  product: TProduct;
   lineTotal: number;
 };
 
-export type CatalogueFilters = {
+export type TCatalogueFilters = {
   category: string;
   area: string;
   availability: string;
@@ -30,23 +30,7 @@ export type CatalogueFilters = {
   maxPrice: string;
 };
 
-export type OrderFormValues = {
-  name: string;
-  location: string;
-  deliveryPicked: string;
-  city: string;
-  warehouse: string;
-  deliveryByAddressPicked: boolean;
-  street: string;
-  homeAddress: string;
-  apartmentAddress: string;
-  exitAddress: string;
-  floorAddress: string;
-  picked: string;
-  comment: string;
-};
-
-export type CreateOrderRequest = {
+export type TCreateOrderRequest = {
   items: Array<{ product_id: number; quantity: number }>;
   customer: { name: string; location: string };
   delivery: {
@@ -63,7 +47,7 @@ export type CreateOrderRequest = {
   comment: string;
 };
 
-export type CreatedOrder = {
+export type TCreatedOrder = {
   id: string | number;
   status: 'created' | 'accepted';
   total?: number;

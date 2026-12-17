@@ -1,6 +1,8 @@
-import Link from 'next/link';
-import SocialNetworks from './SocialNetworks';
 import { Dispatch, SetStateAction } from 'react';
+
+import Link from 'next/link';
+
+import SocialNetworks from './SocialNetworks';
 
 export default function Contacts({
   setDisplayMenu,
@@ -24,7 +26,7 @@ export default function Contacts({
       <div className={`flex gap-4 ${stylesContactsUl}`}>
         <div className={`md:col-start-1 md:col-end-2 ${stylesContactsLi}`}>
           <Link
-            className="md:text-sm/[1.4] xl:text-xl"
+            className="block md:text-sm/[1.4] xl:text-xl"
             href="/about-us"
             onClick={handleSetDisplayMenu}
           >
@@ -33,7 +35,7 @@ export default function Contacts({
         </div>
         <div className={`md:col-start-1 md:col-end-2 ${stylesContactsLi}`}>
           <Link
-            className="md:text-sm/[1.4] xl:text-xl"
+            className="block md:text-sm/[1.4] xl:text-xl"
             href="/delivery"
             onClick={handleSetDisplayMenu}
           >
@@ -42,7 +44,7 @@ export default function Contacts({
         </div>
         <div className={`md:col-start-2 md:col-end-3 ${stylesContactsLi}`}>
           <Link
-            className="md:text-sm/[1.4] xl:text-xl"
+            className="block md:text-sm/[1.4] xl:text-xl"
             href="/questions-answers"
             onClick={handleSetDisplayMenu}
           >
@@ -51,7 +53,7 @@ export default function Contacts({
         </div>
         <div className={`md:col-start-2 md:col-end-3 ${stylesContactsLi}`}>
           <Link
-            className="md:text-sm/[1.4] xl:text-xl"
+            className="block md:text-sm/[1.4] xl:text-xl"
             href="/marketing"
             onClick={handleSetDisplayMenu}
           >
@@ -60,7 +62,7 @@ export default function Contacts({
         </div>
         <div className={`md:col-start-3 md:col-end-4 ${stylesContactsLi}`}>
           <Link
-            className="md:text-sm/[1.4] xl:text-xl"
+            className="block md:text-sm/[1.4] xl:text-xl"
             href="/contacts"
             onClick={handleSetDisplayMenu}
           >
@@ -71,7 +73,7 @@ export default function Contacts({
           className={`md:col-start-3 md:col-end-4 ${stylesContactsLi}`}
           onClick={handleSetDisplayMenu}
         >
-          <SocialNetworks />
+          <SocialNetworks styles="md:gap-4 xl:gap-6" />
         </div>
       </div>
     </div>

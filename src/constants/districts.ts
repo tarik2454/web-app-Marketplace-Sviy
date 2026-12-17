@@ -9,5 +9,5 @@ export const districts = [
 
 export const advertLocations = [
   { value: 'Весь Львів', label: 'Весь Львів' },
-  ...districts.map(value => ({ value, label: value + ' р-н' })),
+  ...districts.map((value) => ({ value, label: value + ' р-н' })),
 ];

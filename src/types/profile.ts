@@ -1,20 +1,12 @@
-export type Address = {
+export type TAddress = {
   city?: string;
   street?: string;
   number?: string;
 };
 
-export type FormPersonalDataValues = {
-  full_name: string;
-  lastName?: string;
-  address?: Address;
-  phone: string;
-  email: string;
-};
-
-export interface UpdateProfileValues {
+export type TUpdateProfileValues = {
   full_name?: string;
   email?: string;
   phone?: string;
-  address?: Address;
-}
+  address?: TAddress;
+};

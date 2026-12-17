@@ -1,12 +1,12 @@
 import { useId } from 'react';
+
+import type { TNewAdFormValues } from '../../_types/new-ad-form';
 import type { FormikProps } from 'formik';
 
-import type { NewAdFormValues } from '../../_types';
-
-type Props = {
+type TProps = {
   name: 'payment_card';
   label?: React.ReactNode;
-  formik: FormikProps<NewAdFormValues>;
+  formik: FormikProps<TNewAdFormValues>;
   disabled?: boolean;
   required?: boolean;
 };
@@ -17,7 +17,7 @@ const CardInput = ({
   formik,
   disabled = false,
   required = false,
-}: Props) => {
+}: TProps) => {
   const generatedId = useId();
   const inputId = `${name}-${generatedId}`;
   const errorId = `${inputId}-error`;
@@ -26,20 +26,20 @@ const CardInput = ({
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const digits = event.target.value.replace(/\D/g, '').slice(0, 16);
-    formik.setFieldValue(name, digits);
+    void formik.setFieldValue(name, digits);
   };
 
   return (
-    <div className="relative h-auto flex flex-col w-full">
+    <div className="relative flex h-auto w-full flex-col">
       {label && (
-        <label htmlFor={inputId} className="mt-4 mb-2 text-gray-600">
+        <label htmlFor={inputId} className="mb-2 mt-4 text-gray-600">
           {label}
         </label>
       )}
       <div
-        className={`flex p-4 gap-2 relative ${
+        className={`relative flex gap-2 p-4 ${
           error ? 'border-red-600' : 'border-gray-300'
-        } border-[1px] bg-white rounded-[20px] focus-within:ring-2 focus-within:ring-blue-700`}
+        } rounded-[20px] border-[1px] bg-white focus-within:ring-2 focus-within:ring-blue-700`}
       >
         <input
           id={inputId}

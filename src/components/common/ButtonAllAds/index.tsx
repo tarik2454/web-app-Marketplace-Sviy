@@ -1,5 +1,6 @@
-import Link from 'next/link';
 import { ReactNode } from 'react';
+
+import Link from 'next/link';
 
 export default function ButtonAllAds({
   children,
@@ -8,18 +9,18 @@ export default function ButtonAllAds({
   children?: ReactNode;
   pageLink?: string;
 }) {
-  const smTopValue = children ? 'sm:top-[-70px]' : 'sm:top-[-68px]';
-  const mdTopValue = children ? 'md:top-[-85px]' : 'md:top-[-79px]';
-  const xlTopValue = children ? 'xl:top-[-139px]' : 'xl:top-[-129px]';
+  const position = children
+    ? 'sm:top-[-70px] md:top-[-85px] xl:top-[-139px]'
+    : 'sm:top-[-68px] md:top-[-79px] xl:top-[-129px]';
 
   return (
     <div
-      className={`flex gap-3 xl:gap-5 items-center absolute z-0 ${smTopValue} ${mdTopValue} ${xlTopValue} right-0`}
+      className={`absolute z-0 flex items-center gap-3 xl:gap-5 ${position} right-0`}
     >
       {pageLink && (
         <Link
           href={pageLink}
-          className="text-blue-700 text-sm md:text-xl leading-[22.4px] md:leading-8"
+          className="text-sm leading-[22.4px] text-blue-700 md:text-xl md:leading-8"
         >
           Всі оголошення
         </Link>

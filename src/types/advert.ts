@@ -1,4 +1,4 @@
-export interface NewAdvertPayload {
+export type TNewAdvertPayload = {
   category: number;
   name: string;
   descr: string;
@@ -11,4 +11,4 @@ export interface NewAdvertPayload {
   payment_methods: string[];
   payment_card: string;
   payment_comment: string;
-}
+};

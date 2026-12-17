@@ -1,12 +1,12 @@
 import { twMerge } from 'tailwind-merge';
 
-type PageTitleProps = { name: string; stylesPageTitle?: string };
+type TPageTitleProps = { name: string; stylesPageTitle?: string };
 
-export default function PageTitle({ name, stylesPageTitle }: PageTitleProps) {
+export default function PageTitle({ name, stylesPageTitle }: TPageTitleProps) {
   return (
     <h1
       className={twMerge(
-        `font-lora text-[32px] font-normal leading-[1.28] text-[#1f1f1f] xl:text-[41px] xl:leading-[1.26]`,
+        'font-lora text-[32px]/[41px] font-normal text-neutral-800 xl:text-[40px]/[51px]',
         stylesPageTitle
       )}
     >

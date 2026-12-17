@@ -5,8 +5,9 @@ const desktop = '(min-width: 1440px)';
 
 function subscribe(onChange: () => void) {
   const queries = [window.matchMedia(tablet), window.matchMedia(desktop)];
-  queries.forEach(query => query.addEventListener('change', onChange));
-  return () => queries.forEach(query => query.removeEventListener('change', onChange));
+  queries.forEach((query) => query.addEventListener('change', onChange));
+  return () =>
+    queries.forEach((query) => query.removeEventListener('change', onChange));
 }
 
 function getSize() {

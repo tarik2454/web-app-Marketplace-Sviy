@@ -1,8 +1,15 @@
-const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
+const mediaBase =
+  process.env.NEXT_PUBLIC_MEDIA_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_BASE_URL;
 const mediaPatterns = [];
 if (mediaBase) {
   const { protocol, hostname, port } = new URL(mediaBase);
-  mediaPatterns.push({ protocol: protocol.slice(0, -1), hostname, port, pathname: '/**' });
+  mediaPatterns.push({
+    protocol: protocol.slice(0, -1),
+    hostname,
+    port,
+    pathname: '/**',
+  });
 }
 
 /** @type {import('next').NextConfig} */
@@ -59,16 +66,26 @@ const nextConfig = {
     const upstream = process.env.MARKETPLACE_PROXY_ORIGIN;
     if (!upstream) return [];
     const origin = new URL(upstream);
-    if (!['http:', 'https:'].includes(origin.protocol) || origin.origin !== upstream) {
-      throw new Error('MARKETPLACE_PROXY_ORIGIN must be an HTTP origin without a trailing slash');
+    if (
+      !['http:', 'https:'].includes(origin.protocol) ||
+      origin.origin !== upstream
+    ) {
+      throw new Error(
+        'MARKETPLACE_PROXY_ORIGIN must be an HTTP origin without a trailing slash'
+      );
     }
     const paths = [
-      '/api/catalog/:path*', '/api/orders/:path*', '/api/reviews/:path*',
-      '/api/marketing/:path*', '/media/:path*',
-      '/api/account/user/retrieve_me', '/api/account/user/update_me',
-      '/api/account/user/set_password_me', '/api/account/user/disable_me',
+      '/api/catalog/:path*',
+      '/api/orders/:path*',
+      '/api/reviews/:path*',
+      '/api/marketing/:path*',
+      '/media/:path*',
+      '/api/account/user/retrieve_me',
+      '/api/account/user/update_me',
+      '/api/account/user/set_password_me',
+      '/api/account/user/disable_me',
     ];
-    return paths.map(source => ({
+    return paths.map((source) => ({
       source,
       destination: upstream + source,
     }));

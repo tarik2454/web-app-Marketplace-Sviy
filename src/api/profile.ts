@@ -1,5 +1,6 @@
-import type { AuthUser } from '@/types/auth';
-import type { UpdateProfileValues } from '@/types/profile';
+import type { TAuthUser } from '@/types/auth';
+import type { TUpdateProfileValues } from '@/types/profile';
+
 import { API } from './client';
 
 const PROFILE_API_PATHS = {
@@ -9,15 +10,15 @@ const PROFILE_API_PATHS = {
   disableUser: '/api/account/user/disable_me/',
 } as const;
 
-export async function getCurrentUser(): Promise<AuthUser> {
-  const response = await API.get<AuthUser>(PROFILE_API_PATHS.currentUser);
+export async function getCurrentUser(): Promise<TAuthUser> {
+  const response = await API.get<TAuthUser>(PROFILE_API_PATHS.currentUser);
   return response.data;
 }
 
 export async function updateProfile(
-  values: UpdateProfileValues
-): Promise<AuthUser> {
-  const response = await API.patch<AuthUser>(
+  values: TUpdateProfileValues
+): Promise<TAuthUser> {
+  const response = await API.patch<TAuthUser>(
     PROFILE_API_PATHS.updateUser,
     values
   );

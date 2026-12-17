@@ -1,9 +1,10 @@
-import { parsePositiveId } from '@/utils/positive-id';
+import type { TCatalogCategory } from '@/types/catalogue';
 import { isJsonRecord } from '@/utils/json-record';
-import { API } from './client';
-import type { CatalogCategory } from '@/types/catalogue';
+import { parsePositiveId } from '@/utils/positive-id';
 
-function parseCategory(value: unknown): CatalogCategory {
+import { API } from './client';
+
+function parseCategory(value: unknown): TCatalogCategory {
   if (!isJsonRecord(value)) {
     throw new Error('Каталог має неочікуваний формат.');
   }
@@ -29,7 +30,7 @@ function parseCategory(value: unknown): CatalogCategory {
   };
 }
 
-function getCatalogCategories(data: unknown): CatalogCategory[] {
+function getCatalogCategories(data: unknown): TCatalogCategory[] {
   const results = isJsonRecord(data) ? data.results : data;
   if (!Array.isArray(results)) {
     throw new Error('Не вдалося прочитати каталог категорій.');
@@ -37,7 +38,7 @@ function getCatalogCategories(data: unknown): CatalogCategory[] {
   return results.map(parseCategory);
 }
 
-export async function requestCategories(): Promise<CatalogCategory[]> {
+export async function requestCategories(): Promise<TCatalogCategory[]> {
   const response = await API.get<unknown>('/api/catalog/category/');
   return getCatalogCategories(response.data);
 }

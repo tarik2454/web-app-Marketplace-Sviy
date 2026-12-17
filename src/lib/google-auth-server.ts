@@ -1,19 +1,20 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
-import { authJson } from '@/lib/auth-session-server';
 import { GOOGLE_AUTH_CALLBACK_PATH } from '@/constants/google-auth';
-import type { AuthFailure } from '@/types/auth';
+import { authJson } from '@/lib/auth-session-server';
+import type { TAuthFailure } from '@/types/auth';
 
 export const GOOGLE_AUTH_FLOW_COOKIE = 'sviy_google_auth_flow';
 export const GOOGLE_AUTH_FLOW_MAX_AGE_SECONDS = 5 * 60;
 const GOOGLE_AUTH_COOKIE_PATH = '/api/auth/google';
 
-export type GoogleAuthMode = 'login' | 'link';
+export type TGoogleAuthMode = 'login' | 'link';
 
-export type GoogleAuthFlow = {
-  mode: GoogleAuthMode;
+export type TGoogleAuthFlow = {
+  mode: TGoogleAuthMode;
   returnTo: '/signin' | '/signup' | '/personal-office/profile';
   state: string;
   transaction: string;
@@ -21,14 +22,14 @@ export type GoogleAuthFlow = {
   refreshHash?: string;
 };
 
-export type GoogleAuthConfig = {
+export type TGoogleAuthConfig = {
   appOrigin: string;
   issuerOrigin: string;
   authorizationPath: string;
   callbackUrl: string;
 };
 
-export function getGoogleAuthConfig(): GoogleAuthConfig | null {
+export function getGoogleAuthConfig(): TGoogleAuthConfig | null {
   const issuerValue = process.env.AUTH0_ISSUER_URL?.trim();
   const appOriginValue = process.env.APP_ORIGIN?.trim();
   if (!issuerValue || !appOriginValue) return null;
@@ -82,7 +83,7 @@ export function isGoogleAuthEnabled(): boolean {
 
 export function validateGoogleAuthorizationUrl(
   value: string,
-  config: GoogleAuthConfig
+  config: TGoogleAuthConfig
 ): { url: string; state: string } | null {
   try {
     const url = new URL(value);
@@ -115,14 +116,14 @@ export function validateGoogleAuthorizationUrl(
   }
 }
 
-export function makeGoogleAuthFlowCookie(flow: GoogleAuthFlow): string {
+export function makeGoogleAuthFlowCookie(flow: TGoogleAuthFlow): string {
   return Buffer.from(JSON.stringify(flow), 'utf8').toString('base64url');
 }
 
 export function parseGoogleAuthFlowCookie(
   value: string | undefined,
   now = Date.now()
-): GoogleAuthFlow | null {
+): TGoogleAuthFlow | null {
   if (!value || value.length > 4096) return null;
 
   try {
@@ -202,30 +203,38 @@ export function matchesRefreshTokenHash(
 
 export function setGoogleAuthFlowCookie(
   response: NextResponse,
-  flow: GoogleAuthFlow
+  flow: TGoogleAuthFlow
 ): void {
   const config = getGoogleAuthConfig();
-  response.cookies.set(GOOGLE_AUTH_FLOW_COOKIE, makeGoogleAuthFlowCookie(flow), {
-    httpOnly: true,
-    secure: config?.appOrigin.startsWith('https:') || process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: GOOGLE_AUTH_COOKIE_PATH,
-    maxAge: GOOGLE_AUTH_FLOW_MAX_AGE_SECONDS,
-  });
+  response.cookies.set(
+    GOOGLE_AUTH_FLOW_COOKIE,
+    makeGoogleAuthFlowCookie(flow),
+    {
+      httpOnly: true,
+      secure:
+        config?.appOrigin.startsWith('https:') ||
+        process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: GOOGLE_AUTH_COOKIE_PATH,
+      maxAge: GOOGLE_AUTH_FLOW_MAX_AGE_SECONDS,
+    }
+  );
 }
 
 export function clearGoogleAuthFlowCookie(response: NextResponse): void {
   const config = getGoogleAuthConfig();
   response.cookies.set(GOOGLE_AUTH_FLOW_COOKIE, '', {
     httpOnly: true,
-    secure: config?.appOrigin.startsWith('https:') || process.env.NODE_ENV === 'production',
+    secure:
+      config?.appOrigin.startsWith('https:') ||
+      process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: GOOGLE_AUTH_COOKIE_PATH,
     maxAge: 0,
   });
 }
 
-export async function getGoogleAuthFlow(): Promise<GoogleAuthFlow | null> {
+export async function getGoogleAuthFlow(): Promise<TGoogleAuthFlow | null> {
   const cookie = (await cookies()).get(GOOGLE_AUTH_FLOW_COOKIE)?.value;
   return parseGoogleAuthFlowCookie(cookie);
 }
@@ -234,7 +243,7 @@ export function googleAuthError(
   message = 'Вхід через Google тимчасово недоступний.',
   status = 503
 ): NextResponse {
-  const error: AuthFailure = { code: 'server', message };
+  const error: TAuthFailure = { code: 'server', message };
   return authJson({ error }, status);
 }
 
@@ -251,7 +260,7 @@ export function getSingleQueryValue(
 }
 
 export function redirectToGoogleAuthResult(
-  flow: GoogleAuthFlow | null,
+  flow: TGoogleAuthFlow | null,
   options: { success?: boolean; reason?: string } = {}
 ): NextResponse {
   const config = getGoogleAuthConfig();

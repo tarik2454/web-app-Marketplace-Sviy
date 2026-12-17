@@ -1,45 +1,53 @@
 'use client';
 
-import CloseButton from '@/components/ui/Buttons/CloseButton';
-import { BUYER_SORT_OPTIONS, type BuyerSortKey } from '@/constants/marketplace';
-import type { MouseEventHandler } from 'react';
+import Modal from '@/components/ui/Modal';
+import {
+  BUYER_SORT_OPTIONS,
+  type TBuyerSortKey,
+} from '@/constants/marketplace';
 
-type Props = {
-  display: string;
-  sortValue: BuyerSortKey;
-  closeButtonClick: MouseEventHandler<HTMLButtonElement>;
-  onSortChange: (value: BuyerSortKey) => void;
+type TProps = {
+  isOpen: boolean;
+  sortValue: TBuyerSortKey;
+  onClose: () => void;
+  onSortChange: (value: TBuyerSortKey) => void;
 };
 
 export default function SortingMenu({
-  display,
+  isOpen,
   sortValue,
-  closeButtonClick,
+  onClose,
   onSortChange,
-}: Props) {
+}: TProps) {
   return (
-    <div
-      className={`${display} fixed bottom-0 left-0 z-[70] h-[304px] w-full bg-white px-4 py-6`}
-      aria-label="Сортування оголошень"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="catalogue-sort-title"
+      stylesDialog="backdrop:bg-transparent backdrop:bg-[linear-gradient(transparent_80px,rgba(0,0,0,0.5)_80px)]"
+      stylesWrapper="bottom-0 left-0 top-auto min-h-[304px] w-full max-w-none translate-x-0 translate-y-0 rounded-none bg-white px-4 py-6"
+      stylesCloseButton="right-4 top-6 grid size-10 place-items-center"
     >
-      <div className="flex items-center border-b-2 pb-[10px]">
-        <h2 className="mr-auto text-2xl">Сортування</h2>
-        <CloseButton closeButtonClick={closeButtonClick} />
-      </div>
-      <ul className="mt-6 rounded-default bg-neutral-50">
-        {BUYER_SORT_OPTIONS.map(option => (
-          <li key={option.value} className="p-[10px]">
+      <h2
+        id="catalogue-sort-title"
+        className="flex h-12 items-start border-b border-neutral-400 pr-12 text-2xl"
+      >
+        Сортування
+      </h2>
+      <ul className="mt-6 divide-y divide-slate-300 overflow-hidden rounded-default border border-slate-300 bg-neutral-50">
+        {BUYER_SORT_OPTIONS.map((option) => (
+          <li key={option.value}>
             <button
               type="button"
               aria-pressed={sortValue === option.value}
               onClick={() => onSortChange(option.value)}
-              className="w-full text-left"
+              className="h-[46px] w-full px-2.5 text-left hover:bg-blue-200 aria-pressed:bg-blue-200 aria-pressed:text-blue-700"
             >
               {option.label}
             </button>
           </li>
         ))}
       </ul>
-    </div>
+    </Modal>
   );
 }

@@ -1,6 +1,7 @@
 import { createSlice, isAnyOf } from '@reduxjs/toolkit';
 
-import type { RootState } from '../store';
+import type { TAuthFailure, TAuthUser } from '@/types/auth';
+
 import {
   confirmPasswordResetThunk,
   currentUserThunk,
@@ -13,26 +14,24 @@ import {
   updatePasswordThunk,
   updateProfileThunk,
 } from './operations';
-import type { AuthFailure, AuthUser } from '@/types/auth';
 
-export type SessionStatus =
-  | 'checking'
-  | 'authenticated'
-  | 'unauthenticated'
-  | 'unavailable';
+import type { TRootState } from '../store';
 
-interface AuthState extends AuthUser {
+export type TSessionStatus =
+  'checking' | 'authenticated' | 'unauthenticated' | 'unavailable';
+
+type TAuthState = {
   access: string;
   isLoggedIn: boolean;
   isLoading: boolean;
   isRefresh: boolean;
-  sessionStatus: SessionStatus;
-  error: AuthFailure | null;
-}
+  sessionStatus: TSessionStatus;
+  error: TAuthFailure | null;
+} & TAuthUser;
 
 const emptyAddress = { city: '', street: '', number: '' };
 
-const initialState: AuthState = {
+const initialState: TAuthState = {
   access: '',
   full_name: '',
   email: '',
@@ -46,7 +45,7 @@ const initialState: AuthState = {
   error: null,
 };
 
-function clearUser(state: AuthState): void {
+function clearUser(state: TAuthState): void {
   state.access = '';
   state.full_name = '';
   state.email = '';
@@ -55,6 +54,26 @@ function clearUser(state: AuthState): void {
   state.googleLinked = false;
   state.isLoggedIn = false;
   state.isRefresh = false;
+}
+
+function setUser(state: TAuthState, user: TAuthUser): void {
+  state.full_name = user.full_name ?? '';
+  state.email = user.email ?? '';
+  state.phone = user.phone ?? '';
+  state.address = user.address ?? emptyAddress;
+  state.googleLinked = user.googleLinked ?? false;
+}
+
+function setAuthenticatedSession(
+  state: TAuthState,
+  session: { access: string; user: TAuthUser }
+): void {
+  state.access = session.access;
+  setUser(state, session.user);
+  state.isLoggedIn = true;
+  state.isRefresh = true;
+  state.sessionStatus = 'authenticated';
+  state.error = null;
 }
 
 export const authSlice = createSlice({
@@ -71,7 +90,7 @@ export const authSlice = createSlice({
       };
     },
   },
-  extraReducers: builder => {
+  extraReducers: (builder) => {
     builder
       .addCase(registerThunk.fulfilled, (state, { payload }) => {
         state.full_name = payload.full_name ?? '';
@@ -80,44 +99,26 @@ export const authSlice = createSlice({
         state.error = null;
       })
       .addCase(loginThunk.fulfilled, (state, { payload }) => {
-        state.access = payload.access;
-        state.full_name = payload.user.full_name ?? '';
-        state.email = payload.user.email ?? '';
-        state.phone = payload.user.phone ?? '';
-        state.address = payload.user.address ?? emptyAddress;
-        state.googleLinked = payload.user.googleLinked ?? false;
-        state.isLoggedIn = true;
-        state.isRefresh = true;
-        state.sessionStatus = 'authenticated';
-        state.error = null;
+        setAuthenticatedSession(state, payload);
       })
       .addCase(refreshThunk.fulfilled, (state, { payload }) => {
-        state.access = payload.access;
-        state.full_name = payload.user.full_name ?? '';
-        state.email = payload.user.email ?? '';
-        state.phone = payload.user.phone ?? '';
-        state.address = payload.user.address ?? emptyAddress;
-        state.googleLinked = payload.user.googleLinked ?? false;
-        state.isLoggedIn = true;
-        state.isRefresh = true;
-        state.sessionStatus = 'authenticated';
-        state.error = null;
+        setAuthenticatedSession(state, payload);
       })
       .addCase(refreshThunk.rejected, (state, { payload }) => {
         if (payload?.code === 'superseded') return;
 
         clearUser(state);
-        state.sessionStatus =
-          payload?.code === 'network' || payload?.code === 'server'
-            ? 'unavailable'
-            : 'unauthenticated';
+        state.sessionStatus = 'unauthenticated';
+        if (payload?.code === 'network' || payload?.code === 'server') {
+          state.sessionStatus = 'unavailable';
+        }
         state.isLoading = false;
         state.error = payload ?? {
           code: 'server',
           message: 'Не вдалося перевірити сеанс.',
         };
       })
-      .addCase(logoutThunk.fulfilled, state => {
+      .addCase(logoutThunk.fulfilled, (state) => {
         clearUser(state);
         state.sessionStatus = 'unauthenticated';
         state.isLoading = false;
@@ -141,17 +142,13 @@ export const authSlice = createSlice({
         state.error = null;
       })
       .addCase(currentUserThunk.fulfilled, (state, { payload }) => {
-        state.full_name = payload.full_name ?? '';
-        state.email = payload.email ?? '';
-        state.phone = payload.phone ?? '';
-        state.address = payload.address ?? emptyAddress;
-        state.googleLinked = payload.googleLinked ?? false;
+        setUser(state, payload);
         state.error = null;
       })
-      .addCase(updatePasswordThunk.fulfilled, state => {
+      .addCase(updatePasswordThunk.fulfilled, (state) => {
         state.error = null;
       })
-      .addCase(deleteProfileThunk.fulfilled, state => {
+      .addCase(deleteProfileThunk.fulfilled, (state) => {
         clearUser(state);
         state.sessionStatus = 'unauthenticated';
         state.error = null;
@@ -169,7 +166,7 @@ export const authSlice = createSlice({
           confirmPasswordResetThunk.fulfilled,
           deleteProfileThunk.fulfilled
         ),
-        state => {
+        (state) => {
           state.isLoading = false;
           state.error = null;
         }
@@ -187,7 +184,7 @@ export const authSlice = createSlice({
           confirmPasswordResetThunk.pending,
           deleteProfileThunk.pending
         ),
-        state => {
+        (state) => {
           state.isLoading = true;
           state.error = null;
         }
@@ -205,7 +202,7 @@ export const authSlice = createSlice({
         ),
         (state, { payload }) => {
           state.isLoading = false;
-          state.error = payload as AuthFailure | undefined ?? {
+          state.error = (payload as TAuthFailure | undefined) ?? {
             code: 'server',
             message: 'Сталася помилка. Спробуйте ще раз.',
           };
@@ -215,6 +212,6 @@ export const authSlice = createSlice({
 });
 
 export const { sessionExpired } = authSlice.actions;
-export const selectAuth = (state: RootState) => state.auth;
+export const selectAuth = (state: TRootState) => state.auth;
 
 export default authSlice.reducer;

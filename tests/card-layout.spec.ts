@@ -40,10 +40,10 @@ const products = [
 test('catalogue cards retain the original cart button size and corner link', async ({
   page,
 }) => {
-  await page.route('**/api/catalog/category/', route =>
+  await page.route('**/api/catalog/category/', (route) =>
     route.fulfill({ json: { results: [] } })
   );
-  await page.route('**/api/catalog/adverts/**', route =>
+  await page.route('**/api/catalog/adverts/**', (route) =>
     route.fulfill({
       json: {
         count: products.length,
@@ -99,4 +99,86 @@ test('catalogue cards retain the original cart button size and corner link', asy
       first.getByRole('link', { name: products[0].name, exact: true })
     ).toHaveAttribute('href', '/product-card/901');
   }
+});
+
+test('hovering over a home card keeps the grid and the next section in place', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.route('**/api/catalog/adverts/**', (route) =>
+    route.fulfill({ json: { count: products.length + 1, results: products } })
+  );
+  await page.goto('/');
+
+  const grid = page.getByTestId('novelties-grid');
+  const card = grid.getByTestId('product-card-902');
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.mouse.move(0, 0);
+
+  const measureLayout = (frames: number) =>
+    grid.evaluate(async (element, frames) => {
+      const nextSection = element.closest('section')?.nextElementSibling;
+      if (!nextSection) throw new Error('Expected a section below the grid');
+
+      const elements = [
+        element,
+        ...element.querySelectorAll('article'),
+        nextSection,
+      ];
+      const measurements = [];
+      for (let frame = 0; frame < frames; frame++) {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve())
+        );
+        measurements.push(
+          elements.map((item) => {
+            const { x, y, width, height } = item.getBoundingClientRect();
+            return [x + window.scrollX, y + window.scrollY, width, height];
+          })
+        );
+      }
+      return measurements;
+    }, frames);
+
+  const [beforeHover] = await measureLayout(1);
+  await card.hover();
+  const whileHovering = await measureLayout(12);
+  await page.mouse.move(0, 0);
+  const afterHover = await measureLayout(12);
+
+  for (const measurement of [...whileHovering, ...afterHover]) {
+    expect(measurement).toEqual(beforeHover);
+  }
+});
+
+test('home novelties reveal four items per step on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  const listings = Array.from({ length: 10 }, (_, index) => ({
+    ...products[0],
+    id: 920 + index,
+  }));
+  await page.route('**/api/catalog/adverts/**', (route) => {
+    const pageNumber = Number(
+      new URL(route.request().url()).searchParams.get('page') ?? '1'
+    );
+    return route.fulfill({
+      json: {
+        count: listings.length,
+        next: pageNumber === 1 ? '?page=2' : null,
+        results: pageNumber === 1 ? listings.slice(0, 8) : listings.slice(8),
+      },
+    });
+  });
+  await page.goto('/');
+  const grid = page.getByTestId('novelties-grid');
+  const showMore = page.getByRole('button', { name: 'Показати ще' });
+  await expect(grid.getByRole('article')).toHaveCount(4);
+  await showMore.click();
+  await expect(grid.getByRole('article')).toHaveCount(8);
+  await showMore.click();
+  await expect(grid.getByRole('article')).toHaveCount(10);
+  await expect(showMore).toHaveCount(0);
 });

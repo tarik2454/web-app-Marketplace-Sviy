@@ -1,7 +1,8 @@
 import { parseRouteId } from '@/utils/positive-id';
+
 import ProductDetailPage from './[id]/_components/ProductDetailPage';
 
-type SearchParams = Promise<{
+type TSearchParams = Promise<{
   id?: string | string[];
   productId?: string | string[];
 }>;
@@ -9,7 +10,7 @@ type SearchParams = Promise<{
 export default async function LegacyProductCard({
   searchParams,
 }: {
-  searchParams: SearchParams;
+  searchParams: TSearchParams;
 }) {
   const params = await searchParams;
   const productId = parseRouteId(params.id ?? params.productId);

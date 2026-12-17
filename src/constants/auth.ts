@@ -1,13 +1,4 @@
 export const AUTH_PASSWORD_MIN_LENGTH = 8;
-export const AUTH_PASSWORD_MAX_UTF8_BYTES = 72;
-export const AUTH_PASSWORD_LETTER_AND_DIGIT_PATTERN =
-  /^(?=.*[A-Za-z])(?=.*\d).+$/;
-
-const utf8Encoder = new TextEncoder();
-
-export function isWithinAuthPasswordByteLimit(password?: string): boolean {
-  return (
-    password === undefined ||
-    utf8Encoder.encode(password).byteLength <= AUTH_PASSWORD_MAX_UTF8_BYTES
-  );
-}
+export const AUTH_PASSWORD_MIN_LENGTH_MESSAGE = `Пароль має містити не менше ${AUTH_PASSWORD_MIN_LENGTH} символів`;
+export const AUTH_PASSWORD_MISMATCH_MESSAGE = 'Паролі повинні співпадати';
+export const AUTH_REQUIRED_FIELD_MESSAGE = "Поле обов'язкове для заповнення";

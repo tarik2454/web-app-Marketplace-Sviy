@@ -3,8 +3,10 @@
 import Select from 'react-select';
 import { twMerge } from 'tailwind-merge';
 
-type Props = {
-  options: Array<{ value: string; label: string }>;
+import type { TSelectOption } from '@/types/select-option';
+
+type TProps = {
+  options: TSelectOption[];
   placeholder: string;
   id: string;
   dropdownName?: string;
@@ -15,7 +17,7 @@ type Props = {
   menuClassName?: string;
   dropdownIndicatorClassName?: string;
   value?: string | null;
-  onChange?: (option: { value: string; label: string } | null) => void;
+  onChange?: (option: TSelectOption | null) => void;
 };
 
 export default function Dropdown({
@@ -31,19 +33,19 @@ export default function Dropdown({
   dropdownIndicatorClassName,
   value,
   onChange,
-}: Props) {
+}: TProps) {
   const selectedOption =
     value === undefined
       ? undefined
-      : options.find(option => option.value === value) ?? null;
+      : (options.find((option) => option.value === value) ?? null);
 
   return (
-    <div className={twMerge('flex flex-col gap-4 mt-0', wrapperClassName)}>
-      {dropdownName ? <label htmlFor={id}>{dropdownName}</label> : null}
+    <div className={twMerge('mt-0 flex flex-col gap-4', wrapperClassName)}>
+      {dropdownName && <label htmlFor={id}>{dropdownName}</label>}
 
       <div
         className={twMerge(
-          'px-4 py-1 border-[1px] border-slate-300 rounded-default bg-white',
+          'rounded-default border-[1px] border-slate-300 bg-white px-4 py-1',
           stylesInput
         )}
       >

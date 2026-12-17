@@ -9,6 +9,8 @@ export function parsePositiveId(value: unknown): number | undefined {
   return undefined;
 }
 
-export function parseRouteId(value: string | string[] | undefined): number | null {
+export function parseRouteId(
+  value: string | string[] | undefined
+): number | null {
   return parsePositiveId(Array.isArray(value) ? value[0] : value) ?? null;
 }

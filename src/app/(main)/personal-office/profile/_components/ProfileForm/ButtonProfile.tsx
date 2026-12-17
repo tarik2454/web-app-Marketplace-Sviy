@@ -1,10 +1,7 @@
-import { refreshThunk } from '@/stores/auth/operations';
-import { useAppDispatch } from '@/hooks/useAppStore';
 import BlueBorderButton from '@/components/ui/Buttons/BlueBorderButton';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import { useEffect } from 'react';
 
-type ButtonProfileProps = {
+type TButtonProfileProps = {
   handleUpdateProfileButton?: () => void;
   handleDeleteProfileButton?: () => void;
 };
@@ -12,9 +9,9 @@ type ButtonProfileProps = {
 export default function ButtonProfile({
   handleUpdateProfileButton,
   handleDeleteProfileButton,
-}: ButtonProfileProps) {
+}: TButtonProfileProps) {
   return (
-    <div className="flex xl:flex-row md:flex-row sm:flex-row flex-col gap-6 text-nowrap">
+    <div className="flex flex-col gap-6 text-nowrap sm:flex-row md:flex-row xl:flex-row">
       <OrangeButton
         onClick={handleUpdateProfileButton}
         type="submit"

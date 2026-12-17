@@ -1,10 +1,10 @@
+import type { TProductQuery, TProductPage } from '@/types/catalogue';
+import type { TProduct } from '@/types/marketplace';
+import { roundMoney } from '@/utils/money';
 import { parsePositiveId } from '@/utils/positive-id';
 import { parseProductImages } from '@/utils/product-images';
-import { roundMoney } from '@/utils/money';
-import { API } from './client';
-import type { Product } from '@/types/marketplace';
 
-import type { ProductQuery, ProductPage } from '@/types/catalogue';
+import { API } from './client';
 
 export class CatalogResponseError extends Error {
   constructor() {
@@ -13,7 +13,7 @@ export class CatalogResponseError extends Error {
   }
 }
 
-export function parseProduct(value: unknown): Product | null {
+export function parseProduct(value: unknown): TProduct | null {
   if (!value || typeof value !== 'object') return null;
 
   const record = value as Record<string, unknown>;
@@ -51,9 +51,9 @@ export function parseProduct(value: unknown): Product | null {
   };
 }
 
-export function parseProducts(value: unknown): Product[] {
+export function parseProducts(value: unknown): TProduct[] {
   if (!Array.isArray(value)) throw new CatalogResponseError();
-  return value.flatMap(record => {
+  return value.flatMap((record) => {
     const product = parseProduct(record);
     return product ? [product] : [];
   });
@@ -61,8 +61,8 @@ export function parseProducts(value: unknown): Product[] {
 
 export function parseProductPage(
   value: unknown,
-  query: ProductQuery
-): ProductPage {
+  query: TProductQuery
+): TProductPage {
   if (Array.isArray(value)) {
     const products = parseProducts(value);
     return {
@@ -85,13 +85,9 @@ export function parseProductPage(
   const count = record.count;
   const hasValidCount =
     typeof count === 'number' && Number.isSafeInteger(count) && count >= 0;
-  const parsedCount =
-    hasValidCount
-      ? count
-      : products.length;
+  const parsedCount = hasValidCount ? count : products.length;
   const next = typeof record.next === 'string' ? record.next : null;
-  const previous =
-    typeof record.previous === 'string' ? record.previous : null;
+  const previous = typeof record.previous === 'string' ? record.previous : null;
 
   return {
     products,
@@ -104,7 +100,7 @@ export function parseProductPage(
   };
 }
 
-export function buildProductParams(query: ProductQuery): URLSearchParams {
+export function buildProductParams(query: TProductQuery): URLSearchParams {
   const params = new URLSearchParams({
     page: String(Math.max(1, query.page)),
     page_size: String(Math.max(1, query.pageSize)),
@@ -127,20 +123,23 @@ export function buildProductParams(query: ProductQuery): URLSearchParams {
 }
 
 export async function fetchProducts(
-  query: ProductQuery
-): Promise<ProductPage> {
+  query: TProductQuery
+): Promise<TProductPage> {
   const response = await API.get<unknown>('/api/catalog/adverts/', {
     params: buildProductParams(query),
   });
   return parseProductPage(response.data, query);
 }
 
-export async function fetchProductById(id: number): Promise<Product | null> {
+export async function fetchProductById(id: number): Promise<TProduct | null> {
   const response = await API.get<unknown>(`/api/catalog/adverts/${id}/`);
   return parseProduct(response.data);
 }
 
-export async function fetchMyAdverts(query: ProductQuery, signal: AbortSignal): Promise<ProductPage> {
+export async function fetchMyAdverts(
+  query: TProductQuery,
+  signal: AbortSignal
+): Promise<TProductPage> {
   const response = await API.get<unknown>('/api/catalog/adverts/mine/', {
     params: buildProductParams(query),
     signal,

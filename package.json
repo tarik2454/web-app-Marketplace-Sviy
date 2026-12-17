@@ -6,10 +6,15 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "node scripts/serve.mjs",
-    "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint --max-warnings=0",
+    "typecheck": "npm run type-check",
     "test:e2e": "playwright test",
-    "check:bundle": "playwright test tests/bundle.spec.ts"
+    "check:bundle": "playwright test tests/bundle.spec.ts",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "lint:fix": "eslint --fix",
+    "prepare": "husky || exit 0",
+    "type-check": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.9.0",
@@ -28,6 +33,7 @@
     "yup": "^1.4.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
     "@svgr/webpack": "^8.1.0",
     "@types/node": "^22.15.0",
@@ -36,11 +42,27 @@
     "autoprefixer": "^10.0.1",
     "eslint": "^9.39.0",
     "eslint-config-next": "^16.5.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "postcss": "^8",
+    "prettier": "^3.9.6",
+    "prettier-plugin-css-order": "^2.2.0",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^3.3.0",
     "typescript": "5.9.2"
   },
   "engines": {
-    "node": ">=22.13.0"
+    "node": "24.x"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs,ts,tsx}": [
+      "eslint --cache --fix --max-warnings=0",
+      "prettier --write"
+    ],
+    "*.{json,css,scss,md,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }

@@ -1,4 +1,3 @@
-import { isJsonRecord } from '@/utils/json-record';
 import { NextRequest } from 'next/server';
 
 import {
@@ -15,6 +14,7 @@ import {
   setGoogleAuthFlowCookie,
   validateGoogleAuthorizationUrl,
 } from '@/lib/google-auth-server';
+import { isJsonRecord } from '@/utils/json-record';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

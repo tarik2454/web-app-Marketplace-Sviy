@@ -1,14 +1,17 @@
+import type { TCreateOrderRequest, TCreatedOrder } from '@/types/marketplace';
+
 import { API } from './client';
-import type { CreateOrderRequest, CreatedOrder } from '@/types/marketplace';
 
 export class InvalidOrderResponseError extends Error {
   constructor() {
-    super('Сервер повернув некоректне підтвердження замовлення. Спробуйте ще раз.');
+    super(
+      'Сервер повернув некоректне підтвердження замовлення. Спробуйте ще раз.'
+    );
     this.name = 'InvalidOrderResponseError';
   }
 }
 
-export function parseCreatedOrder(value: unknown): CreatedOrder {
+export function parseCreatedOrder(value: unknown): TCreatedOrder {
   if (!value || typeof value !== 'object') {
     throw new InvalidOrderResponseError();
   }
@@ -30,13 +33,12 @@ export function parseCreatedOrder(value: unknown): CreatedOrder {
   if (hasTotal !== hasCurrency) throw new InvalidOrderResponseError();
 
   if (hasTotal) {
-    const total =
-      typeof record.total === 'number'
-        ? record.total
-        : typeof record.total === 'string' && record.total.trim() !== ''
-          ? Number(record.total)
-          : Number.NaN;
+    let total = record.total;
+    if (typeof total === 'string' && total.trim() !== '') {
+      total = Number(total);
+    }
     if (
+      typeof total !== 'number' ||
       !Number.isFinite(total) ||
       total < 0 ||
       typeof record.currency !== 'string' ||
@@ -57,9 +59,9 @@ export function parseCreatedOrder(value: unknown): CreatedOrder {
 }
 
 export async function createOrder(
-  payload: CreateOrderRequest,
+  payload: TCreateOrderRequest,
   idempotencyKey: string
-): Promise<CreatedOrder> {
+): Promise<TCreatedOrder> {
   const response = await API.post<unknown>('/api/orders/', payload, {
     headers: { 'Idempotency-Key': idempotencyKey },
   });

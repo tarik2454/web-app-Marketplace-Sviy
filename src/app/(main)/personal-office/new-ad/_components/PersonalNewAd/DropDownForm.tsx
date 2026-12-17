@@ -1,25 +1,25 @@
-import Select from 'react-select';
+import Select, { type StylesConfig } from 'react-select';
 import { twMerge } from 'tailwind-merge';
+
+import type { TSelectOption } from '@/types/select-option';
+
+import type { TNewAdFormValues } from '../../_types/new-ad-form';
 import type { FormikProps } from 'formik';
 
-import type { NewAdFormValues } from '../../_types';
-
-type SelectOption = { value: string; label: string };
-
-type Props = {
-  options: SelectOption[];
+type TProps = {
+  options: TSelectOption[];
   placeholder: string;
   id: string;
-  name: keyof NewAdFormValues;
+  name: keyof TNewAdFormValues;
   dropdownName?: string;
-  formik: FormikProps<NewAdFormValues>;
+  formik: FormikProps<TNewAdFormValues>;
   wrapperClassName?: string;
   stylesInput?: string;
   controlClassName?: string;
   optionClassName?: string;
   menuClassName?: string;
   dropdownIndicatorClassName?: string;
-  onChange: (selectedOption: SelectOption | null) => void;
+  onChange: (selectedOption: TSelectOption | null) => void;
   disabled?: boolean;
   required?: boolean;
 };
@@ -40,35 +40,36 @@ export default function DropDownForm({
   onChange,
   disabled = false,
   required = false,
-}: Props) {
+}: TProps) {
   const error = formik.touched[name] && formik.errors[name];
   const errorId = `${id}-error`;
   const selectedOption =
-    options.find(option => option.value === String(formik.values[name] ?? '')) ??
-    null;
+    options.find(
+      (option) => option.value === String(formik.values[name] ?? '')
+    ) ?? null;
 
-  const customStyles = {
-    placeholder: (provided: any) => ({
+  const customStyles: StylesConfig<TSelectOption, false> = {
+    placeholder: (provided) => ({
       ...provided,
       color: selectedOption ? '#000000' : '#9E9E9E',
     }),
-    singleValue: (provided: any) => ({
+    singleValue: (provided) => ({
       ...provided,
       color: '#000000',
     }),
   };
 
-  const handleChange = (option: SelectOption | null) => {
+  const handleChange = (option: TSelectOption | null) => {
     onChange(option);
   };
 
   return (
-    <div className={twMerge('flex flex-col mt-0', wrapperClassName)}>
-      {dropdownName ? <label htmlFor={id}>{dropdownName}</label> : null}
+    <div className={twMerge('mt-0 flex flex-col', wrapperClassName)}>
+      {dropdownName && <label htmlFor={id}>{dropdownName}</label>}
 
       <div
         className={twMerge(
-          'px-4 py-1 border-[1px] border-slate-300 rounded-default bg-white',
+          'rounded-default border-[1px] border-slate-300 bg-white px-4 py-1',
           stylesInput
         )}
       >

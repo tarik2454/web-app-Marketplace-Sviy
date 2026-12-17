@@ -1,5 +1,6 @@
-import { CloseIcon } from '@/assets/icons';
 import { MouseEventHandler } from 'react';
+
+import { CloseIcon } from '@/assets/icons';
 
 export default function CloseButton({
   closeButtonClick,
@@ -25,7 +26,12 @@ export default function CloseButton({
   };
 
   return (
-    <button type="button" aria-label="Закрити" className="flex p-2" onClick={handleClick}>
+    <button
+      type="button"
+      aria-label="Закрити"
+      className="flex p-2"
+      onClick={handleClick}
+    >
       <CloseIcon className="text-neutral-400" />
     </button>
   );

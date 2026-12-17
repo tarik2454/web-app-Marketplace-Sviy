@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 
+import MainShell from '@/components/layout/MainShell';
 import AppProviders from '@/providers/AppProviders';
 
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'Sviy',
+  title: 'Маркетплейс Sviy',
   description: 'Свій — маркетплейс українських товарів від місцевих продавців.',
 };
 
@@ -17,7 +18,9 @@ export default function RootLayout({
   return (
     <html lang="uk">
       <body>
-        <AppProviders>{children}</AppProviders>
+        <AppProviders>
+          <MainShell>{children}</MainShell>
+        </AppProviders>
       </body>
     </html>
   );

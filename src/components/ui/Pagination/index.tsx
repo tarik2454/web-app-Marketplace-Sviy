@@ -1,14 +1,16 @@
 'use client';
 
-import { PageNextIcon } from '@/assets/icons';
 import React, { ReactNode, useState } from 'react';
+
 import ReactPaginate from 'react-paginate';
 
-type PaginationItem = {
+import { PageNextIcon } from '@/assets/icons';
+
+type TPaginationItem = {
   id: number;
 };
 
-type PropsPagination<T> = {
+type TPropsPagination<T> = {
   itemsPerPage: number;
   array: T[];
   renderItemLi: (item: T, index: number) => ReactNode;
@@ -19,7 +21,7 @@ type PropsPagination<T> = {
   onPageChange?: (page: number) => void;
 };
 
-export default function Pagination<T extends PaginationItem>({
+export default function Pagination<T extends TPaginationItem>({
   itemsPerPage,
   array,
   renderItemLi,
@@ -28,12 +30,16 @@ export default function Pagination<T extends PaginationItem>({
   pageCount: controlledPageCount,
   isPageData = false,
   onPageChange,
-}: PropsPagination<T>) {
+}: TPropsPagination<T>) {
   const [requestedPage, setCurrentPage] = useState(0);
 
-  const pageCount = controlledPageCount ?? Math.ceil(array.length / itemsPerPage);
+  const pageCount =
+    controlledPageCount ?? Math.ceil(array.length / itemsPerPage);
   const requestedCurrentPage = controlledPage ?? requestedPage;
-  const currentPage = Math.min(requestedCurrentPage, Math.max(0, pageCount - 1));
+  const currentPage = Math.min(
+    requestedCurrentPage,
+    Math.max(0, pageCount - 1)
+  );
   const startIndex = currentPage * itemsPerPage;
   const currentItems = isPageData
     ? array
@@ -53,21 +59,25 @@ export default function Pagination<T extends PaginationItem>({
         {currentItems.map((item, index) => renderItemLi(item, index))}
       </ul>
 
-      <ReactPaginate
-        className="flex justify-center items-center gap-5"
-        breakLabel="..."
-        nextLabel={<PageNextIcon className="text-neutral-400" />}
-        nextClassName="flex p-[9px]"
-        onPageChange={handlePageClick}
-        activeClassName="text-blue-900"
-        pageRangeDisplayed={3}
-        marginPagesDisplayed={1}
-        pageCount={pageCount}
-        previousLabel={<PageNextIcon className="rotate-180 text-neutral-400" />}
-        previousClassName="flex p-[9px]"
-        forcePage={currentPage}
-        renderOnZeroPageCount={null}
-      />
+      {pageCount > 1 && (
+        <ReactPaginate
+          className="flex items-center justify-center gap-5"
+          breakLabel="..."
+          nextLabel={<PageNextIcon className="text-neutral-400" />}
+          nextClassName="flex p-[9px]"
+          onPageChange={handlePageClick}
+          activeClassName="text-blue-900"
+          pageRangeDisplayed={3}
+          marginPagesDisplayed={1}
+          pageCount={pageCount}
+          previousLabel={
+            <PageNextIcon className="rotate-180 text-neutral-400" />
+          }
+          previousClassName="flex p-[9px]"
+          forcePage={currentPage}
+          renderOnZeroPageCount={null}
+        />
+      )}
     </div>
   );
 }

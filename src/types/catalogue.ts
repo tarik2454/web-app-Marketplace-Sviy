@@ -1,13 +1,14 @@
-import type { Product } from './marketplace';
-import type { BuyerSortKey } from '@/constants/marketplace';
+import type { TBuyerSortKey } from '@/constants/marketplace';
 
-export interface CatalogCategory {
+import type { TProduct } from './marketplace';
+
+export type TCatalogCategory = {
   id: number;
   name: string;
-  sub_categories: CatalogCategory[];
-}
+  sub_categories: TCatalogCategory[];
+};
 
-export type ProductQuery = {
+export type TProductQuery = {
   page: number;
   pageSize: number;
   ownerId?: number;
@@ -17,11 +18,11 @@ export type ProductQuery = {
   availability?: string;
   minPrice?: string;
   maxPrice?: string;
-  sort?: BuyerSortKey;
+  sort?: TBuyerSortKey;
 };
 
-export type ProductPage = {
-  products: Product[];
+export type TProductPage = {
+  products: TProduct[];
   count: number;
   next: string | null;
   previous: string | null;

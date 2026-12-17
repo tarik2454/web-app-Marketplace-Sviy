@@ -1,19 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+
 import { FormikHelpers, useFormik } from 'formik';
-
-import { selectAuth } from '@/stores/auth/authSlice';
-import { useAppSelector } from '@/hooks/useAppStore';
-
-import validationLoginPassword from '../../_utils/validationLoginPassword';
 
 import BlueBorderButton from '@/components/ui/Buttons/BlueBorderButton';
 import FormInput from '@/components/ui/FormInput';
-import ModalPersonalDataSuccess from './ModalPersonalDataSuccess';
 import Modal from '@/components/ui/Modal';
+import { useAppSelector } from '@/hooks/useAppStore';
+import { selectAuth } from '@/stores/auth/authSlice';
 
-type FormLoginPasswordValues = {
+import ModalPersonalDataSuccess from './ModalPersonalDataSuccess';
+import validationLoginPassword from '../../_utils/validationLoginPassword';
+
+type TFormLoginPasswordValues = {
   email: string | undefined;
   password: string;
   new_password: string;
@@ -36,8 +36,8 @@ export default function FormLoginPassword() {
   };
 
   const handleSubmit = (
-    values: FormLoginPasswordValues,
-    actions: FormikHelpers<FormLoginPasswordValues>
+    values: TFormLoginPasswordValues,
+    actions: FormikHelpers<TFormLoginPasswordValues>
   ) => {
     const { password, new_password } = values;
 
@@ -51,7 +51,7 @@ export default function FormLoginPassword() {
     setChangePassword(true);
   };
 
-  const formik = useFormik<FormLoginPasswordValues>({
+  const formik = useFormik<TFormLoginPasswordValues>({
     initialValues: {
       email: email,
       password: '',
@@ -65,7 +65,7 @@ export default function FormLoginPassword() {
 
   return (
     <>
-      <h3 className="text-2xl xl:mb-7 md:mb-10 mb-0">Емейл та пароль</h3>
+      <h3 className="mb-0 text-2xl md:mb-10 xl:mb-7">Емейл та пароль</h3>
 
       <form
         className="flex flex-col gap-8 md:gap-10"
@@ -75,7 +75,7 @@ export default function FormLoginPassword() {
           <FormInput
             formik={formik}
             name="email"
-            label={'Емейл'}
+            label="Емейл"
             inputType="email"
             classNameLogin="mb-2 ml-0"
             readOnly
@@ -83,21 +83,21 @@ export default function FormLoginPassword() {
           <FormInput
             formik={formik}
             name="password"
-            label={'Поточний пароль'}
+            label="Поточний пароль"
             inputType="password"
             classNameLogin="mb-2 ml-0"
           />
           <FormInput
             formik={formik}
             name="new_password"
-            label={'Новий пароль'}
+            label="Новий пароль"
             inputType="password"
             classNameLogin="mb-2 ml-0"
           />
           <FormInput
             formik={formik}
             name="repeatPassword"
-            label={'Повторіть пароль'}
+            label="Повторіть пароль"
             inputType="password"
             classNameLogin="mb-2 ml-0"
           />

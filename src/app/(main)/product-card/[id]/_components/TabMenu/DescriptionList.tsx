@@ -1,6 +1,6 @@
-import type { Product } from '@/types/marketplace';
+import type { TProduct } from '@/types/marketplace';
 
-export default function DescriptionList({ product }: { product: Product }) {
+export default function DescriptionList({ product }: { product: TProduct }) {
   return (
     <div className="max-w-4xl text-sm leading-[1.6] md:text-base">
       <h2 className="mb-3 text-lg font-medium text-blue-900">Опис товару</h2>

@@ -1,33 +1,47 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+
 import Link from 'next/link';
 
+import Container from '@/components/common/Container';
+import PageWrapper from '@/components/common/PageWrapper';
 import { useBuyer } from '@/providers/BuyerProvider';
-import type { Product } from '@/types/marketplace';
+import type { TProduct } from '@/types/marketplace';
+
+import ProductInfo from './ProductInfo';
 import RecentlyViewed from './RecentlyViewed';
 import SellerProducts from './SellerProducts';
 import TabMenu from './TabMenu';
-import Container from '@/components/common/Container';
-import PageWrapper from '@/components/common/PageWrapper';
-import ProductInfo from './ProductInfo';
 
-type ProductPageState =
+type TProductPageState =
   | { productId: number | null; status: 'loading' }
   | { productId: number | null; status: 'not-found' }
   | { productId: number | null; status: 'error'; message: string }
-  | { productId: number | null; status: 'ready'; product: Product };
+  | { productId: number | null; status: 'ready'; product: TProduct };
 
 function isNotFoundError(error: unknown): boolean {
-  if (!error || typeof error !== 'object' || !('response' in error)) return false;
+  if (!error || typeof error !== 'object' || !('response' in error))
+    return false;
   const response = error.response;
   return Boolean(
     response &&
-      typeof response === 'object' &&
-      'status' in response &&
-      response.status === 404
+    typeof response === 'object' &&
+    'status' in response &&
+    response.status === 404
   );
 }
+
+const PRODUCT_NOT_FOUND_CONTENT = {
+  noSelection: {
+    title: 'Оголошення не вибрано',
+    message: 'Відкрийте товар із каталогу, щоб переглянути його картку.',
+  },
+  unavailable: {
+    title: 'Оголошення не знайдено',
+    message: 'Перевірте посилання або поверніться до каталогу.',
+  },
+};
 
 function ProductNotice({
   title,
@@ -58,7 +72,7 @@ export default function ProductDetailPage({
 }) {
   const { loadProduct, markViewed } = useBuyer();
   const [retryCount, setRetryCount] = useState(0);
-  const [pageState, setPageState] = useState<ProductPageState>({
+  const [pageState, setPageState] = useState<TProductPageState>({
     productId,
     status: productId === null ? 'not-found' : 'loading',
   });
@@ -69,7 +83,7 @@ export default function ProductDetailPage({
     let active = true;
 
     void loadProduct(productId)
-      .then(product => {
+      .then((product) => {
         if (!active) return;
         if (!product) {
           setPageState({ productId, status: 'not-found' });
@@ -81,7 +95,7 @@ export default function ProductDetailPage({
         }
         setPageState({ productId, status: 'ready', product });
       })
-      .catch(error => {
+      .catch((error) => {
         if (!active) return;
         if (isNotFoundError(error)) {
           setPageState({ productId, status: 'not-found' });
@@ -111,23 +125,25 @@ export default function ProductDetailPage({
     return (
       <PageWrapper showColorSpot={false}>
         <Container>
-          <p role="status" className="py-12 text-center">Завантажуємо оголошення…</p>
+          <p role="status" className="py-12 text-center">
+            Завантажуємо оголошення…
+          </p>
         </Container>
       </PageWrapper>
     );
   }
 
   if (visibleState.status === 'not-found') {
+    const notice =
+      PRODUCT_NOT_FOUND_CONTENT[
+        productId === null ? 'noSelection' : 'unavailable'
+      ];
     return (
-      <ProductNotice
-        title={productId === null ? 'Оголошення не вибрано' : 'Оголошення не знайдено'}
-        message={
-          productId === null
-            ? 'Відкрийте товар із каталогу, щоб переглянути його картку.'
-            : 'Перевірте посилання або поверніться до каталогу.'
-        }
-      >
-        <Link href="/catalogue" className="text-blue-700 underline underline-offset-2">
+      <ProductNotice title={notice.title} message={notice.message}>
+        <Link
+          href="/catalogue"
+          className="text-blue-700 underline underline-offset-2"
+        >
           Перейти до каталогу
         </Link>
       </ProductNotice>
@@ -136,19 +152,25 @@ export default function ProductDetailPage({
 
   if (visibleState.status === 'error') {
     return (
-      <ProductNotice title="Не вдалося завантажити оголошення" message={visibleState.message}>
+      <ProductNotice
+        title="Не вдалося завантажити оголошення"
+        message={visibleState.message}
+      >
         <div className="flex justify-center gap-5">
           <button
             type="button"
             onClick={() => {
               setPageState({ productId, status: 'loading' });
-              setRetryCount(count => count + 1);
+              setRetryCount((count) => count + 1);
             }}
             className="text-blue-700 underline underline-offset-2"
           >
             Спробувати ще раз
           </button>
-          <Link href="/catalogue" className="text-blue-700 underline underline-offset-2">
+          <Link
+            href="/catalogue"
+            className="text-blue-700 underline underline-offset-2"
+          >
             Перейти до каталогу
           </Link>
         </div>
@@ -158,7 +180,7 @@ export default function ProductDetailPage({
 
   const { product } = visibleState;
   return (
-    <PageWrapper showColorSpot={false}>
+    <PageWrapper breadcrumbClassName="mt-1 md:mt-0">
       <div data-testid="product-detail-page">
         <ProductInfo product={product} />
         <TabMenu product={product} />

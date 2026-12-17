@@ -6,7 +6,7 @@ import axios, {
 
 import { AuthRequestError, refreshAccessToken } from './auth-session';
 
-type RetriableRequestConfig = InternalAxiosRequestConfig & {
+type TRetriableRequestConfig = InternalAxiosRequestConfig & {
   _authRetry?: boolean;
 };
 
@@ -30,13 +30,8 @@ export const advanceAuthGeneration = (): number => {
 export const isCurrentAuthGeneration = (generation: number): boolean =>
   generation === authGeneration;
 
-export const setTokenForGeneration = (
-  token: string,
-  generation: number
-): boolean => {
-  if (!isCurrentAuthGeneration(generation)) return false;
-  setToken(token);
-  return true;
+export const clearToken = (): void => {
+  delete API.defaults.headers.common.Authorization;
 };
 
 export const setToken = (token: string): void => {
@@ -48,8 +43,13 @@ export const setToken = (token: string): void => {
   API.defaults.headers.common.Authorization = `Bearer ${token}`;
 };
 
-export const clearToken = (): void => {
-  delete API.defaults.headers.common.Authorization;
+export const setTokenForGeneration = (
+  token: string,
+  generation: number
+): boolean => {
+  if (!isCurrentAuthGeneration(generation)) return false;
+  setToken(token);
+  return true;
 };
 
 export const clearLegacyAuthStorage = (): void => {
@@ -62,7 +62,7 @@ export const clearLegacyAuthStorage = (): void => {
   }
 };
 
-function hasAuthorizationHeader(config: RetriableRequestConfig): boolean {
+function hasAuthorizationHeader(config: TRetriableRequestConfig): boolean {
   const headers = config.headers;
   if (typeof headers?.get === 'function') {
     return Boolean(headers.get('Authorization'));
@@ -88,9 +88,9 @@ async function getRefreshedAccessToken(): Promise<string> {
 }
 
 API.interceptors.response.use(
-  response => response,
+  (response) => response,
   async (error: AxiosError) => {
-    const config = error.config as RetriableRequestConfig | undefined;
+    const config = error.config as TRetriableRequestConfig | undefined;
     if (
       error.response?.status !== 401 ||
       !config ||

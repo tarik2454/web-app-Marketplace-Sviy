@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useBuyer } from '@/providers/BuyerProvider';
-import type { Product } from '@/types/marketplace';
+
 import { CardArrowIcon, CardPartIcon, HeartIcon } from '@/assets/icons';
 import ProductImage from '@/components/common/ProductImage';
 import {
@@ -10,13 +9,15 @@ import {
   isProductPurchasable,
   UNIT_LABELS,
 } from '@/constants/marketplace';
+import { useBuyer } from '@/providers/BuyerProvider';
+import type { TProduct } from '@/types/marketplace';
 import { formatMoney } from '@/utils/money';
 
-export default function Card({ product }: { product: Product }) {
+export default function Card({ product }: { product: TProduct }) {
   const { id, name, description, price, unit, location } = product;
   const { addToCart, cartItems, favoriteIds, toggleFavorite } = useBuyer();
   const quantityInCart =
-    cartItems.find(item => item.productId === id)?.quantity ?? 0;
+    cartItems.find((item) => item.productId === id)?.quantity ?? 0;
   const isFavorite = favoriteIds.includes(id);
   const canPurchase = isProductPurchasable(product.availability);
   const unitLabel = UNIT_LABELS[unit] ?? unit;
@@ -26,25 +27,25 @@ export default function Card({ product }: { product: Product }) {
   return (
     <article
       data-testid={`product-card-${id}`}
-      className="h-fit w-full max-w-[343px]"
+      className="h-full w-full max-w-[344px]"
     >
-      <div className="group relative rounded-default bg-white shadow-default">
+      <div className="group relative flex h-full min-h-[455px] flex-col rounded-default bg-white shadow-default">
         <Link
           href={productHref}
           aria-label={name}
-          className="block rounded-t-default"
+          className="block flex-1 rounded-t-default"
         >
           <ProductImage
             product={product}
-            className="transition-all group-hover:h-[222px] group-hover:animate-jump"
+            className="motion-safe:[&_img]:transition-transform motion-safe:group-hover:[&_img]:scale-105"
           />
-          <div className="px-[18px] pt-[18px] transition-all group-hover:animate-jump">
-            <h2 className="mb-4">{name}</h2>
-            <div className="mb-[18px] text-xs leading-[19.2px] text-neutral-400">
-              {description && <p className="line-clamp-2">{description}</p>}
+          <div className="px-[18px] pt-[18px]">
+            <h2 className="mb-4 line-clamp-2 min-h-[51px]">{name}</h2>
+            <div className="mb-1 text-xs/[1.4] text-neutral-500">
+              {description && <p className="line-clamp-1">{description}</p>}
               {location && <p>{location}</p>}
             </div>
-            <p className="mb-6 inline-flex flex-wrap items-baseline gap-2 text-xl leading-8">
+            <p className="mb-4 inline-flex flex-wrap items-baseline gap-2 text-xl leading-8">
               <span>{formatMoney(price)}</span>
               <span>{CURRENCY_SYMBOL}</span>
               {unitLabel && (
@@ -56,7 +57,7 @@ export default function Card({ product }: { product: Product }) {
             <CardPartIcon aria-hidden="true" />
             <span
               data-testid="product-details-arrow"
-              className="pointer-events-auto absolute bottom-4 right-[7px] flex size-[52px] origin-[50%_60%] items-center justify-center rounded-full bg-blue-700 text-white transition-all group-hover:bottom-3 group-hover:size-[55px] group-hover:rotate-[60deg]"
+              className="pointer-events-auto absolute bottom-4 right-[7px] flex size-[52px] origin-[50%_60%] items-center justify-center rounded-full bg-blue-700 text-white motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5 motion-safe:group-hover:rotate-[60deg] motion-safe:group-hover:scale-105"
             >
               <CardArrowIcon />
             </span>
@@ -71,11 +72,13 @@ export default function Card({ product }: { product: Product }) {
           }
           aria-pressed={isFavorite}
           onClick={() => toggleFavorite(product)}
-          className="absolute right-2 top-2 z-10 flex items-center justify-center rounded-full bg-white p-2 transition-all group-hover:top-[11px] group-hover:animate-jump"
+          className="absolute right-2 top-2 z-10 flex items-center justify-center rounded-full bg-white p-2 motion-safe:transition-transform motion-safe:group-hover:translate-y-[3px]"
         >
-          <HeartIcon className="text-amber-500" />
+          <HeartIcon
+            className={`text-amber-500 ${isFavorite ? 'fill-current' : 'fill-none'}`}
+          />
         </button>
-        <div className="px-[18px] pb-[18px] group-hover:pb-[12px]">
+        <div className="px-[18px] pb-[18px]">
           <button
             type="button"
             aria-label={`Додати ${name} в кошик`}

@@ -1,9 +1,11 @@
-import { isJsonRecord } from '@/utils/json-record';
 import axios from 'axios';
-import { API } from './client';
-import type { NewAdvertPayload } from '@/types/advert';
 
-interface AdvertResponse { id: number }
+import type { TNewAdvertPayload } from '@/types/advert';
+import { isJsonRecord } from '@/utils/json-record';
+
+import { API } from './client';
+
+type TAdvertResponse = { id: number };
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (!axios.isAxiosError(error)) {
@@ -23,47 +25,66 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-export async function createAdvert(payload: NewAdvertPayload): Promise<AdvertResponse> {
+export async function createAdvert(
+  payload: TNewAdvertPayload
+): Promise<TAdvertResponse> {
   let data: unknown;
   try {
     data = (await API.post<unknown>('/api/catalog/adverts/', payload)).data;
   } catch (error) {
-    throw new Error(getErrorMessage(error, 'Не вдалося створити оголошення. Перевірте дані та спробуйте ще раз.'));
+    throw new Error(
+      getErrorMessage(
+        error,
+        'Не вдалося створити оголошення. Перевірте дані та спробуйте ще раз.'
+      )
+    );
   }
-  if (!isJsonRecord(data) || typeof data.id !== 'number' || !Number.isSafeInteger(data.id) || data.id < 1) {
+  if (
+    !isJsonRecord(data) ||
+    typeof data.id !== 'number' ||
+    !Number.isSafeInteger(data.id) ||
+    data.id < 1
+  ) {
     throw new Error('Сервер не повернув номер створеного оголошення.');
   }
   return { id: data.id };
 }
 
-interface CreatePhotosParams {
+type TCreatePhotosParams = {
   photos: File[];
   advertId: number;
-}
+};
 
-interface UploadedPhoto {
+type TUploadedPhoto = {
   id: number;
   url: string;
-}
+};
 
-interface UploadResponse {
-  data: UploadedPhoto[];
-}
+type TUploadResponse = {
+  data: TUploadedPhoto[];
+};
 
-export async function uploadAdvertPhotos({ photos, advertId }: CreatePhotosParams): Promise<UploadResponse> {
+export async function uploadAdvertPhotos({
+  photos,
+  advertId,
+}: TCreatePhotosParams): Promise<TUploadResponse> {
   if (!Number.isSafeInteger(advertId) || advertId < 1 || photos.length === 0) {
     throw new Error('Немає даних для завантаження фото.');
   }
 
   const formData = new FormData();
-  photos.forEach(photo => formData.append('files', photo));
+  photos.forEach((photo) => formData.append('files', photo));
   formData.append('advert', String(advertId));
 
   let data: unknown;
   try {
-    data = (await API.post<unknown>('/api/catalog/images/multiple_create/', formData)).data;
+    data = (
+      await API.post<unknown>('/api/catalog/images/multiple_create/', formData)
+    ).data;
   } catch (error) {
-    throw new Error(getErrorMessage(error, 'Не вдалося завантажити фото. Спробуйте ще раз.'));
+    throw new Error(
+      getErrorMessage(error, 'Не вдалося завантажити фото. Спробуйте ще раз.')
+    );
   }
 
   const responseData = isJsonRecord(data) ? data.data : null;
@@ -73,7 +94,7 @@ export async function uploadAdvertPhotos({ photos, advertId }: CreatePhotosParam
     );
   }
 
-  const uploadedPhotos: UploadedPhoto[] = [];
+  const uploadedPhotos: TUploadedPhoto[] = [];
   for (const item of responseData) {
     if (
       !isJsonRecord(item) ||
@@ -83,9 +104,7 @@ export async function uploadAdvertPhotos({ photos, advertId }: CreatePhotosParam
       typeof item.url !== 'string' ||
       item.url.trim().length === 0
     ) {
-      throw new Error(
-        'Сервер повернув неочікувану відповідь для фото.'
-      );
+      throw new Error('Сервер повернув неочікувану відповідь для фото.');
     }
 
     uploadedPhotos.push({ id: item.id, url: item.url });

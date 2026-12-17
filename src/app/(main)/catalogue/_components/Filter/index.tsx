@@ -6,19 +6,21 @@ import type { MouseEventHandler } from 'react';
 import CloseButton from '@/components/ui/Buttons/CloseButton';
 import Dropdown from '@/components/ui/Dropdown';
 import { advertLocations } from '@/constants/districts';
+import { EMPTY_CATALOGUE_FILTERS } from '@/constants/marketplace';
+import type { TCatalogueFilters } from '@/types/marketplace';
+import type { TSelectOption } from '@/types/select-option';
+
 import FilterOptions from './FilterOptions';
 import OptionsButtons from './OptionsButtons';
 import PriceButtons from './PriceButtons';
-import type { CatalogueFilters } from '@/types/marketplace';
+import { parseCataloguePriceRange } from '../../_utils/catalogue-price';
 
-type CategoryOption = { value: string; label: string };
-
-type Props = {
+type TProps = {
   display: string;
   closeButtonClick: MouseEventHandler<HTMLButtonElement>;
-  filters: CatalogueFilters;
-  categoryOptions: CategoryOption[];
-  onFiltersChange: (filters: CatalogueFilters) => void;
+  filters: TCatalogueFilters;
+  categoryOptions: TSelectOption[];
+  onFiltersChange: (filters: TCatalogueFilters) => void;
 };
 
 export default function Filter({
@@ -27,30 +29,25 @@ export default function Filter({
   filters,
   categoryOptions,
   onFiltersChange,
-}: Props) {
+}: TProps) {
   const [priceError, setPriceError] = useState('');
 
-  const change = (patch: Partial<CatalogueFilters>) =>
+  const change = (patch: Partial<TCatalogueFilters>) =>
     onFiltersChange({ ...filters, ...patch });
 
   const applyPrice = (minPrice: string, maxPrice: string) => {
-    const min = minPrice === '' ? undefined : Number(minPrice);
-    const max = maxPrice === '' ? undefined : Number(maxPrice);
-    if (
-      (min !== undefined && (!Number.isFinite(min) || min < 0)) ||
-      (max !== undefined && (!Number.isFinite(max) || max < 0)) ||
-      (min !== undefined && max !== undefined && min > max)
-    ) {
+    const range = parseCataloguePriceRange(minPrice, maxPrice);
+    if (!range) {
       setPriceError('Перевірте межі ціни.');
       return;
     }
     setPriceError('');
-    change({ minPrice, maxPrice });
+    change(range);
   };
 
   return (
     <aside
-      className={`${display} fixed left-0 top-0 z-[60] h-screen w-full overflow-auto bg-white px-4 py-6 md:left-auto md:right-0 md:w-fit xl:relative xl:block xl:h-fit xl:min-w-fit xl:overflow-visible xl:rounded-default xl:z-0`}
+      className={`${display} fixed left-0 top-0 z-[60] h-dvh w-full overflow-auto bg-white px-4 py-6 md:left-auto md:right-0 md:w-[375px] xl:relative xl:z-0 xl:block xl:h-fit xl:w-[302px] xl:shrink-0 xl:overflow-visible xl:rounded-default xl:shadow-default`}
       aria-label="Фільтр оголошень"
     >
       <div className="mb-10 flex items-center border-b-2 text-2xl xl:hidden">
@@ -61,16 +58,13 @@ export default function Filter({
 
       <FilterOptions
         filters={filters}
-        categoryLabel={categoryOptions.find(option => option.value === filters.category)?.label}
+        categoryLabel={
+          categoryOptions.find((option) => option.value === filters.category)
+            ?.label
+        }
         clearAll={() => {
           setPriceError('');
-          onFiltersChange({
-            category: '',
-            area: '',
-            availability: '',
-            minPrice: '',
-            maxPrice: '',
-          });
+          onFiltersChange({ ...EMPTY_CATALOGUE_FILTERS });
         }}
         onChange={onFiltersChange}
       />
@@ -78,7 +72,7 @@ export default function Filter({
       <div className="mt-8 flex flex-col gap-8">
         <OptionsButtons
           availability={filters.availability}
-          onChange={availability => change({ availability })}
+          onChange={(availability) => change({ availability })}
         />
         <Dropdown
           options={categoryOptions}
@@ -86,7 +80,7 @@ export default function Filter({
           placeholder="Усі категорії"
           id="filter-category"
           dropdownName="Категорія"
-          onChange={option => change({ category: option?.value ?? '' })}
+          onChange={(option) => change({ category: option?.value ?? '' })}
           menuClassName="min-w-[275px]"
         />
         <Dropdown
@@ -95,7 +89,7 @@ export default function Filter({
           placeholder="Будь-який район"
           id="filter-area"
           dropdownName="Район"
-          onChange={option => change({ area: option?.value ?? '' })}
+          onChange={(option) => change({ area: option?.value ?? '' })}
           menuClassName="min-w-[275px]"
         />
         <div>
@@ -105,7 +99,11 @@ export default function Filter({
             initialMaxPrice={filters.maxPrice}
             onApply={applyPrice}
           />
-          {priceError && <p role="alert" className="mt-2 text-sm text-red-700">{priceError}</p>}
+          {priceError && (
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              {priceError}
+            </p>
+          )}
         </div>
       </div>
     </aside>

@@ -1,19 +1,28 @@
 'use client';
-import FormInput from '@/components/ui/FormInput';
-import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import Section from '@/components/common/Section';
-import FormHeading from '@/components/pages/auth/FormHeading';
-import * as Yup from 'yup';
-import { useFormik } from 'formik';
 import { useState } from 'react';
+
 import Link from 'next/link';
-import Modal from '@/components/ui/Modal';
-import EmailConfirmation from './EmailConfirm';
+
+import { useFormik } from 'formik';
 import { toast } from 'react-toastify';
+import * as Yup from 'yup';
+
+import FormHeading from '@/app/(main)/(auth)/_components/FormHeading';
+import GoogleAuthAlternative from '@/app/(main)/(auth)/_components/GoogleAuthAlternative';
+import Section from '@/components/common/Section';
+import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import FormInput from '@/components/ui/FormInput';
+import Modal from '@/components/ui/Modal';
+import {
+  EMAIL_REQUIRED_MESSAGE,
+  INVALID_EMAIL_MESSAGE,
+} from '@/constants/form-validation';
 import { useAppDispatch } from '@/hooks/useAppStore';
 import { requestPasswordResetThunk } from '@/stores/auth/operations';
 import { getFailureMessage } from '@/types/auth';
-import GoogleAuthButton from '@/components/pages/auth/GoogleAuthButton';
+
+import EmailConfirmation from './EmailConfirm';
+
 export default function SigninForgotForm() {
   const dispatch = useAppDispatch();
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
@@ -35,57 +44,50 @@ export default function SigninForgotForm() {
     },
     validationSchema: Yup.object().shape({
       email: Yup.string()
-        .email('Дані введені некоректно')
-        .required('Введіть електронну пошту'),
+        .email(INVALID_EMAIL_MESSAGE)
+        .required(EMAIL_REQUIRED_MESSAGE),
     }),
     onSubmit: handleSubmit,
   });
 
   return (
-    <Section className="py-[80px] md:pt-[38px] xl:py-[98px]">
+    <Section className="pb-20 pt-[104px] md:pb-[104px] md:pt-[38px] xl:pb-[164px] xl:pt-[98px]">
       <FormHeading
         heading="Забули свій пароль"
         additionalText="Нічого страшного! Заповніть свою електронну адресу, і ми надішлемо вам"
       />
       <form
-        className="flex flex-col max-w-[400px] mx-auto gap-5"
+        className="mx-auto flex max-w-[410px] flex-col gap-5"
         onSubmit={formik.handleSubmit}
       >
         <FormInput
           formik={formik}
           name="email"
-          label={'Електронна пошта'}
+          label="Електронна пошта"
           inputType="email"
           autoComplete="email"
         />
 
-        <div className="flex justify-center w-28 mt-10 mx-auto pb-7 text-white md:text-base sm:text-sm">
-          <OrangeButton type="submit">
+        <div className="mx-auto mt-1 flex justify-center md:mt-5">
+          <OrangeButton type="submit" cssSettings="xl:py-3">
             Надіслати
           </OrangeButton>
         </div>
-        <Link
-          href="/signin"
-          className="text-center pb-8 text-blue-900 text-sm"
-        >
+        <Link href="/signin" className="pb-8 text-center text-sm text-blue-900">
           Я згадав свій пароль
         </Link>
       </form>
 
       {isFormSubmitted && showModal && (
         <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
-          <EmailConfirmation
-            email={formik.values.email}
-          />
+          <EmailConfirmation email={formik.values.email} />
         </Modal>
       )}
 
-      <div className="flex justify-center">
-        <GoogleAuthButton returnTo="/signin" />
-      </div>
-      <div className="flex justify-center items-baseline">
+      <GoogleAuthAlternative returnTo="/signin" />
+      <div className="flex items-baseline justify-center">
         <p className="pr-6">Немає профілю?</p>
-        <Link href="/signup" className="text-blue-90 text-sm">
+        <Link href="/signup" className="text-sm text-blue-90">
           Зареєструйся
         </Link>
       </div>

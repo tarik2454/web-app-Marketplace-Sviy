@@ -12,14 +12,6 @@ import {
 } from 'react';
 
 import { fetchProductById, fetchProducts } from '@/api/products';
-import type { ProductPage, ProductQuery } from '@/types/catalogue';
-import {
-  addCartItem,
-  getCartSummary,
-  normalizeCart,
-  removeCartItem,
-  setCartItemQuantity,
-} from '@/utils/cart';
 import {
   DEFAULT_PRODUCT_PAGE_SIZE,
   MAX_CATALOG_PAGES,
@@ -34,55 +26,62 @@ import {
   subscribeBuyerState,
   updateBuyerState,
 } from '@/stores/buyer';
-import type { CartItem, Product } from '@/types/marketplace';
+import type { TProductPage, TProductQuery } from '@/types/catalogue';
+import type { TCartItem, TProduct } from '@/types/marketplace';
+import {
+  addCartItem,
+  getCartSummary,
+  normalizeCart,
+  removeCartItem,
+  setCartItemQuantity,
+} from '@/utils/cart';
 
-type CatalogStatus = 'idle' | 'loading' | 'ready' | 'error';
-
-type BuyerContextValue = {
-  products: readonly Product[];
-  catalogStatus: CatalogStatus;
-  catalogError: string | null;
-  cartItems: readonly CartItem[];
+type TBuyerContextValue = {
+  products: readonly TProduct[];
+  cartItems: readonly TCartItem[];
   favoriteIds: readonly number[];
   recentlyViewedIds: readonly number[];
   cartLines: ReturnType<typeof getCartSummary>['lines'];
   itemCount: number;
   subtotal: number;
-  addToCart: (product: Product, quantity?: number) => void;
+  addToCart: (product: TProduct, quantity?: number) => void;
   setQuantity: (productId: number, quantity: number) => void;
   removeFromCart: (productId: number) => void;
   clearCart: () => void;
-  toggleFavorite: (product: Product) => void;
-  markViewed: (product: Product) => void;
-  loadProducts: (query?: ProductQuery) => Promise<ProductPage>;
-  loadProduct: (productId: number) => Promise<Product | null>;
+  toggleFavorite: (product: TProduct) => void;
+  markViewed: (product: TProduct) => void;
+  loadProducts: (query?: TProductQuery) => Promise<TProductPage>;
+  loadProduct: (productId: number) => Promise<TProduct | null>;
   loadCartProducts: () => Promise<number[]>;
 };
 
-const DEFAULT_PRODUCT_QUERY: ProductQuery = {
+const DEFAULT_PRODUCT_QUERY: TProductQuery = {
   page: 1,
   pageSize: DEFAULT_PRODUCT_PAGE_SIZE,
   sort: 'newest',
 };
 
-const BuyerContext = createContext<BuyerContextValue | null>(null);
+const BuyerContext = createContext<TBuyerContextValue | null>(null);
 
 function mergeProducts(
-  current: readonly Product[],
-  incoming: readonly Product[],
+  current: readonly TProduct[],
+  incoming: readonly TProduct[],
   activeIds: readonly number[]
-): Product[] {
-  const productsById = new Map(current.map(product => [product.id, product]));
+): TProduct[] {
+  const productsById = new Map(current.map((product) => [product.id, product]));
   for (const product of incoming) productsById.set(product.id, product);
 
   const merged = [...productsById.values()];
   if (merged.length <= MAX_PRODUCT_CACHE) return merged;
 
   const active = new Set(activeIds);
-  const activeProducts = merged.filter(product => active.has(product.id));
+  const activeProducts = merged.filter((product) => active.has(product.id));
+  const remainingSlots = MAX_PRODUCT_CACHE - activeProducts.length;
+  if (remainingSlots <= 0) return activeProducts;
+
   const recentProducts = merged
-    .filter(product => !active.has(product.id))
-    .slice(-(MAX_PRODUCT_CACHE - activeProducts.length));
+    .filter((product) => !active.has(product.id))
+    .slice(-remainingSlots);
   return [...activeProducts, ...recentProducts];
 }
 
@@ -92,13 +91,11 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
     getBuyerStateSnapshot,
     getBuyerServerSnapshot
   );
-  const [products, setProducts] = useState<Product[]>([]);
-  const [catalogStatus, setCatalogStatus] = useState<CatalogStatus>('idle');
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const productPages = useRef(new Map<string, ProductPage>());
-  const productPageRequests = useRef(new Map<string, Promise<ProductPage>>());
-  const productRequests = useRef(new Map<number, Promise<Product | null>>());
-  const productsRef = useRef<Product[]>(products);
+  const [products, setProducts] = useState<TProduct[]>([]);
+  const productPages = useRef(new Map<string, TProductPage>());
+  const productPageRequests = useRef(new Map<string, Promise<TProductPage>>());
+  const productRequests = useRef(new Map<number, Promise<TProduct | null>>());
+  const productsRef = useRef<TProduct[]>(products);
 
   useEffect(() => {
     initializeBuyerState();
@@ -115,13 +112,11 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
     const pendingPage = productPageRequests.current.get(key);
     if (pendingPage) return pendingPage;
 
-    setCatalogStatus('loading');
-    setCatalogError(null);
     const request = fetchProducts(query)
-      .then(page => {
-        setProducts(currentProducts =>
+      .then((page) => {
+        setProducts((currentProducts) =>
           mergeProducts(currentProducts, page.products, [
-            ...getBuyerStateSnapshot().cartItems.map(item => item.productId),
+            ...getBuyerStateSnapshot().cartItems.map((item) => item.productId),
             ...getBuyerStateSnapshot().favoriteIds,
             ...getBuyerStateSnapshot().recentlyViewedIds,
           ])
@@ -132,55 +127,53 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
           if (oldestKey === undefined) break;
           productPages.current.delete(oldestKey);
         }
-        setCatalogStatus('ready');
         return page;
-      })
-      .catch(error => {
-        setCatalogStatus('error');
-        setCatalogError(
-          error instanceof Error
-            ? error.message
-            : 'Не вдалося завантажити каталог. Спробуйте ще раз.'
-        );
-        throw error;
       })
       .finally(() => productPageRequests.current.delete(key));
     productPageRequests.current.set(key, request);
     return request;
   }, []);
 
-  const loadProduct = useCallback(
-    async (productId: number) => {
-      const currentProduct = productsRef.current.find(product => product.id === productId);
-      if (currentProduct) return currentProduct;
+  const loadProduct = useCallback(async (productId: number) => {
+    const currentProduct = productsRef.current.find(
+      (product) => product.id === productId
+    );
+    if (currentProduct) return currentProduct;
 
-      const pendingRequest = productRequests.current.get(productId);
-      if (pendingRequest) return pendingRequest;
+    const pendingRequest = productRequests.current.get(productId);
+    if (pendingRequest) return pendingRequest;
 
-      const request = fetchProductById(productId)
-        .then(product => {
-          if (product) {
-            setProducts(currentProducts =>
-              mergeProducts(currentProducts, [product], [
-                ...getBuyerStateSnapshot().cartItems.map(item => item.productId),
+    const request = fetchProductById(productId)
+      .then((product) => {
+        if (product) {
+          setProducts((currentProducts) =>
+            mergeProducts(
+              currentProducts,
+              [product],
+              [
+                ...getBuyerStateSnapshot().cartItems.map(
+                  (item) => item.productId
+                ),
                 ...getBuyerStateSnapshot().favoriteIds,
                 ...getBuyerStateSnapshot().recentlyViewedIds,
                 productId,
-              ])
-            );
-          }
-          return product;
-        })
-        .finally(() => productRequests.current.delete(productId));
-      productRequests.current.set(productId, request);
-      return request;
-    }, []
-  );
+              ]
+            )
+          );
+        }
+        return product;
+      })
+      .finally(() => productRequests.current.delete(productId));
+    productRequests.current.set(productId, request);
+    return request;
+  }, []);
 
-  const addToCart = useCallback((product: Product, quantity = 1) => {
+  const addToCart = useCallback((product: TProduct, quantity = 1) => {
     if (!isProductPurchasable(product.availability)) return;
-    setProducts(currentProducts => mergeProducts(currentProducts, [product], [product.id]));
-    updateBuyerState(current => ({
+    setProducts((currentProducts) =>
+      mergeProducts(currentProducts, [product], [product.id])
+    );
+    updateBuyerState((current) => ({
       ...current,
       cartItems: normalizeCart(
         addCartItem(current.cartItems, product.id, quantity)
@@ -189,57 +182,63 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setQuantity = useCallback((productId: number, quantity: number) => {
-    updateBuyerState(current => ({
+    updateBuyerState((current) => ({
       ...current,
       cartItems: setCartItemQuantity(current.cartItems, productId, quantity),
     }));
   }, []);
 
   const removeFromCart = useCallback((productId: number) => {
-    updateBuyerState(current => ({
+    updateBuyerState((current) => ({
       ...current,
       cartItems: removeCartItem(current.cartItems, productId),
     }));
   }, []);
 
   const clearCart = useCallback(() => {
-    updateBuyerState(current => ({ ...current, cartItems: [] }));
+    updateBuyerState((current) => ({ ...current, cartItems: [] }));
   }, []);
 
-  const toggleFavorite = useCallback((product: Product) => {
-    setProducts(currentProducts => mergeProducts(currentProducts, [product], [product.id]));
-    updateBuyerState(current => ({
+  const toggleFavorite = useCallback((product: TProduct) => {
+    setProducts((currentProducts) =>
+      mergeProducts(currentProducts, [product], [product.id])
+    );
+    updateBuyerState((current) => ({
       ...current,
       favoriteIds: current.favoriteIds.includes(product.id)
-        ? current.favoriteIds.filter(id => id !== product.id)
+        ? current.favoriteIds.filter((id) => id !== product.id)
         : [...current.favoriteIds, product.id],
     }));
   }, []);
 
-  const markViewed = useCallback((product: Product) => {
-    setProducts(currentProducts => mergeProducts(currentProducts, [product], [product.id]));
-    updateBuyerState(current => ({
+  const markViewed = useCallback((product: TProduct) => {
+    setProducts((currentProducts) =>
+      mergeProducts(currentProducts, [product], [product.id])
+    );
+    updateBuyerState((current) => ({
       ...current,
       recentlyViewedIds: [
         product.id,
-        ...current.recentlyViewedIds.filter(id => id !== product.id),
+        ...current.recentlyViewedIds.filter((id) => id !== product.id),
       ].slice(0, MAX_RECENTLY_VIEWED),
     }));
   }, []);
 
   const loadCartProducts = useCallback(async () => {
-    const cartIds = getBuyerStateSnapshot().cartItems
-      .map(item => item.productId)
+    const cartIds = getBuyerStateSnapshot()
+      .cartItems.map((item) => item.productId)
       .filter((id, index, ids) => ids.indexOf(id) === index);
     const missingIds = cartIds.filter(
-      id => !productsRef.current.some(product => product.id === id)
+      (id) => !productsRef.current.some((product) => product.id === id)
     );
-    const fetchedProducts = await Promise.all(missingIds.map(id => loadProduct(id)));
+    const fetchedProducts = await Promise.all(
+      missingIds.map((id) => loadProduct(id))
+    );
     const loadedIds = new Set([
-      ...productsRef.current.map(product => product.id),
-      ...fetchedProducts.flatMap(product => (product ? [product.id] : [])),
+      ...productsRef.current.map((product) => product.id),
+      ...fetchedProducts.flatMap((product) => (product ? [product.id] : [])),
     ]);
-    return cartIds.filter(id => !loadedIds.has(id));
+    return cartIds.filter((id) => !loadedIds.has(id));
   }, [loadProduct]);
 
   const summary = useMemo(
@@ -251,11 +250,9 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
     0
   );
 
-  const value = useMemo<BuyerContextValue>(
+  const value = useMemo<TBuyerContextValue>(
     () => ({
       products,
-      catalogStatus,
-      catalogError,
       cartItems: persistedState.cartItems,
       favoriteIds: persistedState.favoriteIds,
       recentlyViewedIds: persistedState.recentlyViewedIds,
@@ -274,8 +271,6 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       products,
-      catalogStatus,
-      catalogError,
       persistedState,
       summary,
       itemCount,
@@ -291,7 +286,9 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  return <BuyerContext.Provider value={value}>{children}</BuyerContext.Provider>;
+  return (
+    <BuyerContext.Provider value={value}>{children}</BuyerContext.Provider>
+  );
 }
 
 export function useBuyer() {

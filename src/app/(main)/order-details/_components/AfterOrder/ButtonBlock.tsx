@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import { ArrowUpRightIcon } from '@/assets/icons';
+import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 
 export default function ButtonBlock() {
   const router = useRouter();

@@ -1,30 +1,37 @@
 'use client';
 
-import { useFormik } from 'formik';
 import { useMemo, useState } from 'react';
 
-import { selectAuth } from '@/stores/auth/authSlice';
-import { useAppSelector } from '@/hooks/useAppStore';
-
-import profileValidationSchema from '../../_utils/profileValidationSchema';
+import { useFormik } from 'formik';
 
 import FormInput from '@/components/ui/FormInput';
-import ModalPersonalDataSuccess from './ModalPersonalDataSuccess';
-import ButtonProfile from './ButtonProfile';
 import Modal from '@/components/ui/Modal';
-import { FormPersonalDataValues } from '@/types/profile';
-import type { UpdateProfileValues } from '@/types/profile';
+import { useAppSelector } from '@/hooks/useAppStore';
+import { selectAuth } from '@/stores/auth/authSlice';
+import type { TAddress, TUpdateProfileValues } from '@/types/profile';
+
+import ButtonProfile from './ButtonProfile';
+import ModalPersonalDataSuccess from './ModalPersonalDataSuccess';
+import profileValidationSchema from '../../_utils/profileValidationSchema';
+
+type TFormPersonalDataValues = {
+  full_name: string;
+  lastName?: string;
+  address?: TAddress;
+  phone: string;
+  email: string;
+};
 
 export default function FormPersonalData() {
   const [showModal, setShowModal] = useState(false);
   const [updateProfile, setUpdateProfile] = useState(false);
   const [deleteProfile, setDeleteProfile] = useState(false);
   const [dataToSubmitUpdate, setDataToSubmitUpdate] =
-    useState<UpdateProfileValues | null>(null);
+    useState<TUpdateProfileValues | null>(null);
 
   const { full_name, phone, email, address } = useAppSelector(selectAuth);
 
-  const initialValues = useMemo<FormPersonalDataValues>(() => {
+  const initialValues = useMemo<TFormPersonalDataValues>(() => {
     const nameParts = (full_name ?? '').trim().split(/\s+/).filter(Boolean);
     return {
       full_name: nameParts[0] ?? '',
@@ -37,9 +44,16 @@ export default function FormPersonalData() {
       phone: phone || '',
       email: email || '',
     };
-  }, [full_name, phone, email, address?.city, address?.street, address?.number]);
+  }, [
+    full_name,
+    phone,
+    email,
+    address?.city,
+    address?.street,
+    address?.number,
+  ]);
 
-  const handleSubmit = (values: FormPersonalDataValues) => {
+  const handleSubmit = (values: TFormPersonalDataValues) => {
     const { full_name, lastName, address, ...formData } = values;
 
     const combinedFullName = `${full_name} ${lastName}`.trim();
@@ -51,7 +65,7 @@ export default function FormPersonalData() {
       };
     }
 
-    const data: UpdateProfileValues = {
+    const data: TUpdateProfileValues = {
       ...formData,
       full_name: combinedFullName,
       email,
@@ -67,7 +81,7 @@ export default function FormPersonalData() {
     setDeleteProfile(false);
   };
 
-  const formik = useFormik<FormPersonalDataValues>({
+  const formik = useFormik<TFormPersonalDataValues>({
     initialValues,
     validationSchema: profileValidationSchema,
     onSubmit: handleSubmit,
@@ -86,7 +100,7 @@ export default function FormPersonalData() {
 
   return (
     <div className="pb-2 md:pb-0">
-      <h3 className="text-2xl xl:mb-7 md:mb-10 mb-6">Персональні дані</h3>
+      <h3 className="mb-6 text-2xl md:mb-10 xl:mb-7">Персональні дані</h3>
 
       <form
         className="flex flex-col gap-8 md:gap-10"
@@ -104,15 +118,15 @@ export default function FormPersonalData() {
           <FormInput
             formik={formik}
             name="lastName"
-            label={'Прізвище'}
+            label="Прізвище"
             classNameLogin="mb-2 ml-0"
-            placeholder={'Прізвище'}
+            placeholder="Прізвище"
             inputType="text"
           />
           <FormInput
             formik={formik}
             name="phone"
-            label={'Телефон'}
+            label="Телефон"
             classNameLogin="mb-2 ml-0"
             inputType="tel"
           />
@@ -120,28 +134,28 @@ export default function FormPersonalData() {
           <FormInput
             formik={formik}
             name="address.city"
-            label={'Місто/село'}
+            label="Місто/село"
             classNameLogin="mb-2 ml-0"
-            placeholder={'Місто/село'}
+            placeholder="Місто/село"
             inputType="text"
           />
           <div className="grid grid-cols-[_2.1fr,_0.9fr]">
             <FormInput
               formik={formik}
               name="address.street"
-              label={'Вулиця'}
+              label="Вулиця"
               classNameLogin="mb-2 ml-0"
-              stylesInputWrapper={'rounded-br-none rounded-tr-none'}
-              placeholder={'Вулиця'}
+              stylesInputWrapper="rounded-br-none rounded-tr-none"
+              placeholder="Вулиця"
               inputType="text"
             />
             <FormInput
               formik={formik}
               name="address.number"
-              label={'Номер'}
+              label="Номер"
               classNameLogin="mb-2 ml-0"
-              stylesInputWrapper={'border-l-0 rounded-bl-none rounded-tl-none'}
-              placeholder={'Номер'}
+              stylesInputWrapper="border-l-0 rounded-bl-none rounded-tl-none"
+              placeholder="Номер"
               inputType="text"
             />
           </div>

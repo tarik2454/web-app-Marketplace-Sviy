@@ -1,21 +1,26 @@
 'use client';
 
-import { StarIcon } from '@/assets/icons';
 import { useState } from 'react';
 
-import Modal from '@/components/ui/Modal';
+import {
+  createOrderReview,
+  getRecordErrorMessage,
+} from '@/api/account-records';
+import { StarIcon } from '@/assets/icons';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import { createOrderReview, getRecordErrorMessage } from '@/api/account-records';
-import type { AccountOrderRecord, RecordId } from '@/types/account-records';
+import Modal from '@/components/ui/Modal';
+import type { TAccountOrderRecord, TRecordId } from '@/types/account-records';
 
-type Props = {
-  order: AccountOrderRecord;
+type TProps = {
+  order: TAccountOrderRecord;
   isOpen: boolean;
   onClose: () => void;
 };
 
-export default function MyOrderFeedback({ order, isOpen, onClose }: Props) {
-  const [itemId, setItemId] = useState<RecordId | ''>(order.items[0]?.id ?? '');
+export default function MyOrderFeedback({ order, isOpen, onClose }: TProps) {
+  const [itemId, setItemId] = useState<TRecordId | ''>(
+    order.items[0]?.id ?? ''
+  );
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -54,27 +59,34 @@ export default function MyOrderFeedback({ order, isOpen, onClose }: Props) {
       stylesWrapper="!fixed !left-1/2 !top-1/2 !max-h-[calc(100vh-2rem)] !w-[min(96vw,768px)] !max-w-none !-translate-x-1/2 !-translate-y-1/2 !overflow-y-auto !rounded-2xl !px-5 !py-6 md:!px-10"
     >
       <h2 className="mb-5 text-2xl text-gray-900">Залишити відгук</h2>
-      {confirmed ? (
+      {confirmed && (
         <div>
-          <p role="status" className="mb-5">Відгук збережено сервером.</p>
+          <p role="status" className="mb-5">
+            Відгук збережено сервером.
+          </p>
           <OrangeButton onClick={onClose}>Готово</OrangeButton>
         </div>
-      ) : (
+      )}
+      {!confirmed && (
         <form onSubmit={handleSubmit} className="space-y-5">
           {order.items.length > 1 && (
             <label className="block">
               <span className="mb-2 block">Товар</span>
               <select
                 className="w-full rounded-xl border border-gray-400 p-3"
-                value={itemId === '' ? '' : String(itemId)}
-                onChange={event => {
-                  const selected = order.items.find(item => String(item.id) === event.target.value);
+                value={String(itemId)}
+                onChange={(event) => {
+                  const selected = order.items.find(
+                    (item) => String(item.id) === event.target.value
+                  );
                   setItemId(selected?.id ?? '');
                 }}
                 required
               >
-                {order.items.map(item => (
-                  <option key={item.id} value={String(item.id)}>{item.name}</option>
+                {order.items.map((item) => (
+                  <option key={item.id} value={String(item.id)}>
+                    {item.name}
+                  </option>
                 ))}
               </select>
             </label>
@@ -106,15 +118,23 @@ export default function MyOrderFeedback({ order, isOpen, onClose }: Props) {
               rows={5}
               required
               value={comment}
-              onChange={event => setComment(event.target.value)}
+              onChange={(event) => setComment(event.target.value)}
             />
           </label>
-          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-red-700">
+              {error}
+            </p>
+          )}
           <div className="flex flex-wrap justify-center gap-4">
             <OrangeButton type="submit" disabled={submitting}>
               {submitting ? 'Зберігаємо…' : 'Залишити відгук'}
             </OrangeButton>
-            <button type="button" className="rounded-full px-5 py-3 text-gray-700 underline" onClick={onClose}>
+            <button
+              type="button"
+              className="rounded-full px-5 py-3 text-gray-700 underline"
+              onClick={onClose}
+            >
               Скасувати
             </button>
           </div>

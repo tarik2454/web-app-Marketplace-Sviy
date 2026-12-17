@@ -1,7 +1,8 @@
 import { twMerge } from 'tailwind-merge';
+
 import { MinusIcon, PlusIcon } from '@/assets/icons';
 
-interface ButtonCounterProps {
+type TButtonCounterProps = {
   stylesWrapper?: string;
   handleMinusClick: () => void;
   handlePlusClick: () => void;
@@ -9,7 +10,7 @@ interface ButtonCounterProps {
   productName: string;
   minusDisabled?: boolean;
   plusDisabled?: boolean;
-}
+};
 
 export default function ButtonCounter({
   stylesWrapper,
@@ -19,17 +20,14 @@ export default function ButtonCounter({
   productName,
   minusDisabled = false,
   plusDisabled = false,
-}: ButtonCounterProps) {
+}: TButtonCounterProps) {
   return (
     <div className={twMerge(`flex items-center gap-[13px]`, stylesWrapper)}>
       <button
         type="button"
         aria-label={`Зменшити кількість ${productName}`}
         disabled={minusDisabled}
-        className="p-[10px] border border-gray-600 rounded-circle text-neutral-600 transition-all
-        active:text-white
-        hover:border-[#BBDEFB] hover:bg-[#BBDEFB] 
-        active:border-blue-900 active:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-circle border border-gray-600 p-[10px] text-neutral-600 transition-all hover:border-[#BBDEFB] hover:bg-[#BBDEFB] active:border-blue-900 active:bg-blue-900 active:text-white disabled:cursor-not-allowed disabled:opacity-40"
         onClick={handleMinusClick}
       >
         <MinusIcon />
@@ -45,10 +43,7 @@ export default function ButtonCounter({
         type="button"
         aria-label={`Збільшити кількість ${productName}`}
         disabled={plusDisabled}
-        className="p-[10px] border border-gray-600 rounded-circle text-neutral-600 transition-all
-        active:text-white
-        hover:border-[#BBDEFB] hover:bg-[#BBDEFB] 
-        active:border-blue-900 active:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-circle border border-gray-600 p-[10px] text-neutral-600 transition-all hover:border-[#BBDEFB] hover:bg-[#BBDEFB] active:border-blue-900 active:bg-blue-900 active:text-white disabled:cursor-not-allowed disabled:opacity-40"
         onClick={handlePlusClick}
       >
         <PlusIcon />

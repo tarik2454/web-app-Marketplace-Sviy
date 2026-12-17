@@ -1,40 +1,40 @@
 'use client';
-import FormInput from '@/components/ui/FormInput';
-import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import FormHeading from '@/components/pages/auth/FormHeading';
-import Section from '@/components/common/Section';
-import { useFormik } from 'formik';
 import { useState } from 'react';
-import * as Yup from 'yup';
-import Modal from '@/components/ui/Modal';
-import PasswordChanged from './PasswordChanged';
+
+import { useFormik } from 'formik';
 import { toast } from 'react-toastify';
+import * as Yup from 'yup';
+
+import FormHeading from '@/app/(main)/(auth)/_components/FormHeading';
+import Section from '@/components/common/Section';
+import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import FormInput from '@/components/ui/FormInput';
+import Modal from '@/components/ui/Modal';
+import { EMAIL_REQUIRED_MESSAGE } from '@/constants/form-validation';
 import { useAppDispatch } from '@/hooks/useAppStore';
 import {
   confirmPasswordResetThunk,
   requestPasswordResetThunk,
 } from '@/stores/auth/operations';
 import { getFailureMessage } from '@/types/auth';
-import {
-  AUTH_PASSWORD_LETTER_AND_DIGIT_PATTERN,
-  AUTH_PASSWORD_MIN_LENGTH,
-  isWithinAuthPasswordByteLimit,
-} from '@/constants/auth';
+import { newPasswordSchema } from '@/utils/account-form-validation';
 
-type Props = { initialEmail?: string };
-type RecoverPasswordValues = {
+import PasswordChanged from './PasswordChanged';
+
+type TProps = { initialEmail?: string };
+type TRecoverPasswordValues = {
   email: string;
   number: string;
   password: string;
 };
 
-export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
+export default function RecoverPasswordForm({ initialEmail = '' }: TProps) {
   const dispatch = useAppDispatch();
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [isResending, setIsResending] = useState(false);
 
-  const handleSubmit = async (values: RecoverPasswordValues) => {
+  const handleSubmit = async (values: TRecoverPasswordValues) => {
     try {
       await dispatch(
         confirmPasswordResetThunk({
@@ -50,7 +50,7 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
     }
   };
 
-  const formik = useFormik<RecoverPasswordValues>({
+  const formik = useFormik<TRecoverPasswordValues>({
     initialValues: {
       email: initialEmail,
       number: '',
@@ -59,22 +59,11 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
     validationSchema: Yup.object().shape({
       email: Yup.string()
         .email('Введіть коректну електронну пошту')
-        .required('Введіть електронну пошту'),
+        .required(EMAIL_REQUIRED_MESSAGE),
       number: Yup.string()
         .matches(/^\d{8}$/, 'Код має містити 8 цифр')
         .required('Код підтвердження'),
-      password: Yup.string()
-        .min(AUTH_PASSWORD_MIN_LENGTH, 'Пароль має містити не менше 8 символів')
-        .matches(
-          AUTH_PASSWORD_LETTER_AND_DIGIT_PATTERN,
-          'Пароль має містити хоча б одну літеру та цифру'
-        )
-        .test(
-          'bcrypt-byte-limit',
-          'Пароль має містити не більше 72 байтів UTF-8',
-          isWithinAuthPasswordByteLimit
-        )
-        .required('Введіть пароль'),
+      password: newPasswordSchema.required('Введіть пароль'),
     }),
     onSubmit: handleSubmit,
   });
@@ -94,13 +83,13 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
   };
 
   return (
-    <Section className="py-[80px] md:pt-[38px] xl:py-[98px]">
+    <Section className="pb-20 pt-[104px] md:pb-[104px] md:pt-[38px] xl:pb-[164px] xl:pt-[98px]">
       <FormHeading
         heading="Встановити новий пароль"
         additionalText="Для підтвердження вашої особи введіть адресу електронної пошти та 8-значний код із листа."
       />
       <form
-        className="flex flex-col justify-center max-w-[400px] mx-auto"
+        className="mx-auto flex max-w-[400px] flex-col justify-center"
         onSubmit={formik.handleSubmit}
       >
         {!initialEmail.trim() && (
@@ -119,7 +108,7 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
           <FormInput
             formik={formik}
             name="number"
-            label={'Код підтвердження'}
+            label="Код підтвердження"
             inputType="text"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -127,7 +116,7 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
         </div>
 
         <button
-          className="flex justify-start text-sm leading-tight text-blue-90 pl-5 pb-5 disabled:opacity-50"
+          className="flex justify-start pb-5 pl-5 text-sm leading-tight text-blue-90 disabled:opacity-50"
           disabled={
             !formik.values.email.trim() ||
             Boolean(formik.errors.email) ||
@@ -143,18 +132,18 @@ export default function RecoverPasswordForm({ initialEmail = '' }: Props) {
           <FormInput
             formik={formik}
             name="password"
-            label={'Введіть новий пароль'}
+            label="Введіть новий пароль"
             inputType="password"
             autoComplete="new-password"
           />
         </div>
 
-        <p className="text-xs text-blue-900 pt-4">
+        <p className="pt-4 text-xs text-blue-900">
           Пароль повинен мати мінімум 8 символів. Для надійності пароля додайте
           великі, малі літери та цифри.
         </p>
 
-        <div className="w-28 mt-10 mx-auto pb-6 flex justify-center text-white md:text-base sm:text-sm">
+        <div className="mx-auto mt-10 flex w-28 justify-center pb-6 text-white sm:text-sm md:text-base">
           <OrangeButton type="submit">Підтвердити</OrangeButton>
         </div>
       </form>

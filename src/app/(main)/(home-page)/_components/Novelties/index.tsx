@@ -2,6 +2,7 @@ import ButtonAllAds from '@/components/common/ButtonAllAds';
 import Container from '@/components/common/Container';
 import Section from '@/components/common/Section';
 import SectionTitle from '@/components/ui/SectionTitle';
+
 import NoveltiesList from './NoveltiesList';
 
 export default function Novelties() {
@@ -12,7 +13,7 @@ export default function Novelties() {
       <Container>
         <SectionTitle name="Новинки" />
 
-        <div className="relative ">
+        <div className="relative">
           <ButtonAllAds pageLink={pageLink} />
           <NoveltiesList />
         </div>

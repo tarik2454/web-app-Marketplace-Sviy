@@ -7,8 +7,8 @@ export default async function RecoverPasswordPage({
 }) {
   const { email: emailParam } = await searchParams;
   const initialEmail = Array.isArray(emailParam)
-    ? emailParam[0] ?? ''
-    : emailParam ?? '';
+    ? (emailParam[0] ?? '')
+    : (emailParam ?? '');
 
   return <RecoverPasswordForm initialEmail={initialEmail} />;
 }

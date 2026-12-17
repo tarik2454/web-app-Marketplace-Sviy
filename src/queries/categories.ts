@@ -1,10 +1,10 @@
 import { requestCategories } from '@/api/categories';
-import type { CatalogCategory } from '@/types/catalogue';
+import type { TCatalogCategory } from '@/types/catalogue';
 
-let catalogRequest: Promise<CatalogCategory[]> | undefined;
+let catalogRequest: Promise<TCatalogCategory[]> | undefined;
 
-export function fetchCatalog(): Promise<CatalogCategory[]> {
-  catalogRequest ??= requestCategories().catch(error => {
+export function fetchCatalog(): Promise<TCatalogCategory[]> {
+  catalogRequest ??= requestCategories().catch((error) => {
     catalogRequest = undefined;
     throw error;
   });

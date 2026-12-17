@@ -1,38 +1,56 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+
 import { useFormik } from 'formik';
-import type { FormikHelpers } from 'formik';
 import { toast } from 'react-toastify';
 
-import { fetchCatalog } from '@/queries/categories';
-import type { CatalogCategory } from '@/types/catalogue';
 import { createAdvert, uploadAdvertPhotos } from '@/api/adverts';
-import type { NewAdvertPayload } from '@/types/advert';
-import ArrowButton from '@/components/ui/Buttons/ArrowButton';
 import Container from '@/components/common/Container';
+import Section from '@/components/common/Section';
+import ArrowButton from '@/components/ui/Buttons/ArrowButton';
+import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import FormInput from '@/components/ui/FormInput';
 import Modal from '@/components/ui/Modal';
-import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import Section from '@/components/common/Section';
+import {
+  CASH_ON_DELIVERY_LABEL,
+  PICKUP_LABEL,
+} from '@/constants/transaction-labels';
+import useModal from '@/hooks/useModal';
+import { fetchCatalog } from '@/queries/categories';
+import type { TNewAdvertPayload } from '@/types/advert';
+import type { TCatalogCategory } from '@/types/catalogue';
 
-import CatalogForm from './CatalogForm';
 import CardInput from './CardInput';
+import CatalogForm from './CatalogForm';
 import CheckboxForm from './CheckboxForm';
 import DropDownForm from './DropDownForm';
 import InputPhoto from './InputPhotoForm';
 import ModalForm from './ModalForm';
 import {
+  AD_PHOTO_UPLOAD_ERROR,
+  MAX_AD_PHOTOS,
+} from '../../_constants/ad-photo';
+import {
   optionsAvailability,
   optionsLocation,
   optionsUnit,
 } from '../../_constants/dropdown-data';
+import {
+  NEW_AD_DELIVERY_METHODS,
+  NEW_AD_PAYMENT_METHODS,
+} from '../../_constants/form-options';
 import validationSchemaNewAd from '../../_utils/validationSchemaNewAd';
-import useModal from '@/hooks/useModal';
-import { MAX_AD_PHOTOS } from '../../_constants';
-import type { NewAdFormValues, PhotoDraft } from '../../_types';
 
-function createInitialValues(): NewAdFormValues {
+import type { TNewAdFormValues } from '../../_types/new-ad-form';
+import type { TPhotoDraft } from '../../_types/photo';
+import type { FormikHelpers } from 'formik';
+
+type TCatalogResult =
+  | { attempt: number; status: 'ready'; categories: TCatalogCategory[] }
+  | { attempt: number; status: 'error'; message: string };
+
+function createInitialValues(): TNewAdFormValues {
   return {
     category: '',
     subCategory: '',
@@ -58,8 +76,10 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-function toAdvertPayload(values: NewAdFormValues): NewAdvertPayload {
-  const categoryId = Number(values.subSubCategory || values.subCategory || values.category);
+function toAdvertPayload(values: TNewAdFormValues): TNewAdvertPayload {
+  const categoryId = Number(
+    values.subSubCategory || values.subCategory || values.category
+  );
   if (!Number.isSafeInteger(categoryId) || categoryId < 1) {
     throw new Error('Оберіть категорію товару.');
   }
@@ -75,7 +95,7 @@ function toAdvertPayload(values: NewAdFormValues): NewAdvertPayload {
     delivery_methods: values.delivery_methods,
     delivery_comment: values.delivery_comment.trim(),
     payment_methods: values.payment_methods,
-    payment_card: values.payment_methods.includes('card')
+    payment_card: values.payment_methods.includes(NEW_AD_PAYMENT_METHODS.card)
       ? values.payment_card.replace(/\D/g, '')
       : '',
     payment_comment: values.payment_comment.trim(),
@@ -84,38 +104,81 @@ function toAdvertPayload(values: NewAdFormValues): NewAdvertPayload {
 
 export default function PersonalNewAd() {
   const { isOpenModal, handleOpenModal, handleCloseModal } = useModal();
-  const [catalogData, setCatalogData] = useState<CatalogCategory[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [photos, setPhotos] = useState<PhotoDraft[]>([]);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
+  const [catalogResult, setCatalogResult] = useState<TCatalogResult | null>(
+    null
+  );
+  const [photos, setPhotos] = useState<TPhotoDraft[]>([]);
+  const [initialValues] = useState(createInitialValues);
   const [createdAdvertId, setCreatedAdvertId] = useState<number | null>(null);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
 
-  const loadCatalog = useCallback(async () => {
-    setCatalogLoading(true);
-    setCatalogError(null);
-    try {
-      setCatalogData(await fetchCatalog());
-    } catch (error) {
-      setCatalogError(
-        getErrorMessage(error, 'Не вдалося завантажити категорії товарів.')
-      );
-    } finally {
-      setCatalogLoading(false);
-    }
-  }, []);
+  const updatePhotoStatus = (
+    id: string,
+    status: TPhotoDraft['status'],
+    error?: string
+  ) => {
+    setPhotos((currentPhotos) =>
+      currentPhotos.map((photo) => {
+        if (photo.id !== id) return photo;
+        return { ...photo, status, error };
+      })
+    );
+  };
+
+  const resetDraft = (
+    resetForm: FormikHelpers<TNewAdFormValues>['resetForm']
+  ) => {
+    resetForm({ values: createInitialValues() });
+    setPhotos([]);
+    setSubmissionError(null);
+    setShowCancelConfirmation(false);
+  };
 
   useEffect(() => {
-    void loadCatalog();
-  }, [loadCatalog]);
+    let active = true;
 
-  const formik = useFormik<NewAdFormValues>({
-    initialValues: createInitialValues(),
+    void fetchCatalog()
+      .then((categories) => {
+        if (active)
+          setCatalogResult({
+            attempt: catalogAttempt,
+            status: 'ready',
+            categories,
+          });
+      })
+      .catch((error) => {
+        if (!active) return;
+        setCatalogResult({
+          attempt: catalogAttempt,
+          status: 'error',
+          message: getErrorMessage(
+            error,
+            'Не вдалося завантажити категорії товарів.'
+          ),
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [catalogAttempt]);
+
+  const currentCatalog =
+    catalogResult?.attempt === catalogAttempt ? catalogResult : null;
+  const catalogData =
+    currentCatalog?.status === 'ready' ? currentCatalog.categories : [];
+  const catalogLoading = currentCatalog === null;
+  const catalogError =
+    currentCatalog?.status === 'error' ? currentCatalog.message : null;
+
+  const formik = useFormik<TNewAdFormValues>({
+    initialValues,
     validationSchema: validationSchemaNewAd,
     onSubmit: async (
-      values: NewAdFormValues,
-      helpers: FormikHelpers<NewAdFormValues>
+      values: TNewAdFormValues,
+      helpers: FormikHelpers<TNewAdFormValues>
     ) => {
       setSubmissionError(null);
 
@@ -127,42 +190,23 @@ export default function PersonalNewAd() {
           setCreatedAdvertId(advertId);
         }
 
-        const photosToUpload = photos.filter(photo => photo.status !== 'uploaded');
+        const photosToUpload = photos.filter(
+          (photo) => photo.status !== 'uploaded'
+        );
         let failedUploads = 0;
 
         for (const photo of photosToUpload) {
-          setPhotos(currentPhotos =>
-            currentPhotos.map(currentPhoto =>
-              currentPhoto.id === photo.id
-                ? { ...currentPhoto, status: 'uploading', error: undefined }
-                : currentPhoto
-            )
-          );
+          updatePhotoStatus(photo.id, 'uploading');
 
           try {
             await uploadAdvertPhotos({ photos: [photo.file], advertId });
-            setPhotos(currentPhotos =>
-              currentPhotos.map(currentPhoto =>
-                currentPhoto.id === photo.id
-                  ? { ...currentPhoto, status: 'uploaded', error: undefined }
-                  : currentPhoto
-              )
-            );
+            updatePhotoStatus(photo.id, 'uploaded');
           } catch (error) {
             failedUploads += 1;
-            setPhotos(currentPhotos =>
-              currentPhotos.map(currentPhoto =>
-                currentPhoto.id === photo.id
-                  ? {
-                      ...currentPhoto,
-                      status: 'failed',
-                      error: getErrorMessage(
-                        error,
-                        'Не завантажено. Повторіть спробу.'
-                      ),
-                    }
-                  : currentPhoto
-              )
+            updatePhotoStatus(
+              photo.id,
+              'failed',
+              getErrorMessage(error, AD_PHOTO_UPLOAD_ERROR)
             );
           }
         }
@@ -174,10 +218,8 @@ export default function PersonalNewAd() {
           return;
         }
 
-        helpers.resetForm({ values: createInitialValues() });
-        setPhotos([]);
+        resetDraft(helpers.resetForm);
         setCreatedAdvertId(null);
-        setShowCancelConfirmation(false);
         handleOpenModal();
       } catch (error) {
         const message = getErrorMessage(
@@ -191,8 +233,18 @@ export default function PersonalNewAd() {
   });
 
   const isLocked = createdAdvertId !== null;
-  const isPickupSelected = formik.values.delivery_methods.includes('pickup');
-  const isCardPaymentSelected = formik.values.payment_methods.includes('card');
+  let submitLabel = 'Опублікувати';
+  if (formik.isSubmitting) {
+    submitLabel = 'Зачекайте…';
+  } else if (isLocked) {
+    submitLabel = 'Повторити завантаження фото';
+  }
+  const isPickupSelected = formik.values.delivery_methods.includes(
+    NEW_AD_DELIVERY_METHODS.pickup
+  );
+  const isCardPaymentSelected = formik.values.payment_methods.includes(
+    NEW_AD_PAYMENT_METHODS.card
+  );
   const deliveryError =
     formik.touched.delivery_methods && formik.errors.delivery_methods;
   const paymentError =
@@ -202,26 +254,24 @@ export default function PersonalNewAd() {
       ? formik.errors.photos
       : undefined;
 
-  const handleAddPhoto = (photo: PhotoDraft) => {
+  const updatePhotos = (updatedPhotos: TPhotoDraft[]) => {
+    setPhotos(updatedPhotos);
+    void formik.setFieldValue(
+      'photos',
+      updatedPhotos.map((item) => item.file)
+    );
+  };
+
+  const handleAddPhoto = (photo: TPhotoDraft) => {
     if (photos.length >= MAX_AD_PHOTOS) {
       URL.revokeObjectURL(photo.previewUrl);
       return;
     }
-    const updatedPhotos = [...photos, photo];
-    setPhotos(updatedPhotos);
-    void formik.setFieldValue(
-      'photos',
-      updatedPhotos.map(item => item.file)
-    );
+    updatePhotos([...photos, photo]);
   };
 
   const handleRemovePhoto = (photoId: string) => {
-    const updatedPhotos = photos.filter(photo => photo.id !== photoId);
-    setPhotos(updatedPhotos);
-    void formik.setFieldValue(
-      'photos',
-      updatedPhotos.map(item => item.file)
-    );
+    updatePhotos(photos.filter((photo) => photo.id !== photoId));
   };
 
   const handleCancel = () => {
@@ -231,18 +281,15 @@ export default function PersonalNewAd() {
   };
 
   const handleDiscardDraft = () => {
-    formik.resetForm({ values: createInitialValues() });
-    setPhotos([]);
-    setSubmissionError(null);
-    setShowCancelConfirmation(false);
+    resetDraft(formik.resetForm);
     handleCloseModal();
   };
 
   return (
-    <Section className="pt-0 pb-[80px] md:pb-[104px] xl:pb-[164px]">
+    <Section className="pb-20 pt-0 md:pb-[104px] md:pt-0 xl:pb-[164px] xl:pt-0">
       <Container>
         <form noValidate onSubmit={formik.handleSubmit}>
-          <div className="flex min-w-0 flex-col gap-6 xl:flex-row xl:items-start">
+          <div className="flex min-w-0 flex-col gap-6 md:gap-10 xl:-mr-[23px] xl:flex-row xl:items-start xl:gap-6">
             <fieldset
               disabled={isLocked || formik.isSubmitting}
               className="min-w-0 flex-1"
@@ -271,12 +318,15 @@ export default function PersonalNewAd() {
                 </p>
               )}
               {catalogError && (
-                <div className="mb-4 flex flex-wrap items-center gap-3" role="alert">
+                <div
+                  className="mb-4 flex flex-wrap items-center gap-3"
+                  role="alert"
+                >
                   <p className="text-sm text-red-700">{catalogError}</p>
                   <button
                     type="button"
                     className="text-sm text-blue-800 underline"
-                    onClick={() => void loadCatalog()}
+                    onClick={() => setCatalogAttempt((attempt) => attempt + 1)}
                   >
                     Спробувати ще раз
                   </button>
@@ -294,10 +344,10 @@ export default function PersonalNewAd() {
                 inputType="textarea"
                 required
                 classNameLogin="!text-xl mb-4 !ml-0"
-                textAreaStyle="h-auto resize-none overflow-hidden"
+                textAreaStyle="min-h-[440px] resize-none overflow-hidden md:min-h-[258px] xl:min-h-[232px]"
               />
 
-              <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <div className="my-6 grid grid-cols-1 gap-6 md:my-10 md:grid-cols-3">
                 <FormInput
                   formik={formik}
                   name="price"
@@ -330,11 +380,8 @@ export default function PersonalNewAd() {
                     wrapperClassName="text-gray-600"
                     id="unit-dropdown"
                     disabled={isLocked || formik.isSubmitting}
-                    onChange={selectedOption =>
-                      formik.setFieldValue(
-                        'unit',
-                        selectedOption ? selectedOption.value : ''
-                      )
+                    onChange={(selectedOption) =>
+                      formik.setFieldValue('unit', selectedOption?.value ?? '')
                     }
                   />
                 </div>
@@ -355,17 +402,17 @@ export default function PersonalNewAd() {
                     id="availability-dropdown"
                     required
                     disabled={isLocked || formik.isSubmitting}
-                    onChange={selectedOption =>
+                    onChange={(selectedOption) =>
                       formik.setFieldValue(
                         'availability',
-                        selectedOption ? selectedOption.value : ''
+                        selectedOption?.value ?? ''
                       )
                     }
                   />
                 </div>
               </div>
 
-              <div className="mb-6">
+              <div className="mb-6 md:mb-10">
                 <label
                   htmlFor="location-dropdown"
                   className="mb-4 block text-xl text-gray-900"
@@ -383,38 +430,41 @@ export default function PersonalNewAd() {
                   id="location-dropdown"
                   required
                   disabled={isLocked || formik.isSubmitting}
-                  onChange={selectedOption =>
+                  onChange={(selectedOption) =>
                     formik.setFieldValue(
                       'location',
-                      selectedOption ? selectedOption.value : ''
+                      selectedOption?.value ?? ''
                     )
                   }
                 />
               </div>
 
-              <fieldset className="mb-6" disabled={isLocked || formik.isSubmitting}>
+              <fieldset
+                className="mb-6 md:mb-10"
+                disabled={isLocked || formik.isSubmitting}
+              >
                 <legend className="mb-4 text-xl">
                   Доставка <span className="text-red-900">*</span>
                 </legend>
                 <div className="flex flex-wrap gap-x-8 gap-y-3 md:gap-x-12">
                   <CheckboxForm
                     name="delivery_methods"
-                    labelText="Самовивіз"
-                    value="pickup"
+                    labelText={PICKUP_LABEL}
+                    value={NEW_AD_DELIVERY_METHODS.pickup}
                     formik={formik}
                     showError={false}
                   />
                   <CheckboxForm
                     name="delivery_methods"
                     labelText="Нова Пошта"
-                    value="nova_post"
+                    value={NEW_AD_DELIVERY_METHODS.novaPost}
                     formik={formik}
                     showError={false}
                   />
                   <CheckboxForm
                     name="delivery_methods"
                     labelText="Кур’єр"
-                    value="courier"
+                    value={NEW_AD_DELIVERY_METHODS.courier}
                     formik={formik}
                     showError={false}
                   />
@@ -448,7 +498,7 @@ export default function PersonalNewAd() {
                     <CheckboxForm
                       name="payment_methods"
                       labelText="На картку продавця"
-                      value="card"
+                      value={NEW_AD_PAYMENT_METHODS.card}
                       formik={formik}
                       showError={false}
                     />
@@ -457,8 +507,7 @@ export default function PersonalNewAd() {
                         name="payment_card"
                         label={
                           <>
-                            Номер картки{' '}
-                            <span className="text-red-900">*</span>
+                            Номер картки <span className="text-red-900">*</span>
                           </>
                         }
                         formik={formik}
@@ -469,8 +518,8 @@ export default function PersonalNewAd() {
                   <div>
                     <CheckboxForm
                       name="payment_methods"
-                      labelText="Оплата під час отримання товару"
-                      value="cash"
+                      labelText={CASH_ON_DELIVERY_LABEL}
+                      value={NEW_AD_PAYMENT_METHODS.cash}
                       formik={formik}
                       showError={false}
                     />
@@ -512,17 +561,13 @@ export default function PersonalNewAd() {
             </p>
           )}
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap gap-4 md:mt-10">
             <OrangeButton
               cssSettings="text-white"
               type="submit"
               disabled={formik.isSubmitting || catalogLoading}
             >
-              {formik.isSubmitting
-                ? 'Зачекайте…'
-                : isLocked
-                  ? 'Повторити завантаження фото'
-                  : 'Опублікувати'}
+              {submitLabel}
             </OrangeButton>
             {!isLocked && !formik.isSubmitting && (
               <ArrowButton

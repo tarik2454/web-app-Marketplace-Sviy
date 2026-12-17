@@ -1,4 +1,3 @@
-import { isJsonRecord } from '@/utils/json-record';
 import { NextRequest } from 'next/server';
 
 import {
@@ -16,6 +15,7 @@ import {
   matchesRefreshTokenHash,
   redirectToGoogleAuthResult,
 } from '@/lib/google-auth-server';
+import { isJsonRecord } from '@/utils/json-record';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -32,14 +32,13 @@ export async function GET(request: NextRequest) {
 
   if (query.has('error')) {
     const providerError = getSingleQueryValue(query, 'error', 128);
-    return redirectToGoogleAuthResult(flow, {
-      reason:
-        providerError === 'access_denied'
-          ? 'cancelled'
-          : providerError
-            ? 'provider'
-            : 'server',
-    });
+    let reason: 'cancelled' | 'provider' | 'server' = 'server';
+    if (providerError === 'access_denied') {
+      reason = 'cancelled';
+    } else if (providerError) {
+      reason = 'provider';
+    }
+    return redirectToGoogleAuthResult(flow, { reason });
   }
 
   const code = getSingleQueryValue(query, 'code', 4096);
@@ -52,14 +51,18 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const result = await requestMarketplace('/api/account/user/google/complete/', {
-    method: 'POST',
-    body: { code, state, transaction: flow.transaction },
-  });
+  const result = await requestMarketplace(
+    '/api/account/user/google/complete/',
+    {
+      method: 'POST',
+      body: { code, state, transaction: flow.transaction },
+    }
+  );
   if (!result.ok) {
-    return redirectToGoogleAuthResult(flow, {
-      reason: result.status === 409 ? 'conflict' : 'server',
-    });
+    if (result.status === 409) {
+      return redirectToGoogleAuthResult(flow, { reason: 'conflict' });
+    }
+    return redirectToGoogleAuthResult(flow, { reason: 'server' });
   }
 
   if (!isJsonRecord(result.data) || result.data.mode !== flow.mode) {

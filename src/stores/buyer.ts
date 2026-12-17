@@ -1,20 +1,20 @@
-import type { CartItem } from '@/types/marketplace';
-import { normalizeCart } from '@/utils/cart';
 import {
   CART_STORAGE_KEY,
   FAVORITES_STORAGE_KEY,
   MAX_RECENTLY_VIEWED,
   RECENTLY_VIEWED_STORAGE_KEY,
 } from '@/constants/marketplace';
+import type { TCartItem } from '@/types/marketplace';
+import { normalizeCart } from '@/utils/cart';
 
-export type PersistedBuyerState = {
-  cartItems: CartItem[];
+export type TPersistedBuyerState = {
+  cartItems: TCartItem[];
   favoriteIds: number[];
   recentlyViewedIds: number[];
   hydrated: boolean;
 };
 
-const SERVER_STATE: PersistedBuyerState = {
+const SERVER_STATE: TPersistedBuyerState = {
   cartItems: [],
   favoriteIds: [],
   recentlyViewedIds: [],
@@ -28,7 +28,7 @@ const listeners = new Set<() => void>();
 function parseStored(key: string): unknown {
   try {
     const stored = window.localStorage.getItem(key);
-    return stored ? JSON.parse(stored) as unknown : undefined;
+    return stored ? (JSON.parse(stored) as unknown) : undefined;
   } catch {
     try {
       window.localStorage.removeItem(key);
@@ -41,14 +41,18 @@ function parseStored(key: string): unknown {
 
 function normalizeIds(value: unknown): number[] {
   if (!Array.isArray(value)) return [];
-  return [...new Set(value.filter((id): id is number => Number.isSafeInteger(id) && id > 0))];
+  return [
+    ...new Set(
+      value.filter((id): id is number => Number.isSafeInteger(id) && id > 0)
+    ),
+  ];
 }
 
 function notify() {
-  listeners.forEach(listener => listener());
+  listeners.forEach((listener) => listener());
 }
 
-function persist(nextState: PersistedBuyerState) {
+function persist(nextState: TPersistedBuyerState) {
   if (!nextState.hydrated) return;
   try {
     window.localStorage.setItem(
@@ -96,7 +100,7 @@ export function initializeBuyerState() {
 }
 
 export function updateBuyerState(
-  updater: (current: PersistedBuyerState) => PersistedBuyerState
+  updater: (current: TPersistedBuyerState) => TPersistedBuyerState
 ) {
   state = updater(state);
   persist(state);

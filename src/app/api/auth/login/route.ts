@@ -1,4 +1,3 @@
-import { isJsonRecord } from '@/utils/json-record';
 import { NextRequest, NextResponse } from 'next/server';
 
 import {
@@ -10,6 +9,7 @@ import {
   setRefreshCookie,
   upstreamFailure,
 } from '@/lib/auth-session-server';
+import { isJsonRecord } from '@/utils/json-record';
 
 export const dynamic = 'force-dynamic';
 

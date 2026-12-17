@@ -1,6 +1,7 @@
-import axios from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
+import axios from 'axios';
 
+import { AuthRequestError, requestAuthRoute } from '@/api/auth-session';
 import {
   advanceAuthGeneration,
   clearToken,
@@ -8,23 +9,23 @@ import {
   isCurrentAuthGeneration,
   setTokenForGeneration,
 } from '@/api/client';
-import { AuthRequestError, requestAuthRoute } from '@/api/auth-session';
-import type { UpdateProfileValues } from '@/types/profile';
 import {
   disableAccount,
   getCurrentUser,
   updatePassword,
   updateProfile,
 } from '@/api/profile';
-import type { RootState } from '../store';
 import type {
-  AuthFailure,
-  AuthFormValues,
-  AuthResponse,
-  AuthUser,
+  TAuthFailure,
+  TAuthFormValues,
+  TAuthResponse,
+  TAuthUser,
 } from '@/types/auth';
+import type { TUpdateProfileValues } from '@/types/profile';
 
-type AuthThunkConfig = { state: RootState; rejectValue: AuthFailure };
+import type { TRootState } from '../store';
+
+type TAuthThunkConfig = { state: TRootState; rejectValue: TAuthFailure };
 
 function staleSessionError(): AuthRequestError {
   return new AuthRequestError({
@@ -36,7 +37,7 @@ function staleSessionError(): AuthRequestError {
 function failureFromError(
   error: unknown,
   fallback = 'Сталася помилка. Спробуйте ще раз.'
-): AuthFailure {
+): TAuthFailure {
   if (error instanceof AuthRequestError) return error.failure;
 
   if (axios.isAxiosError(error)) {
@@ -63,18 +64,18 @@ function failureFromError(
   return { code: 'server', message: fallback };
 }
 
-async function resolveUser(user?: AuthUser): Promise<AuthUser> {
+async function resolveUser(user?: TAuthUser): Promise<TAuthUser> {
   if (user && (user.full_name || user.phone || user.address)) return user;
   return getCurrentUser();
 }
 
 export const registerThunk = createAsyncThunk<
-  AuthUser,
-  AuthFormValues,
-  AuthThunkConfig
+  TAuthUser,
+  TAuthFormValues,
+  TAuthThunkConfig
 >('auth/register', async (credentials, { rejectWithValue }) => {
   try {
-    const response = await requestAuthRoute<{ user?: AuthUser }>(
+    const response = await requestAuthRoute<{ user?: TAuthUser }>(
       '/api/auth/register',
       credentials
     );
@@ -91,13 +92,13 @@ export const registerThunk = createAsyncThunk<
 });
 
 export const loginThunk = createAsyncThunk<
-  { access: string; user: AuthUser },
-  AuthFormValues,
-  AuthThunkConfig
+  { access: string; user: TAuthUser },
+  TAuthFormValues,
+  TAuthThunkConfig
 >('auth/login', async (credentials, { rejectWithValue }) => {
   const generation = advanceAuthGeneration();
   try {
-    const response = await requestAuthRoute<AuthResponse>(
+    const response = await requestAuthRoute<TAuthResponse>(
       '/api/auth/login',
       credentials
     );
@@ -123,13 +124,13 @@ export const loginThunk = createAsyncThunk<
 });
 
 export const refreshThunk = createAsyncThunk<
-  { access: string; user: AuthUser },
+  { access: string; user: TAuthUser },
   void,
-  AuthThunkConfig
+  TAuthThunkConfig
 >('auth/refresh', async (_, { rejectWithValue }) => {
   const generation = getAuthGeneration();
   try {
-    const response = await requestAuthRoute<AuthResponse>('/api/auth/refresh');
+    const response = await requestAuthRoute<TAuthResponse>('/api/auth/refresh');
     if (!response.access) {
       return rejectWithValue({
         code: 'server',
@@ -155,7 +156,7 @@ export const refreshThunk = createAsyncThunk<
   }
 });
 
-export const logoutThunk = createAsyncThunk<void, void, AuthThunkConfig>(
+export const logoutThunk = createAsyncThunk<void, void, TAuthThunkConfig>(
   'auth/logout',
   async (_, { rejectWithValue }) => {
     advanceAuthGeneration();
@@ -170,9 +171,9 @@ export const logoutThunk = createAsyncThunk<void, void, AuthThunkConfig>(
 );
 
 export const updateProfileThunk = createAsyncThunk<
-  AuthUser,
-  UpdateProfileValues,
-  AuthThunkConfig
+  TAuthUser,
+  TUpdateProfileValues,
+  TAuthThunkConfig
 >('auth/updateProfile', async (credentials, { rejectWithValue }) => {
   try {
     return await updateProfile(credentials);
@@ -182,9 +183,9 @@ export const updateProfileThunk = createAsyncThunk<
 });
 
 export const currentUserThunk = createAsyncThunk<
-  AuthUser,
+  TAuthUser,
   void,
-  AuthThunkConfig
+  TAuthThunkConfig
 >('auth/currentUser', async (_, { rejectWithValue }) => {
   try {
     return await getCurrentUser();
@@ -196,7 +197,7 @@ export const currentUserThunk = createAsyncThunk<
 export const updatePasswordThunk = createAsyncThunk<
   void,
   { password: string; new_password: string },
-  AuthThunkConfig
+  TAuthThunkConfig
 >(
   'auth/updatePassword',
   async ({ password, new_password }, { rejectWithValue }) => {
@@ -213,7 +214,7 @@ export const updatePasswordThunk = createAsyncThunk<
 export const requestPasswordResetThunk = createAsyncThunk<
   void,
   { email: string },
-  AuthThunkConfig
+  TAuthThunkConfig
 >('auth/requestPasswordReset', async (credentials, { rejectWithValue }) => {
   try {
     await requestAuthRoute('/api/auth/password-reset', credentials);
@@ -227,7 +228,7 @@ export const requestPasswordResetThunk = createAsyncThunk<
 export const confirmPasswordResetThunk = createAsyncThunk<
   void,
   { email: string; code: string; password: string },
-  AuthThunkConfig
+  TAuthThunkConfig
 >('auth/confirmPasswordReset', async (credentials, { rejectWithValue }) => {
   try {
     await requestAuthRoute('/api/auth/password-reset-confirm', credentials);
@@ -238,23 +239,24 @@ export const confirmPasswordResetThunk = createAsyncThunk<
   }
 });
 
-export const deleteProfileThunk = createAsyncThunk<void, void, AuthThunkConfig>(
-  'auth/deleteProfile',
-  async (_, { rejectWithValue }) => {
+export const deleteProfileThunk = createAsyncThunk<
+  void,
+  void,
+  TAuthThunkConfig
+>('auth/deleteProfile', async (_, { rejectWithValue }) => {
+  try {
+    await disableAccount();
+    advanceAuthGeneration();
+    clearToken();
     try {
-      await disableAccount();
-      advanceAuthGeneration();
-      clearToken();
-      try {
-        await requestAuthRoute('/api/auth/logout');
-      } catch {
-        // The account was disabled; local auth state must still be cleared.
-      }
-      return;
-    } catch (error) {
-      return rejectWithValue(
-        failureFromError(error, 'Не вдалося видалити профіль.')
-      );
+      await requestAuthRoute('/api/auth/logout');
+    } catch {
+      // The account was disabled; local auth state must still be cleared.
     }
+    return;
+  } catch (error) {
+    return rejectWithValue(
+      failureFromError(error, 'Не вдалося видалити профіль.')
+    );
   }
-);
+});

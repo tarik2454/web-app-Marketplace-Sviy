@@ -1,7 +1,7 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import Container from '@/components/common/Container';
-import Link from 'next/link';
 
 export default function Page() {
   if (process.env.NODE_ENV === 'production') notFound();

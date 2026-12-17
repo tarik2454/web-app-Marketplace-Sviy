@@ -1,10 +1,13 @@
 'use client';
 
-import GlobalProvider from './GlobalProvider';
-import { BuyerProvider } from './BuyerProvider';
-import { Provider } from 'react-redux';
 import { useState } from 'react';
+
+import { Provider } from 'react-redux';
+
 import { makeStore } from '@/stores/store';
+
+import { BuyerProvider } from './BuyerProvider';
+import GlobalProvider from './GlobalProvider';
 
 export default function AppProviders({
   children,

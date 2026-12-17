@@ -1,26 +1,26 @@
 'use client';
 
 import { useState } from 'react';
+
 import Link from 'next/link';
+
 import { FormikHelpers, useFormik } from 'formik';
 import { toast } from 'react-toastify';
 
+import AuthSuccessMessage from '@/app/(main)/(auth)/_components/AuthSuccessMessage';
+import FormHeading from '@/app/(main)/(auth)/_components/FormHeading';
+import GoogleAuthAlternative from '@/app/(main)/(auth)/_components/GoogleAuthAlternative';
+import Section from '@/components/common/Section';
+import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import FormInput from '@/components/ui/FormInput';
+import Modal from '@/components/ui/Modal';
 import { useAppDispatch } from '@/hooks/useAppStore';
 import { registerThunk } from '@/stores/auth/operations';
-
-import validationSchemaSignup from '../_utils/validationSchemaSignup';
 import { getFailureMessage } from '@/types/auth';
 
-import Modal from '@/components/ui/Modal';
-import AuthSuccessMessage from '@/components/pages/auth/AuthSuccessMessage';
-import FormInput from '@/components/ui/FormInput';
-import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import Section from '@/components/common/Section';
-import FormHeading from '@/components/pages/auth/FormHeading';
-import GoogleAuthButton from '@/components/pages/auth/GoogleAuthButton';
-import GoogleAuthFeedback from '@/components/pages/auth/GoogleAuthFeedback';
+import validationSchemaSignup from '../_utils/validationSchemaSignup';
 
-type SignupFormValues = {
+type TSignupFormValues = {
   full_name: string;
   email: string;
   phone: string;
@@ -38,10 +38,11 @@ export default function SignupForm() {
   const signinPage = '/signin';
 
   const handleSubmit = async (
-    values: SignupFormValues,
-    actions: FormikHelpers<SignupFormValues>
+    values: TSignupFormValues,
+    actions: FormikHelpers<TSignupFormValues>
   ): Promise<void> => {
-    const { passwordRepeat, chekSignUp, ...formData } = values;
+    const { full_name, email, phone, password } = values;
+    const formData = { full_name, email, phone, password };
 
     try {
       await dispatch(registerThunk(formData)).unwrap();
@@ -53,7 +54,7 @@ export default function SignupForm() {
     }
   };
 
-  const formik = useFormik<SignupFormValues>({
+  const formik = useFormik<TSignupFormValues>({
     initialValues: {
       full_name: '',
       email: '',
@@ -67,46 +68,46 @@ export default function SignupForm() {
 
   return (
     <>
-      <Section className="py-[80px] md:pt-[38px] xl:py-[98px]">
+      <Section className="pb-12 pt-[84px] md:pb-[104px] md:pt-[38px] xl:pb-[164px] xl:pt-[98px]">
         <FormHeading
           heading="Реєстрація нового користувача"
           additionalText=""
         />
         <form
-          className="flex flex-col max-w-[400px] mx-auto mb-6 gap-5"
+          className="mx-auto mb-6 flex max-w-[410px] flex-col gap-4 md:mb-10 md:gap-5"
           onSubmit={formik.handleSubmit}
         >
           <FormInput
             formik={formik}
             name="full_name"
-            label={'Ваше ім’я та призвище'}
+            label="Ваше ім’я та призвище"
             inputType="text"
           />
           <FormInput
             formik={formik}
             name="email"
-            label={'Електронна пошта'}
+            label="Електронна пошта"
             inputType="email"
             autoComplete="email"
           />
           <FormInput
             formik={formik}
             name="phone"
-            label={'Телефон'}
+            label="Телефон"
             inputType="tel"
             placeholder="+38 (0"
           />
           <FormInput
             formik={formik}
             name="password"
-            label={'Придумайте пароль'}
+            label="Придумайте пароль"
             inputType="password"
             autoComplete="new-password"
           />
           <FormInput
             formik={formik}
             name="passwordRepeat"
-            label={'Повторіть пароль'}
+            label="Повторіть пароль"
             inputType="password"
             autoComplete="new-password"
           />
@@ -118,34 +119,31 @@ export default function SignupForm() {
         /> */}
 
           <a
-            className="text-gray-500 font-lato text-sm md:pb-[34px] "
+            className="font-lato text-sm text-gray-500 md:pb-[34px]"
             href="https://www.termsfeed.com/live/3dd36d5f-36ec-41fc-9795-f516c6d2694e"
           >
             Реєструючись ви погоджуєтесь з&nbsp;
-            <span className="underline text-blue-800">
+            <span className="text-blue-800 underline">
               Правилами використання сайту та Політикою конфіденційності
             </span>
           </a>
 
-          <div className="text-white md:text-base sm:text-sm">
-            <OrangeButton type="submit" cssSettings=" mx-auto">
+          <div className="text-white sm:text-sm md:text-base">
+            <OrangeButton type="submit" cssSettings="mx-auto xl:py-3">
               Зареєструватися
             </OrangeButton>
           </div>
         </form>
 
-        <p className="text-center pb-3 sm:text-sm">
-          Або увійдіть за допомогою:
-        </p>
-        <GoogleAuthFeedback />
-        <div className="flex justify-center">
-          <GoogleAuthButton returnTo="/signup" />
-        </div>
+        <GoogleAuthAlternative
+          returnTo="/signup"
+          introClassName="text-center pb-3 sm:text-sm"
+        />
 
-        <div className="flex justify-center pb-7 items-baseline">
+        <div className="flex items-baseline justify-center">
           <p className="pr-6">Маєте профіль?</p>
 
-          <Link href={signinPage} className="text-blue-90 text-sm">
+          <Link href={signinPage} className="text-sm text-blue-90">
             Увійти
           </Link>
         </div>

@@ -1,5 +1,6 @@
-import { addTestSession } from './account-session';
 import { expect, test } from '@playwright/test';
+
+import { addTestSession } from './account-session';
 
 const origin = 'http://127.0.0.1:3190';
 const seller = {
@@ -11,7 +12,7 @@ const seller = {
 
 test('personal office redirects when refresh is invalid', async ({ page }) => {
   await addTestSession(page, origin);
-  await page.route('**/api/auth/refresh', route =>
+  await page.route('**/api/auth/refresh', (route) =>
     route.fulfill({
       status: 401,
       contentType: 'application/json',
@@ -46,7 +47,7 @@ test('profile form keeps unsaved values when viewport changes', async ({
   page,
 }) => {
   await addTestSession(page, origin);
-  await page.route('**/api/auth/refresh', route =>
+  await page.route('**/api/auth/refresh', (route) =>
     route.fulfill({
       contentType: 'application/json',
       body: JSON.stringify({ access: 'mock-access', user: seller }),
@@ -70,7 +71,7 @@ test('profile form keeps unsaved values when viewport changes', async ({
 test('password recovery only confirms after mocked requests succeed', async ({
   page,
 }) => {
-  await page.route('**/api/auth/refresh', route =>
+  await page.route('**/api/auth/refresh', (route) =>
     route.fulfill({
       status: 401,
       contentType: 'application/json',
@@ -81,7 +82,7 @@ test('password recovery only confirms after mocked requests succeed', async ({
   );
 
   let resetPayload: unknown;
-  await page.route('**/api/auth/password-reset', async route => {
+  await page.route('**/api/auth/password-reset', async (route) => {
     resetPayload = route.request().postDataJSON();
     await route.fulfill({
       contentType: 'application/json',
@@ -98,7 +99,7 @@ test('password recovery only confirms after mocked requests succeed', async ({
   expect(resetPayload).toEqual({ email: 'seller@example.test' });
 
   let confirmationPayload: unknown;
-  await page.route('**/api/auth/password-reset-confirm', async route => {
+  await page.route('**/api/auth/password-reset-confirm', async (route) => {
     confirmationPayload = route.request().postDataJSON();
     await route.fulfill({
       contentType: 'application/json',
@@ -145,7 +146,7 @@ test('login uses the BFF and does not restore credentials from legacy storage', 
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem('token', 'legacy-value'));
-  await page.route('**/api/auth/refresh', route =>
+  await page.route('**/api/auth/refresh', (route) =>
     route.fulfill({
       status: 401,
       contentType: 'application/json',
@@ -154,7 +155,7 @@ test('login uses the BFF and does not restore credentials from legacy storage', 
       }),
     })
   );
-  await page.route('**/api/auth/login', async route => {
+  await page.route('**/api/auth/login', async (route) => {
     await route.fulfill({
       contentType: 'application/json',
       headers: {

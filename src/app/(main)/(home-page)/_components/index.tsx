@@ -1,8 +1,8 @@
 import AboutUs from './AboutUs';
-import HeroSection from './HeroSection';
-import ProductsWeek from './ProductsWeek';
 import Advertising from './Advertising';
+import HeroSection from './HeroSection';
 import Novelties from './Novelties';
+import ProductsWeek from './ProductsWeek';
 
 export default function HomePage() {
   return (

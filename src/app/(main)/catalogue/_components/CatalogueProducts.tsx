@@ -1,108 +1,58 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 
-import Card from '@/components/common/Card';
 import Container from '@/components/common/Container';
-import FilterControlButtons from './FilterControlButtons';
-import Pagination from '@/components/ui/Pagination';
+import ProductCardListItem from '@/components/common/ProductCardListItem';
 import Section from '@/components/common/Section';
+import Pagination from '@/components/ui/Pagination';
+import { BUYER_SORT_OPTIONS } from '@/constants/marketplace';
+import useScreenSize from '@/hooks/useMediaQuery';
+import {
+  fetchBuyerCategories,
+  type TBuyerCategory,
+} from '@/queries/category-options';
+
 import Filter from './Filter';
+import FilterControlButtons from './FilterControlButtons';
 import SortingMenu from './SortingMenu';
-import ScreenSize from '@/hooks/useMediaQuery';
-import { useBuyer } from '@/providers/BuyerProvider';
-import { BUYER_SORT_OPTIONS, type BuyerSortKey } from '@/constants/marketplace';
-import { fetchBuyerCategories, type BuyerCategory } from '@/queries/category-options';
-import type { ProductPage } from '@/types/catalogue';
-import type { CatalogueFilters } from '@/types/marketplace';
-import { filterAndSortProducts } from '@/utils/filterAndSortProducts';
+import { useCatalogueResults } from '../_hooks/useCatalogueResults';
 
-type LoadedPage = { key: string; page: ProductPage };
-type LoadedCategories = { categories: BuyerCategory[]; error: string | null };
-
-function parsePrice(value: string | null): string {
-  if (value === null || value.trim() === '') return '';
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0 ? String(parsed) : '';
-}
-
-function getSortKey(value: string | null): BuyerSortKey {
-  return BUYER_SORT_OPTIONS.some(option => option.value === value)
-    ? (value as BuyerSortKey)
-    : 'newest';
-}
+type TLoadedCategories = { categories: TBuyerCategory[]; error: string | null };
 
 function CatalogueLoading() {
-  return <p role="status" className="px-4 py-10">Завантажуємо оголошення…</p>;
-}
-
-type CatalogueProductsProps = { ownerId?: number };
-
-export default function CatalogueProducts({ ownerId }: CatalogueProductsProps) {
   return (
-    <Suspense fallback={<CatalogueLoading />}>
-      <CatalogueProductsContent ownerId={ownerId} />
-    </Suspense>
+    <p role="status" className="px-4 py-10">
+      Завантажуємо оголошення…
+    </p>
   );
 }
 
-function CatalogueProductsContent({ ownerId }: CatalogueProductsProps) {
+type TCatalogueProductsProps = { ownerId?: number };
+
+function CatalogueProductsContent({ ownerId }: TCatalogueProductsProps) {
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [loadedPage, setLoadedPage] = useState<LoadedPage | null>(null);
-  const [requestError, setRequestError] = useState<{ key: string; message: string } | null>(null);
-  const [categoryState, setCategoryState] = useState<LoadedCategories>({
+  const [categoryState, setCategoryState] = useState<TLoadedCategories>({
     categories: [],
     error: null,
   });
+  const { isOnMobile, isOnTablet, isOnDesktop } = useScreenSize();
+  let itemsPerPage = 9;
+  if (isOnMobile) itemsPerPage = 6;
+  else if (isOnTablet) itemsPerPage = 8;
 
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const searchString = searchParams.toString();
-  const { isOnMobile, isOnTablet } = ScreenSize();
-  const { loadProducts } = useBuyer();
-
-  const queryState = useMemo(() => {
-    const params = new URLSearchParams(searchString);
-    const filters: CatalogueFilters = {
-      category: params.get('category') ?? '',
-      area: params.get('area') ?? '',
-      availability: ['available', 'order'].includes(params.get('availability') ?? '')
-        ? params.get('availability') ?? ''
-        : '',
-      minPrice: parsePrice(params.get('minPrice')),
-      maxPrice: parsePrice(params.get('maxPrice')),
-    };
-    const rawPage = Number(params.get('page'));
-    const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
-    return {
-      filters,
-      query: params.get('q')?.trim() ?? '',
-      sort: getSortKey(params.get('sort')),
-      page,
-    };
-  }, [searchString]);
-
-  const itemsPerPage = isOnMobile ? 6 : isOnTablet ? 8 : 9;
-  const requestKey = useMemo(
-    () =>
-      JSON.stringify({
-        ...queryState,
-        ownerId,
-        pageSize: itemsPerPage,
-      }),
-    [itemsPerPage, ownerId, queryState]
-  );
+  const catalogue = useCatalogueResults(itemsPerPage, ownerId);
+  const isFilterVisible = filterOpen && !isOnDesktop;
+  const isSortMenuVisible = sortMenuOpen && isOnMobile;
 
   useEffect(() => {
     let active = true;
     fetchBuyerCategories()
-      .then(categories => {
+      .then((categories) => {
         if (active) setCategoryState({ categories, error: null });
       })
-      .catch(error => {
+      .catch((error) => {
         if (active) {
           setCategoryState({
             categories: [],
@@ -119,163 +69,46 @@ function CatalogueProductsContent({ ownerId }: CatalogueProductsProps) {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    const query = {
-      ownerId,
-      page: queryState.page,
-      pageSize: itemsPerPage,
-      q: queryState.query,
-      category: queryState.filters.category,
-      area: queryState.filters.area,
-      availability: queryState.filters.availability,
-      minPrice: queryState.filters.minPrice,
-      maxPrice: queryState.filters.maxPrice,
-      sort: queryState.sort,
-    };
-    loadProducts(query)
-      .then(page => {
-        if (active) {
-          setLoadedPage({ key: requestKey, page });
-          setRequestError(null);
-        }
-      })
-      .catch(error => {
-        if (active) {
-          setRequestError({
-            key: requestKey,
-            message:
-              error instanceof Error
-                ? error.message
-                : 'Не вдалося завантажити оголошення.',
-          });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [itemsPerPage, loadProducts, ownerId, queryState, requestKey]);
-
-  useEffect(() => {
-    const shouldLockScroll = filterOpen || sortMenuOpen;
-    if (!shouldLockScroll) return;
+    if (!isFilterVisible) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [filterOpen, sortMenuOpen]);
-
-  const updateQuery = useCallback(
-    (changes: Record<string, string | undefined>, resetPage = true) => {
-      const nextParams = new URLSearchParams(searchString);
-      for (const [key, value] of Object.entries(changes)) {
-        if (value === undefined || value === '') nextParams.delete(key);
-        else nextParams.set(key, value);
-      }
-      if (resetPage && !('page' in changes)) nextParams.delete('page');
-      const next = nextParams.toString();
-      router.push(next ? `${pathname}?${next}` : pathname, { scroll: false });
-    },
-    [pathname, router, searchString]
-  );
-
-  const currentPage = loadedPage?.key === requestKey ? loadedPage.page : null;
-  const isLegacyArray = currentPage?.isPaginated === false;
-  const legacyProducts = useMemo(
-    () =>
-      isLegacyArray && currentPage
-        ? filterAndSortProducts(
-            currentPage.products,
-            queryState.filters,
-            queryState.query,
-            queryState.sort
-          )
-        : [],
-    [currentPage, isLegacyArray, queryState]
-  );
-  const totalCount =
-    isLegacyArray && currentPage ? legacyProducts.length : currentPage?.count ?? 0;
-  const pageCount = Math.ceil(totalCount / itemsPerPage);
-  const effectivePage = Math.min(queryState.page, Math.max(1, pageCount));
-  const visibleProducts =
-    isLegacyArray && currentPage
-      ? legacyProducts.slice(
-          (effectivePage - 1) * itemsPerPage,
-          effectivePage * itemsPerPage
-        )
-      : currentPage?.products ?? [];
-
-  useEffect(() => {
-    if (currentPage && pageCount > 0 && queryState.page > pageCount) {
-      updateQuery({ page: String(pageCount) }, false);
-    }
-  }, [currentPage, pageCount, queryState.page, updateQuery]);
+  }, [isFilterVisible]);
 
   const categoryOptions = useMemo(() => {
     const categoriesById = new Map(
-      categoryState.categories.map(category => [category.id, category.label])
+      categoryState.categories.map((category) => [category.id, category.label])
     );
-    const pageProducts = currentPage?.products ?? [];
+    const pageProducts = catalogue.pageProducts ?? [];
     for (const product of pageProducts) {
-      if (product.categoryId !== undefined && !categoriesById.has(String(product.categoryId))) {
-        categoriesById.set(String(product.categoryId), `Категорія ${product.categoryId}`);
+      if (
+        product.categoryId !== undefined &&
+        !categoriesById.has(String(product.categoryId))
+      ) {
+        categoriesById.set(
+          String(product.categoryId),
+          `Категорія ${product.categoryId}`
+        );
       }
     }
     return [...categoriesById].map(([value, label]) => ({ value, label }));
-  }, [categoryState.categories, currentPage]);
+  }, [categoryState.categories, catalogue.pageProducts]);
 
-  const currentError = requestError?.key === requestKey ? requestError.message : null;
-  const isLoading = currentPage === null && currentError === null;
-
-  const retry = () => {
-    setRequestError(null);
-    void loadProducts({
-      ownerId,
-      page: queryState.page,
-      pageSize: itemsPerPage,
-      q: queryState.query,
-      category: queryState.filters.category,
-      area: queryState.filters.area,
-      availability: queryState.filters.availability,
-      minPrice: queryState.filters.minPrice,
-      maxPrice: queryState.filters.maxPrice,
-      sort: queryState.sort,
-    })
-      .then(page => {
-        setLoadedPage({ key: requestKey, page });
-        setRequestError(null);
-      })
-      .catch(error => {
-        setRequestError({
-          key: requestKey,
-          message:
-            error instanceof Error
-              ? error.message
-              : 'Не вдалося завантажити оголошення.',
-        });
-      });
-  };
-
-  const updateFilters = (filters: CatalogueFilters) => {
-    updateQuery({
-      category: filters.category,
-      area: filters.area,
-      availability: filters.availability,
-      minPrice: filters.minPrice,
-      maxPrice: filters.maxPrice,
-    });
-  };
+  const showResults = !catalogue.isLoading;
+  const hasProducts = catalogue.visibleProducts.length > 0;
 
   return (
-    <Section className="relative pt-10 pb-[80px] md:pt-[64px] md:pb-[104px] xl:pt-[88px] xl:pb-[164px]">
+    <Section className="relative pb-[80px] pt-10 md:pb-[104px] md:pt-[64px] xl:pb-[164px] xl:pt-[88px]">
       <Container>
         <div className="flex gap-6">
           <Filter
-            display={filterOpen ? 'block' : 'hidden'}
+            display={isFilterVisible ? 'block' : 'hidden'}
             closeButtonClick={() => setFilterOpen(false)}
-            filters={queryState.filters}
+            filters={catalogue.filters}
             categoryOptions={categoryOptions}
-            onFiltersChange={updateFilters}
+            onFiltersChange={catalogue.setFilters}
           />
 
           <div className="min-w-0 flex-1">
@@ -283,9 +116,9 @@ function CatalogueProductsContent({ ownerId }: CatalogueProductsProps) {
               filterButtonClick={() => setFilterOpen(true)}
               sortingMenuButtonClick={() => setSortMenuOpen(true)}
               options={[...BUYER_SORT_OPTIONS]}
-              sortValue={queryState.sort}
-              onSortChange={sort => updateQuery({ sort })}
-              productCount={currentPage?.count ?? 0}
+              sortValue={catalogue.sort}
+              onSortChange={catalogue.setSort}
+              productCount={catalogue.totalCount}
             />
 
             {categoryState.error && (
@@ -294,42 +127,68 @@ function CatalogueProductsContent({ ownerId }: CatalogueProductsProps) {
               </p>
             )}
 
-            {isLoading ? (
-              <p role="status">Завантажуємо оголошення…</p>
-            ) : currentError ? (
+            {(catalogue.isLoading || catalogue.isPaging) && (
+              <p
+                role="status"
+                className={catalogue.isPaging ? 'sr-only' : undefined}
+              >
+                Завантажуємо оголошення…
+              </p>
+            )}
+            {showResults && !hasProducts && !catalogue.error && (
+              <p>Оголошень за вибраними умовами не знайдено.</p>
+            )}
+            {showResults && hasProducts && (
+              <div aria-busy={catalogue.isPaging}>
+                <Pagination
+                  itemsPerPage={itemsPerPage}
+                  array={catalogue.visibleProducts}
+                  currentPage={catalogue.page - 1}
+                  isPageData={true}
+                  onPageChange={(page) => catalogue.setPage(page + 1)}
+                  styleUl="mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-6"
+                  renderItemLi={(product) => (
+                    <ProductCardListItem key={product.id} product={product} />
+                  )}
+                  pageCount={catalogue.pageCount}
+                />
+              </div>
+            )}
+            {catalogue.error && (
               <div role="alert" className="flex items-center gap-4">
-                <p>{currentError}</p>
-                <button type="button" className="text-blue-700 underline" onClick={retry}>
+                <p>{catalogue.error}</p>
+                <button
+                  type="button"
+                  className="text-blue-700 underline"
+                  onClick={catalogue.retry}
+                >
                   Спробувати ще раз
                 </button>
               </div>
-            ) : visibleProducts.length === 0 ? (
-              <p>Оголошень за вибраними умовами не знайдено.</p>
-            ) : (
-              <Pagination
-                itemsPerPage={itemsPerPage}
-                array={visibleProducts}
-                currentPage={effectivePage - 1}
-                isPageData={true}
-                onPageChange={page => updateQuery({ page: String(page + 1) }, false)}
-                styleUl="mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-6"
-                renderItemLi={product => <Card key={product.id} product={product} />}
-                pageCount={pageCount}
-              />
             )}
           </div>
 
           <SortingMenu
-            display={sortMenuOpen ? 'block' : 'hidden'}
-            sortValue={queryState.sort}
-            closeButtonClick={() => setSortMenuOpen(false)}
-            onSortChange={sort => {
-              updateQuery({ sort });
+            isOpen={isSortMenuVisible}
+            sortValue={catalogue.sort}
+            onClose={() => setSortMenuOpen(false)}
+            onSortChange={(sort) => {
+              catalogue.setSort(sort);
               setSortMenuOpen(false);
             }}
           />
         </div>
       </Container>
     </Section>
+  );
+}
+
+export default function CatalogueProducts({
+  ownerId,
+}: TCatalogueProductsProps) {
+  return (
+    <Suspense fallback={<CatalogueLoading />}>
+      <CatalogueProductsContent ownerId={ownerId} />
+    </Suspense>
   );
 }

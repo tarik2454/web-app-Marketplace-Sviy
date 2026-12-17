@@ -2,7 +2,10 @@
 
 import type { ButtonHTMLAttributes } from 'react';
 
-type Props = Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'onClick'> & {
+type TProps = Pick<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'type' | 'onClick'
+> & {
   cssSettings?: string;
   smallButton?: boolean;
 };
@@ -13,14 +16,14 @@ export default function BlueBorderButton({
   type = 'button',
   onClick,
   smallButton,
-}: Props) {
+}: TProps) {
   return (
     <button
       type={type}
-      className={`flex justify-center items-center text-blue-900 border-solid border-2 border-blue-900 px-[15px] md:px-[32px] text-sm md:text-base rounded-[20px] md:py-3 md:leading-[1.6] hover:bg-blue-900 hover:text-white active:bg-blue-900 transition-all ${cssSettings} ${
+      className={`flex items-center justify-center rounded-[20px] border-2 border-solid border-blue-900 px-[15px] text-sm text-blue-900 transition-all hover:bg-blue-900 hover:text-white active:bg-blue-900 md:px-[32px] md:py-3 md:text-base md:leading-[1.6] ${cssSettings} ${
         smallButton
-          ? 'py-[8px] xl:py-[7px] md:py-1'
-          : 'md:py-2 py-[10px] xl:py-[16px]'
+          ? 'py-[8px] md:py-1 xl:py-[7px]'
+          : 'py-[10px] md:py-2 xl:py-[16px]'
       }`}
       onClick={onClick}
     >

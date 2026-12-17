@@ -1,19 +1,15 @@
-import type { CatalogueFilters } from '@/types/marketplace';
+import { PRODUCT_AVAILABILITY_OPTIONS } from '@/constants/marketplace';
+import type { TCatalogueFilters } from '@/types/marketplace';
 
-type Props = {
-  availability: CatalogueFilters['availability'];
-  onChange: (availability: CatalogueFilters['availability']) => void;
+type TProps = {
+  availability: TCatalogueFilters['availability'];
+  onChange: (availability: TCatalogueFilters['availability']) => void;
 };
 
-const options = [
-  { value: 'available', label: 'В наявності' },
-  { value: 'order', label: 'Під замовлення' },
-] as const;
-
-export default function OptionsButtons({ availability, onChange }: Props) {
+export default function OptionsButtons({ availability, onChange }: TProps) {
   return (
     <div className="flex flex-wrap items-center gap-4">
-      {options.map(option => {
+      {PRODUCT_AVAILABILITY_OPTIONS.map((option) => {
         const selected = availability === option.value;
         return (
           <button

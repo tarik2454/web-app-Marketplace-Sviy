@@ -1,24 +1,24 @@
 'use client';
 
-import { toast } from 'react-toastify';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
+import { toast } from 'react-toastify';
+
+import { CheckMarkIcon } from '@/assets/icons';
+import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import { useAppDispatch } from '@/hooks/useAppStore';
 import {
   deleteProfileThunk,
   updatePasswordThunk,
   updateProfileThunk,
 } from '@/stores/auth/operations';
 import { getFailureMessage } from '@/types/auth';
-import { useAppDispatch } from '@/hooks/useAppStore';
+import type { TUpdateProfileValues } from '@/types/profile';
 
-import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import { CheckMarkIcon } from '@/assets/icons';
-import type { UpdateProfileValues } from '@/types/profile';
-
-type ModalPersonalDataSuccessProps = {
+type TModalPersonalDataSuccessProps = {
   setShowModal?: (show: boolean) => void;
   updateProfile?: boolean;
-  dataToSubmitUpdate?: UpdateProfileValues | null;
+  dataToSubmitUpdate?: TUpdateProfileValues | null;
   deleteProfile?: boolean;
   changePassword?: boolean;
   passwordToSubmitUpdate?: { password: string; new_password: string };
@@ -31,7 +31,7 @@ export default function ModalPersonalDataSuccess({
   deleteProfile,
   changePassword,
   passwordToSubmitUpdate,
-}: ModalPersonalDataSuccessProps) {
+}: TModalPersonalDataSuccessProps) {
   const router = useRouter();
 
   const dispatch = useAppDispatch();
@@ -80,7 +80,7 @@ export default function ModalPersonalDataSuccess({
 
   return (
     <>
-      <h2 className="text-center text-stone-900 text-xl font-normal font-['Lato'] leading-loose md:text-2xl">
+      <h2 className="text-center font-['Lato'] text-xl font-normal leading-loose text-stone-900 md:text-2xl">
         {updateProfile && 'Ви дійсно бажаете оновити профіль?'}
         {deleteProfile && 'Ви дійсно бажаете видалити профіль?'}
         {changePassword && 'Ви дійсно бажаете змінити пароль?'}
@@ -90,8 +90,8 @@ export default function ModalPersonalDataSuccess({
         <CheckMarkIcon className="fill-blue-700" />
       </div>
 
-      <div className="flex justify-center items-start gap-3 text-white">
-        {deleteProfile || updateProfile || changePassword ? (
+      <div className="flex items-start justify-center gap-3 text-white">
+        {(deleteProfile || updateProfile || changePassword) && (
           <>
             <OrangeButton onClick={() => setShowModal?.(false)}>
               Ні
@@ -106,7 +106,7 @@ export default function ModalPersonalDataSuccess({
               <OrangeButton onClick={handleUpdatePassword}>Так</OrangeButton>
             )}
           </>
-        ) : null}
+        )}
       </div>
     </>
   );

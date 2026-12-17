@@ -1,9 +1,9 @@
-import type { AuthFailure, AuthResponse } from '@/types/auth';
+import type { TAuthFailure, TAuthResponse } from '@/types/auth';
 
 export class AuthRequestError extends Error {
-  readonly failure: AuthFailure;
+  readonly failure: TAuthFailure;
 
-  constructor(failure: AuthFailure) {
+  constructor(failure: TAuthFailure) {
     super(failure.message);
     this.name = 'AuthRequestError';
     this.failure = failure;
@@ -27,32 +27,35 @@ export async function requestAuthRoute<T>(
   } catch {
     throw new AuthRequestError({
       code: 'network',
-      message: 'Не вдалося з’єднатися із сервером. Перевірте з’єднання та спробуйте ще раз.',
+      message:
+        'Не вдалося з’єднатися із сервером. Перевірте з’єднання та спробуйте ще раз.',
     });
   }
 
-  const payload = (await response.json().catch(() => null)) as
-    | { error?: AuthFailure }
-    | null;
+  const payload = (await response.json().catch(() => null)) as {
+    error?: TAuthFailure;
+  } | null;
 
   if (!response.ok) {
     const failure = payload?.error;
-    throw new AuthRequestError(
-      failure ?? {
-        code: response.status === 401 ? 'unauthenticated' : 'server',
-        message:
-          response.status === 401
-            ? 'Сеанс завершився. Увійдіть знову.'
-            : 'Сталася помилка. Спробуйте ще раз.',
-      }
-    );
+    if (failure != null) throw new AuthRequestError(failure);
+    if (response.status === 401) {
+      throw new AuthRequestError({
+        code: 'unauthenticated',
+        message: 'Сеанс завершився. Увійдіть знову.',
+      });
+    }
+    throw new AuthRequestError({
+      code: 'server',
+      message: 'Сталася помилка. Спробуйте ще раз.',
+    });
   }
 
   return payload as T;
 }
 
 export async function refreshAccessToken(): Promise<string> {
-  const session = await requestAuthRoute<AuthResponse>('/api/auth/refresh');
+  const session = await requestAuthRoute<TAuthResponse>('/api/auth/refresh');
   if (!session.access) {
     throw new AuthRequestError({
       code: 'server',

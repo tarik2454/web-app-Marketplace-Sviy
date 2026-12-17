@@ -1,12 +1,32 @@
-import type { CatalogueFilters } from '@/types/marketplace';
+import { CloseIcon } from '@/assets/icons';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import FilterOptionButton from './FilterOptionButton';
+import { PRODUCT_AVAILABILITY_OPTIONS } from '@/constants/marketplace';
+import type { TCatalogueFilters } from '@/types/marketplace';
 
-type Props = {
-  filters: CatalogueFilters;
+function FilterOptionButton({
+  buttonText,
+  onClick,
+}: {
+  buttonText: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-fit items-center gap-2 rounded-default border-2 px-5 py-[10px]"
+    >
+      <span>{buttonText}</span>
+      <CloseIcon className="text-neutral-400" aria-hidden="true" />
+    </button>
+  );
+}
+
+type TProps = {
+  filters: TCatalogueFilters;
   categoryLabel?: string;
   clearAll: () => void;
-  onChange: (filters: CatalogueFilters) => void;
+  onChange: (filters: TCatalogueFilters) => void;
 };
 
 export default function FilterOptions({
@@ -14,7 +34,7 @@ export default function FilterOptions({
   categoryLabel,
   clearAll,
   onChange,
-}: Props) {
+}: TProps) {
   const hasFilters = Object.values(filters).some(Boolean);
   if (!hasFilters) return null;
 
@@ -38,7 +58,11 @@ export default function FilterOptions({
       {filters.availability && (
         <FilterOptionButton
           onClick={() => onChange({ ...filters, availability: '' })}
-          buttonText={filters.availability === 'available' ? 'В наявності' : 'Під замовлення'}
+          buttonText={
+            PRODUCT_AVAILABILITY_OPTIONS.find(
+              (option) => option.value === filters.availability
+            )?.label ?? PRODUCT_AVAILABILITY_OPTIONS[1].label
+          }
         />
       )}
       {(filters.minPrice || filters.maxPrice) && (

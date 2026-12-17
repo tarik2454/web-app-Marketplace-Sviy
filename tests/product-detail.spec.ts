@@ -20,7 +20,7 @@ const otherSellerProduct = {
 };
 
 async function mockBuyerApi(page: Page) {
-  await page.route('**/api/auth/refresh', route =>
+  await page.route('**/api/auth/refresh', (route) =>
     route.fulfill({
       status: 401,
       contentType: 'application/json',
@@ -31,8 +31,8 @@ async function mockBuyerApi(page: Page) {
   );
 
   await page.route(
-    url => new URL(url).pathname.startsWith('/api/catalog/adverts'),
-    route => {
+    (url) => new URL(url).pathname.startsWith('/api/catalog/adverts'),
+    (route) => {
       const requestUrl = new URL(route.request().url());
       const isDetail = requestUrl.pathname.endsWith(`/${product.id}/`);
       if (isDetail) {
@@ -56,33 +56,71 @@ async function mockBuyerApi(page: Page) {
   );
 }
 
-test('product detail actions share cart and favorite state and link to seller', async ({ page }) => {
+test('product detail actions share cart and favorite state and link to seller', async ({
+  page,
+}) => {
   await mockBuyerApi(page);
   await page.goto('/product-card/42');
 
   await expect(page.getByRole('heading', { name: product.name })).toBeVisible();
   await expect(page.getByText(product.descr)).toBeVisible();
-  await expect(page.getByTestId('product-availability')).toHaveText('В наявності');
+  await expect(page.getByTestId('product-availability')).toHaveText(
+    'В наявності'
+  );
 
-  await page.getByRole('button', { name: `Збільшити кількість ${product.name}` }).click();
-  await expect(page.locator(`output[aria-label="Кількість ${product.name}"]`)).toHaveText('2');
+  await page
+    .getByRole('button', { name: `Збільшити кількість ${product.name}` })
+    .click();
+  await expect(
+    page.locator(`output[aria-label="Кількість ${product.name}"]`)
+  ).toHaveText('2');
 
-  await page.getByRole('button', { name: `Додати ${product.name} в обране` }).click();
-  await expect(page.getByRole('button', { name: `Видалити ${product.name} з обраного` })).toHaveAttribute('aria-pressed', 'true');
+  const addFavorite = page.getByRole('button', {
+    name: `Додати ${product.name} в обране`,
+  });
+  const removeFavorite = page.getByRole('button', {
+    name: `Видалити ${product.name} з обраного`,
+  });
+  await expect(addFavorite.locator('svg path')).toHaveCSS('fill', 'none');
+  await addFavorite.click();
+  await expect(removeFavorite).toHaveAttribute('aria-pressed', 'true');
+  await expect(removeFavorite.locator('svg path')).toHaveCSS(
+    'fill',
+    'rgb(249, 115, 22)'
+  );
 
-  await page.getByRole('button', { name: `Додати ${product.name} в кошик` }).click();
-  await expect(page.getByTestId('product-cart-quantity')).toHaveText('У кошику: 2');
+  await page
+    .getByRole('button', { name: `Додати ${product.name} в кошик` })
+    .click();
+  await expect(page.getByTestId('product-cart-quantity')).toHaveText(
+    'У кошику: 2'
+  );
 
   await page.getByRole('link', { name: 'Оголошення продавця' }).click();
   await expect(page).toHaveURL(/\/catalogue-seller\?owner=9$/);
-  await expect(page.getByRole('heading', { name: 'Оголошення продавця №9' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Оголошення продавця №9' })
+  ).toBeVisible();
   await expect(page.getByTestId('product-card-43')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Обране, товарів: 1' }).click();
+  await expect(page).toHaveURL(/\/favorites$/);
+  await expect(removeFavorite.locator('svg path')).toHaveCSS(
+    'fill',
+    'rgb(255, 152, 0)'
+  );
 });
 
-test('legacy product-card route explains when no product is selected', async ({ page }) => {
+test('legacy product-card route explains when no product is selected', async ({
+  page,
+}) => {
   await mockBuyerApi(page);
   await page.goto('/product-card');
 
-  await expect(page.getByRole('heading', { name: 'Оголошення не вибрано' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Перейти до каталогу' })).toHaveAttribute('href', '/catalogue');
+  await expect(
+    page.getByRole('heading', { name: 'Оголошення не вибрано' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Перейти до каталогу' })
+  ).toHaveAttribute('href', '/catalogue');
 });

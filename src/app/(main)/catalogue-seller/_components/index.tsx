@@ -1,7 +1,7 @@
 import PageWrapper from '@/components/common/PageWrapper';
 
-import CatalogueProducts from '../../catalogue/_components/CatalogueProducts';
 import SellerData from './SellerData';
+import CatalogueProducts from '../../catalogue/_components/CatalogueProducts';
 
 export default function CatalogueSellerPage({
   sellerId,
@@ -9,9 +9,11 @@ export default function CatalogueSellerPage({
   sellerId: number | null;
 }) {
   return (
-    <PageWrapper>
+    <PageWrapper breadcrumbClassName="mb-11 md:mb-[38px] xl:mb-[98px]">
       <SellerData sellerId={sellerId} />
-      {sellerId !== null && <CatalogueProducts key={sellerId} ownerId={sellerId} />}
+      {sellerId !== null && (
+        <CatalogueProducts key={sellerId} ownerId={sellerId} />
+      )}
     </PageWrapper>
   );
 }

@@ -1,12 +1,13 @@
+import PageWrapper from '@/components/common/PageWrapper';
+
 import DeliveryInfo from './DeliveryInfo';
 import PayInfo from './PayInfo';
-import PageWrapper from '@/components/common/PageWrapper';
 
 export default function DeliveryPage() {
   return (
     <PageWrapper
       title="Доставка та оплата"
-      breadcrumbClassName="mb-[44px] md:mb-[98px]"
+      breadcrumbClassName="mb-11 md:mb-[38px] xl:mb-[98px]"
       titleClassName="visually-hidden"
     >
       <DeliveryInfo />

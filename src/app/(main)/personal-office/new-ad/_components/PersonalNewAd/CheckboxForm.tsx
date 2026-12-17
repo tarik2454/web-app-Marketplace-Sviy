@@ -1,17 +1,18 @@
 import React from 'react';
-import type { FormikProps } from 'formik';
-import type { NewAdFormValues } from '../../_types';
 
-interface CheckboxFormProps {
+import type { TNewAdFormValues } from '../../_types/new-ad-form';
+import type { FormikProps } from 'formik';
+
+type TCheckboxFormProps = {
   name: 'delivery_methods' | 'payment_methods';
   labelText: string; // текст для відображення
   value: string; // значення для валідації
-  formik: FormikProps<NewAdFormValues>;
+  formik: FormikProps<TNewAdFormValues>;
   className?: string;
   id?: string;
   disabled?: boolean;
   showError?: boolean;
-}
+};
 
 export default function CheckboxForm({
   name,
@@ -22,7 +23,7 @@ export default function CheckboxForm({
   id,
   disabled = false,
   showError = true,
-}: CheckboxFormProps) {
+}: TCheckboxFormProps) {
   const error = formik.touched[name] && formik.errors[name];
   const controlId = id ?? `${name}-${value}`;
   const errorId = `${controlId}-error`;
@@ -36,10 +37,10 @@ export default function CheckboxForm({
     if (isChecked) {
       updatedValues.push(value); // використовуємо value для валідації
     } else {
-      updatedValues = updatedValues.filter(item => item !== value); // використовуємо value для видалення
+      updatedValues = updatedValues.filter((item) => item !== value); // використовуємо value для видалення
     }
 
-    formik.setFieldValue(name, updatedValues);
+    void formik.setFieldValue(name, updatedValues);
   }
 
   return (

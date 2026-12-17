@@ -7,7 +7,4 @@ export const optionsUnit = [
   { value: 'l', label: 'Літ' },
 ];
 
-export const optionsAvailability = [
-  { value: 'available', label: 'В наявності' },
-  { value: 'order', label: 'Під замовлення' },
-];
+export { PRODUCT_AVAILABILITY_OPTIONS as optionsAvailability } from '@/constants/marketplace';

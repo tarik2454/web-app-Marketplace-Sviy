@@ -1,21 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
+
 import Image from 'next/image';
 
 import AddImage from '@/assets/images/add-image.png';
-import {
-  isSupportedAdPhoto,
-  MAX_AD_PHOTOS,
-  MAX_AD_PHOTO_SIZE_BYTES,
-} from '../../_constants';
-import type { PhotoDraft } from '../../_types';
 
-interface InputPhotoProps {
-  photos: PhotoDraft[];
-  onAddPhoto: (photo: PhotoDraft) => void;
+import {
+  AD_PHOTO_ACCEPT,
+  AD_PHOTO_FORMAT_ERROR,
+  AD_PHOTO_UPLOAD_ERROR,
+  MAX_AD_PHOTOS,
+  MAX_AD_PHOTO_SIZE_LABEL,
+} from '../../_constants/ad-photo';
+import { isSupportedAdPhoto, isValidAdPhotoSize } from '../../_utils/adPhoto';
+
+import type { TPhotoDraft } from '../../_types/photo';
+
+type TInputPhotoProps = {
+  photos: TPhotoDraft[];
+  onAddPhoto: (photo: TPhotoDraft) => void;
   onRemovePhoto: (photoId: string) => void;
   disabled?: boolean;
   validationError?: string;
-}
+};
 
 const PHOTO_SLOTS = Array.from({ length: MAX_AD_PHOTOS }, (_, index) => index);
 
@@ -25,12 +31,12 @@ export default function InputPhoto({
   onRemovePhoto,
   disabled = false,
   validationError,
-}: InputPhotoProps) {
+}: TInputPhotoProps) {
   const [error, setError] = useState<string | null>(null);
   const activeUrlsRef = useRef(new Set<string>());
 
   useEffect(() => {
-    const currentUrls = new Set(photos.map(photo => photo.previewUrl));
+    const currentUrls = new Set(photos.map((photo) => photo.previewUrl));
     for (const url of activeUrlsRef.current) {
       if (!currentUrls.has(url)) {
         URL.revokeObjectURL(url);
@@ -56,13 +62,15 @@ export default function InputPhoto({
     event.currentTarget.value = '';
     if (!file) return;
 
-    if (file.size === 0 || file.size > MAX_AD_PHOTO_SIZE_BYTES) {
-      setError('Файл має бути непорожнім і важити не більше 2 МБ.');
+    if (!isValidAdPhotoSize(file)) {
+      setError(
+        `Файл має бути непорожнім і важити не більше ${MAX_AD_PHOTO_SIZE_LABEL}.`
+      );
       return;
     }
 
     if (!isSupportedAdPhoto(file)) {
-      setError('Виберіть зображення у форматі JPG або PNG.');
+      setError(AD_PHOTO_FORMAT_ERROR);
       return;
     }
 
@@ -85,15 +93,19 @@ export default function InputPhoto({
     .join(' ');
 
   const renderPhotoSlot = (slot: number) => {
-    const photo = photos.find(item => item.slot === slot);
+    const photo = photos.find((item) => item.slot === slot);
     const inputId = `ad-photo-upload-${slot + 1}`;
+    const isPrimary = slot === 0;
+    const layout = isPrimary
+      ? { className: 'h-[243px] w-full max-w-[262px]', width: 112, height: 112 }
+      : { className: 'h-[113px] w-[121px]', width: 48, height: 53 };
 
     return (
       <div
         key={slot}
-        className={`relative min-w-0 overflow-hidden rounded-[20px] border focus-within:ring-2 focus-within:ring-blue-700 ${slot === 0 ? 'h-[243px] w-full max-w-[262px]' : 'h-[113px] w-[121px]'}`}
+        className={`relative min-w-0 overflow-hidden rounded-[20px] border focus-within:ring-2 focus-within:ring-blue-700 ${layout.className}`}
       >
-        {photo ? (
+        {photo && (
           <>
             <Image
               src={photo.previewUrl}
@@ -124,24 +136,28 @@ export default function InputPhoto({
               </span>
             )}
             {photo.status === 'failed' && (
-              <span className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-sm text-red-700" role="status">
-                {photo.error ?? 'Не завантажено. Повторіть спробу.'}
+              <span
+                className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-sm text-red-700"
+                role="status"
+              >
+                {photo.error ?? AD_PHOTO_UPLOAD_ERROR}
               </span>
             )}
           </>
-        ) : (
+        )}
+        {!photo && (
           <>
             <input
               id={inputId}
               type="file"
-              accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+              accept={AD_PHOTO_ACCEPT}
               aria-label={`Додати фото ${slot + 1}`}
               aria-describedby={describedBy}
               aria-invalid={Boolean(error || validationError)}
-              aria-required={slot === 0}
+              aria-required={isPrimary}
               disabled={disabled || photos.length >= MAX_AD_PHOTOS}
               className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-              onChange={event => handleFileChange(event, slot)}
+              onChange={(event) => handleFileChange(event, slot)}
             />
             <label
               htmlFor={inputId}
@@ -150,8 +166,8 @@ export default function InputPhoto({
               <Image
                 src={AddImage}
                 alt=""
-                width={slot === 0 ? 112 : 48}
-                height={slot === 0 ? 112 : 53}
+                width={layout.width}
+                height={layout.height}
                 aria-hidden="true"
               />
               <span aria-hidden="true">Додати фото {slot + 1}</span>
@@ -167,21 +183,30 @@ export default function InputPhoto({
       aria-describedby={describedBy}
       aria-invalid={Boolean(error || validationError)}
       aria-required="true"
-      className="box-border min-w-0 w-full max-w-[325px] border-0 p-0 md:max-w-none xl:max-w-[325px] xl:w-[325px] rounded-[20px] bg-white px-4 py-6 sm:px-5"
+      className="box-border w-full min-w-0 max-w-[325px] rounded-[20px] border-0 bg-white p-0 px-4 py-6 sm:px-5 md:max-w-none xl:w-[325px] xl:max-w-[325px]"
     >
       <legend id="ad-photo-heading" className="mb-3 block text-xl">
         Фото товару <span className="text-red-700">*</span>
       </legend>
       <p id="ad-photo-help" className="mb-5 text-sm text-gray-600">
-        JPG або PNG, до 2 МБ кожне. Додайте до {MAX_AD_PHOTOS} фото.
+        JPG або PNG, до {MAX_AD_PHOTO_SIZE_LABEL} кожне. Додайте до{' '}
+        {MAX_AD_PHOTOS} фото.
       </p>
       {error && (
-        <p id="ad-photo-error" className="mb-4 text-sm text-red-700" role="alert">
+        <p
+          id="ad-photo-error"
+          className="mb-4 text-sm text-red-700"
+          role="alert"
+        >
           {error}
         </p>
       )}
       {validationError && (
-        <p id="ad-photo-validation-error" className="mb-4 text-sm text-red-700" role="alert">
+        <p
+          id="ad-photo-validation-error"
+          className="mb-4 text-sm text-red-700"
+          role="alert"
+        >
           {validationError}
         </p>
       )}

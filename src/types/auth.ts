@@ -1,14 +1,14 @@
-import type { Address } from './profile';
+import type { TAddress } from './profile';
 
-export type AuthUser = {
+export type TAuthUser = {
   full_name?: string;
   email?: string;
   phone?: string;
-  address?: Address;
+  address?: TAddress;
   googleLinked?: boolean;
 };
 
-export type AuthFailureCode =
+export type TAuthFailureCode =
   | 'invalid_credentials'
   | 'validation'
   | 'unauthenticated'
@@ -18,15 +18,17 @@ export type AuthFailureCode =
   | 'network'
   | 'server';
 
-export type AuthFailure = {
-  code: AuthFailureCode;
+export type TAuthFailure = {
+  code: TAuthFailureCode;
   message: string;
 };
 
-export type AuthResponse = {
+export type TAuthResponse = {
   access: string;
-  user?: AuthUser;
+  user?: TAuthUser;
 };
+
+export type TGoogleAuthLoginReturnPath = '/signin' | '/signup';
 
 export function getFailureMessage(
   failure: unknown,
@@ -44,10 +46,10 @@ export function getFailureMessage(
   return typeof failure === 'string' && failure ? failure : fallback;
 }
 
-export interface AuthFormValues {
+export type TAuthFormValues = {
   full_name?: string;
   email?: string;
   phone?: string;
   password?: string;
   passwordRepeat?: string;
-}
+};

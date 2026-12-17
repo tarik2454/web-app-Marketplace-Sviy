@@ -1,27 +1,27 @@
 'use client';
 
-import { useFormik } from 'formik';
-import Link from 'next/link';
 import { useState } from 'react';
+
+import Link from 'next/link';
+
+import { useFormik } from 'formik';
 import { toast } from 'react-toastify';
 
-import { selectAuth } from '@/stores/auth/authSlice';
+import AuthSuccessMessage from '@/app/(main)/(auth)/_components/AuthSuccessMessage';
+import FormHeading from '@/app/(main)/(auth)/_components/FormHeading';
+import GoogleAuthAlternative from '@/app/(main)/(auth)/_components/GoogleAuthAlternative';
+import Section from '@/components/common/Section';
+import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import FormInput from '@/components/ui/FormInput';
+import Modal from '@/components/ui/Modal';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore';
+import { selectAuth } from '@/stores/auth/authSlice';
 import { loginThunk } from '@/stores/auth/operations';
 import { getFailureMessage } from '@/types/auth';
 
 import validationSchemaSignin from '../_utils/validationSchemaSignin';
 
-import FormInput from '@/components/ui/FormInput';
-import OrangeButton from '@/components/ui/Buttons/OrangeButton';
-import FormHeading from '@/components/pages/auth/FormHeading';
-import Section from '@/components/common/Section';
-import Modal from '@/components/ui/Modal';
-import AuthSuccessMessage from '@/components/pages/auth/AuthSuccessMessage';
-import GoogleAuthButton from '@/components/pages/auth/GoogleAuthButton';
-import GoogleAuthFeedback from '@/components/pages/auth/GoogleAuthFeedback';
-
-type SigninFormValues = {
+type TSigninFormValues = {
   email: string | undefined;
   password: string;
 };
@@ -36,7 +36,7 @@ export default function SigninForm() {
   const signupPage = '/signup';
   const signinForgotPage = '/signin-forgot';
 
-  const handleSubmit = (values: SigninFormValues) => {
+  const handleSubmit = (values: TSigninFormValues) => {
     const { ...formData } = values;
 
     dispatch(loginThunk(formData))
@@ -45,12 +45,12 @@ export default function SigninForm() {
         setShowModal(true);
         setIsFormSubmitted(true);
       })
-      .catch(error => {
+      .catch((error) => {
         toast.error(getFailureMessage(error));
       });
   };
 
-  const formik = useFormik<SigninFormValues>({
+  const formik = useFormik<TSigninFormValues>({
     initialValues: {
       email: email,
       password: '',
@@ -61,49 +61,47 @@ export default function SigninForm() {
 
   return (
     <>
-      <Section className="py-[80px] md:pt-[38px] xl:py-[98px]">
+      <Section className="pb-20 pt-[109px] md:pb-[104px] md:pt-[38px] xl:pb-[164px] xl:pt-[98px]">
         <FormHeading
           heading="Увійти в акаунт"
           additionalText="Увійдіть, щоб мати можливість додавати товари до обраного та бачити свої замовлення."
         />
         <form
-          className="flex flex-col max-w-[400px] mx-auto gap-5"
+          className="mx-auto flex max-w-[410px] flex-col gap-4 md:gap-5"
           onSubmit={formik.handleSubmit}
         >
           <FormInput
             formik={formik}
             name="email"
-            label={'Електронна пошта'}
+            label="Електронна пошта"
             inputType="email"
             autoComplete="email"
           />
           <FormInput
             formik={formik}
             name="password"
-            label={'Пароль'}
+            label="Пароль"
             inputType="password"
             autoComplete="current-password"
           />
-          <div className="flex justify-end items-center">
-          <Link href={signinForgotPage} className="text-blue-900 text-sm">
-            Нагадати пароль
-          </Link>
+          <div className="flex items-center justify-end">
+            <Link href={signinForgotPage} className="text-sm text-blue-900">
+              Нагадати пароль
+            </Link>
           </div>
 
-          <div className="w-28 mt-10 mx-auto pb-6 text-white md:text-base sm:text-sm">
-            <OrangeButton type="submit">Увійти</OrangeButton>
+          <div className="mx-auto mt-2 pb-6 md:mt-5 md:pb-10">
+            <OrangeButton type="submit" cssSettings="xl:py-3">
+              Увійти
+            </OrangeButton>
           </div>
         </form>
 
-        <p className="text-center pb-3 text-sm">Або увійдіть за допомогою:</p>
-        <GoogleAuthFeedback />
-        <div className="flex justify-center">
-          <GoogleAuthButton returnTo="/signin" />
-        </div>
+        <GoogleAuthAlternative returnTo="/signin" />
 
-        <div className="flex justify-center items-baseline pb-7">
-          <p className="pr-6 ">Немає профілю?</p>
-          <Link href={signupPage} className="text-blue-90 text-sm">
+        <div className="flex items-baseline justify-center">
+          <p className="pr-6">Немає профілю?</p>
+          <Link href={signupPage} className="text-sm text-blue-90">
             Зареєструйся
           </Link>
         </div>

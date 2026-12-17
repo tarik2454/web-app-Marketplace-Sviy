@@ -1,15 +1,15 @@
 'use client';
 
-import type { FormikProps } from 'formik';
-
 import { MapPinIcon, UserIcon } from '@/assets/icons';
 import FormInput from '@/components/ui/FormInput';
-import type { OrderFormValues } from '@/types/marketplace';
+
+import type { TOrderFormValues } from '../_types/order-form';
+import type { FormikProps } from 'formik';
 
 export default function OrderCheckout({
   formik,
 }: {
-  formik: FormikProps<OrderFormValues>;
+  formik: FormikProps<TOrderFormValues>;
 }) {
   return (
     <div className="mb-10 md:mb-0">
@@ -34,7 +34,8 @@ export default function OrderCheckout({
           required
         />
         <p className="rounded-2xl border border-blue-700 bg-white px-4 py-2 text-xs text-gray-900 md:text-base">
-          Зверніть увагу: товари від різних продавців можуть бути доставлені окремими замовленнями.
+          Зверніть увагу: товари від різних продавців можуть бути доставлені
+          окремими замовленнями.
         </p>
       </div>
     </div>

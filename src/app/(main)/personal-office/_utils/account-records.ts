@@ -1,7 +1,6 @@
-import { ACCOUNT_RECORD_PAGE_SIZES } from '@/constants/account-records';
-import type { AccountOrderRecord, RecordPage } from '@/types/account-records';
+import type { TAccountOrderRecord, TRecordPage } from '@/types/account-records';
 
-export type VisiblePage<T> = {
+export type TVisiblePage<T> = {
   items: T[];
   count: number;
   page: number;
@@ -9,15 +8,16 @@ export type VisiblePage<T> = {
 };
 
 export function selectVisiblePage<T>(input: {
-  response: RecordPage<T>;
+  response: TRecordPage<T>;
   page: number;
   pageSize: number;
   search: string;
   getSearchText: (item: T) => string;
   include?: (item: T) => boolean;
   compare?: (left: T, right: T) => number;
-}): VisiblePage<T> {
-  const { response, page, pageSize, search, getSearchText, include, compare } = input;
+}): TVisiblePage<T> {
+  const { response, page, pageSize, search, getSearchText, include, compare } =
+    input;
   if (response.paginated) {
     const pageCount = Math.max(1, Math.ceil(response.count / pageSize));
     return {
@@ -29,7 +29,7 @@ export function selectVisiblePage<T>(input: {
   }
 
   const query = search.trim().toLocaleLowerCase();
-  const filtered = response.results.filter(item => {
+  const filtered = response.results.filter((item) => {
     if (include && !include(item)) return false;
     return !query || getSearchText(item).toLocaleLowerCase().includes(query);
   });
@@ -45,17 +45,8 @@ export function selectVisiblePage<T>(input: {
   };
 }
 
-export function getAccountRecordPageSize(
-  isOnMobile: boolean,
-  isOnTablet: boolean
-): number {
-  if (isOnMobile) return ACCOUNT_RECORD_PAGE_SIZES.mobile;
-  if (isOnTablet) return ACCOUNT_RECORD_PAGE_SIZES.tablet;
-  return ACCOUNT_RECORD_PAGE_SIZES.desktop;
-}
-
 function compareAccountOrders(ordering: string) {
-  return (left: AccountOrderRecord, right: AccountOrderRecord): number => {
+  return (left: TAccountOrderRecord, right: TAccountOrderRecord): number => {
     if (ordering === 'number') {
       return left.number.localeCompare(right.number, 'uk');
     }
@@ -67,14 +58,14 @@ function compareAccountOrders(ordering: string) {
 }
 
 export function selectVisibleOrderPage(input: {
-  response: RecordPage<AccountOrderRecord>;
+  response: TRecordPage<TAccountOrderRecord>;
   page: number;
   pageSize: number;
   ordering: string;
   confirmedStatuses?: Readonly<Record<string, string>>;
   search?: string;
   statusFilter?: string;
-}): VisiblePage<AccountOrderRecord> {
+}): TVisiblePage<TAccountOrderRecord> {
   const {
     response,
     page,
@@ -84,7 +75,7 @@ export function selectVisibleOrderPage(input: {
     search = '',
     statusFilter = 'all',
   } = input;
-  const orders = response.results.map(order => ({
+  const orders = response.results.map((order) => ({
     ...order,
     status: confirmedStatuses[String(order.id)] ?? order.status,
   }));
@@ -94,9 +85,9 @@ export function selectVisibleOrderPage(input: {
     page,
     pageSize,
     search,
-    getSearchText: order =>
-      `${order.number} ${order.items.map(item => item.name).join(' ')}`,
-    include: order => statusFilter === 'all' || order.status === statusFilter,
+    getSearchText: (order) =>
+      `${order.number} ${order.items.map((item) => item.name).join(' ')}`,
+    include: (order) => statusFilter === 'all' || order.status === statusFilter,
     compare: compareAccountOrders(ordering),
   });
 }

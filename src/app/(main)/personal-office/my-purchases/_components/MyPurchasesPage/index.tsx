@@ -1,11 +1,11 @@
-import PurchaseHistory from '../PurchaseHistory';
 import { PersonalOfficeScreen } from '@/app/(main)/personal-office/_components/PersonalOfficeScreen';
+
+import PurchaseHistory from '../PurchaseHistory';
 
 export function MyPurchasesPage() {
   return (
     <PersonalOfficeScreen
       title="Мої замовлення"
-      breadcrumbClassName="xl:mb-[98px]"
       titleClassName="hidden xl:block xl:mb-[88px]"
     >
       <PurchaseHistory />

@@ -1,11 +1,11 @@
 import React from 'react';
 
-type Props = {
+type TProps = {
   settings: string;
 };
 
-const Ellipse = ({ settings }: Props) => {
-  return <div className={`absolute rounded-[100%] z-[-3] ${settings}`}></div>;
+const Ellipse = ({ settings }: TProps) => {
+  return <div className={`absolute z-[-3] rounded-[100%] ${settings}`} />;
 };
 
 export default Ellipse;

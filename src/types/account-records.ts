@@ -1,15 +1,16 @@
-export type RecordId = string | number;
-export type RecordDirection = 'purchases' | 'sales' | 'written' | 'received';
+export type TRecordId = string | number;
+type TAccountReviewDirection = 'written' | 'received';
+export type TRecordDirection = 'purchases' | 'sales' | TAccountReviewDirection;
 
-export type AccountContact = {
+export type TAccountContact = {
   name?: string;
   email?: string;
   phone?: string;
   location?: string;
 };
 
-export type AccountOrderItem = {
-  id: RecordId;
+export type TAccountOrderItem = {
+  id: TRecordId;
   advertId?: number;
   name: string;
   quantity: number;
@@ -18,43 +19,43 @@ export type AccountOrderItem = {
   imageUrl?: string;
 };
 
-export type AccountOrderRecord = {
-  id: RecordId;
+export type TAccountOrderRecord = {
+  id: TRecordId;
   number: string;
   status: string;
   createdAt: string;
   total?: number;
   currency: string;
-  items: AccountOrderItem[];
+  items: TAccountOrderItem[];
   paymentMethod?: string;
   delivery?: Record<string, string>;
   comment?: string;
-  buyer?: AccountContact;
-  seller?: AccountContact;
+  buyer?: TAccountContact;
+  seller?: TAccountContact;
 };
 
-export type AccountReviewRecord = {
-  id: RecordId;
-  direction: 'written' | 'received';
+export type TAccountReviewRecord = {
+  id: TRecordId;
+  direction: TAccountReviewDirection;
   createdAt: string;
   rating: number;
   comment: string;
   status: string;
   canDelete: boolean;
   product: { id?: number; name: string; imageUrl?: string };
-  author: AccountContact;
+  author: TAccountContact;
 };
 
-export type RecordQuery = {
+export type TRecordQuery = {
   page: number;
   pageSize: number;
   search?: string;
   ordering?: string;
-  direction?: 'written' | 'received' | 'all';
+  direction?: TAccountReviewDirection | 'all';
   status?: string;
 };
 
-export type RecordPage<T> = {
+export type TRecordPage<T> = {
   results: T[];
   count: number;
   page: number;

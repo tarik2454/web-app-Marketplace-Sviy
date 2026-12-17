@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { REFRESH_COOKIE } from '@/lib/auth-session-server';
+
 import PersonalOfficeGate from './_components/PersonalOfficeGate';
 
 export const dynamic = 'force-dynamic';

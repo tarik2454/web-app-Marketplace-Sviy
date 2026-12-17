@@ -1,49 +1,54 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 
-import { useBuyer } from '@/providers/BuyerProvider';
+import Link from 'next/link';
+
+import { MapPinIcon } from '@/assets/icons';
 import {
   isProductPurchasable,
   MAX_CART_QUANTITY,
+  PRODUCT_AVAILABILITY_OPTIONS,
   UNIT_LABELS,
 } from '@/constants/marketplace';
-import type { Product } from '@/types/marketplace';
-import { MapPinIcon } from '@/assets/icons';
+import { useBuyer } from '@/providers/BuyerProvider';
+import type { TProduct } from '@/types/marketplace';
 
 import ButtonAddFavorite from './ButtonAddFavorite';
 import ButtonCounter from './ButtonCounter';
 import Price from './Price';
 
-function availabilityLabel(availability: string): string {
-  switch (availability.toLowerCase()) {
-    case 'available':
-      return 'В наявності';
-    case 'order':
-      return 'Під замовлення';
-    default:
-      return 'Немає в наявності';
-  }
+const PRODUCT_UNAVAILABLE_LABEL = 'Немає в наявності';
+
+function getProductAvailabilityLabel(availability: string): string {
+  const status = availability.toLowerCase();
+  return (
+    PRODUCT_AVAILABILITY_OPTIONS.find((option) => option.value === status)
+      ?.label ?? PRODUCT_UNAVAILABLE_LABEL
+  );
 }
 
-export default function ProductDetails({ product }: { product: Product }) {
+export default function ProductDetails({ product }: { product: TProduct }) {
   const { addToCart, cartItems, favoriteIds, toggleFavorite } = useBuyer();
   const [quantity, setQuantity] = useState(1);
   const [cartMessage, setCartMessage] = useState('');
   const quantityInCart =
-    cartItems.find(item => item.productId === product.id)?.quantity ?? 0;
+    cartItems.find((item) => item.productId === product.id)?.quantity ?? 0;
   const remainingCapacity = Math.max(0, MAX_CART_QUANTITY - quantityInCart);
   const maxAdditionalQuantity = Math.max(1, remainingCapacity);
   const isFavorite = favoriteIds.includes(product.id);
   const canPurchase = isProductPurchasable(product.availability);
   const canAddToCart = canPurchase && remainingCapacity > 0;
   let addToCartLabel = 'В кошик';
-  if (!canPurchase) addToCartLabel = 'Немає в наявності';
+  if (!canPurchase) addToCartLabel = PRODUCT_UNAVAILABLE_LABEL;
   if (canPurchase && remainingCapacity === 0) {
     addToCartLabel = 'Ліміт у кошику';
   }
   const unitLabel = UNIT_LABELS[product.unit] ?? product.unit;
+  const sellerHref =
+    product.ownerId === undefined
+      ? null
+      : `/catalogue-seller?owner=${product.ownerId}`;
 
   const addProductToCart = () => {
     if (!canAddToCart) return;
@@ -53,9 +58,11 @@ export default function ProductDetails({ product }: { product: Product }) {
   };
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col xl:rounded-default xl:bg-white xl:px-6 xl:py-[22px]">
+    <div className="flex min-w-0 flex-1 flex-col xl:min-h-[505px] xl:rounded-default xl:bg-white xl:px-6 xl:py-[22px]">
       <div className="mb-5 flex items-start gap-4 md:mb-3 xl:mb-5">
-        <h1 className="min-w-0 flex-1 text-xl md:text-base xl:text-2xl">{product.name}</h1>
+        <h1 className="min-w-0 flex-1 text-xl md:text-base xl:text-2xl">
+          {product.name}
+        </h1>
         <ButtonAddFavorite
           product={product}
           isFavorite={isFavorite}
@@ -66,14 +73,16 @@ export default function ProductDetails({ product }: { product: Product }) {
 
       <div className="mb-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:mb-6 md:text-xs xl:mb-7 xl:text-base">
         <p className="flex min-w-0 items-center gap-2 text-sm text-blue-900">
-          <span aria-hidden="true"><MapPinIcon /></span>
+          <span aria-hidden="true">
+            <MapPinIcon />
+          </span>
           {product.location || 'Місце розташування не вказано'}
         </p>
         <p
           className={`text-sm ${canPurchase ? 'text-green-700' : 'text-neutral-600'}`}
           data-testid="product-availability"
         >
-          {availabilityLabel(product.availability)}
+          {getProductAvailabilityLabel(product.availability)}
         </p>
       </div>
 
@@ -83,13 +92,22 @@ export default function ProductDetails({ product }: { product: Product }) {
           <ButtonCounter
             counter={quantity}
             productName={product.name}
-            handleMinusClick={() => setQuantity(current => Math.max(1, current - 1))}
-            handlePlusClick={() => setQuantity(current => Math.min(maxAdditionalQuantity, current + 1))}
+            handleMinusClick={() =>
+              setQuantity((current) => Math.max(1, current - 1))
+            }
+            handlePlusClick={() =>
+              setQuantity((current) =>
+                Math.min(maxAdditionalQuantity, current + 1)
+              )
+            }
             minusDisabled={quantity <= 1}
             plusDisabled={quantity >= maxAdditionalQuantity}
           />
           {quantityInCart > 0 && (
-            <p className="text-sm text-neutral-600" data-testid="product-cart-quantity">
+            <p
+              className="text-sm text-neutral-600"
+              data-testid="product-cart-quantity"
+            >
               У кошику: {quantityInCart}
             </p>
           )}
@@ -106,9 +124,9 @@ export default function ProductDetails({ product }: { product: Product }) {
         >
           {addToCartLabel}
         </button>
-        {product.ownerId !== undefined && (
+        {sellerHref && (
           <Link
-            href={`/catalogue-seller?owner=${product.ownerId}`}
+            href={sellerHref}
             className="rounded-[20px] border border-blue-700 px-[18px] py-3 text-center text-sm text-blue-900 transition-colors hover:bg-blue-50 xl:text-base"
           >
             Оголошення продавця
@@ -116,14 +134,17 @@ export default function ProductDetails({ product }: { product: Product }) {
         )}
       </div>
 
-      {cartMessage && <p role="status" className="mb-4 text-sm text-green-700">{cartMessage}</p>}
+      {cartMessage && (
+        <p role="status" className="mb-4 text-sm text-green-700">
+          {cartMessage}
+        </p>
+      )}
 
       <div className="flex items-center gap-2 border-t border-gray-200 pt-4 text-sm text-neutral-700">
         <span className="font-medium text-blue-900">Продавець:</span>
-        {product.ownerId === undefined ? (
-          <span>Дані продавця не вказані</span>
-        ) : (
-          <Link href={`/catalogue-seller?owner=${product.ownerId}`} className="underline underline-offset-2">
+        {!sellerHref && <span>Дані продавця не вказані</span>}
+        {sellerHref && (
+          <Link href={sellerHref} className="underline underline-offset-2">
             №{product.ownerId}
           </Link>
         )}

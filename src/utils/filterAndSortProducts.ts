@@ -1,18 +1,20 @@
-import type { BuyerSortKey } from '@/constants/marketplace';
-import type { CatalogueFilters, Product } from '@/types/marketplace';
+import type { TBuyerSortKey } from '@/constants/marketplace';
+import type { TCatalogueFilters, TProduct } from '@/types/marketplace';
 
 export function filterAndSortProducts(
-  products: readonly Product[],
-  filters: CatalogueFilters,
+  products: readonly TProduct[],
+  filters: TCatalogueFilters,
   query: string,
-  sort: BuyerSortKey
-): Product[] {
+  sort: TBuyerSortKey
+): TProduct[] {
   const normalizedQuery = query.trim().toLocaleLowerCase('uk-UA');
   const normalizedArea = filters.area.trim().toLocaleLowerCase('uk-UA');
-  const minPrice = filters.minPrice === '' ? undefined : Number(filters.minPrice);
-  const maxPrice = filters.maxPrice === '' ? undefined : Number(filters.maxPrice);
+  const minPrice =
+    filters.minPrice === '' ? undefined : Number(filters.minPrice);
+  const maxPrice =
+    filters.maxPrice === '' ? undefined : Number(filters.maxPrice);
 
-  const filtered = products.filter(product => {
+  const filtered = products.filter((product) => {
     if (filters.category && String(product.categoryId) !== filters.category) {
       return false;
     }
@@ -38,10 +40,14 @@ export function filterAndSortProducts(
     return true;
   });
 
-  if (sort === 'price-asc') return [...filtered].sort((a, b) => a.price - b.price);
-  if (sort === 'price-desc') return [...filtered].sort((a, b) => b.price - a.price);
+  if (sort === 'price-asc')
+    return [...filtered].sort((a, b) => a.price - b.price);
+  if (sort === 'price-desc')
+    return [...filtered].sort((a, b) => b.price - a.price);
 
-  const timestamps = filtered.map(product => Date.parse(product.createdAt ?? ''));
+  const timestamps = filtered.map((product) =>
+    Date.parse(product.createdAt ?? '')
+  );
   if (timestamps.every(Number.isFinite)) {
     return [...filtered].sort(
       (a, b) => Date.parse(b.createdAt ?? '') - Date.parse(a.createdAt ?? '')

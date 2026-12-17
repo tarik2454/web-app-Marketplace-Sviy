@@ -1,5 +1,6 @@
-import { parseRouteId } from '@/utils/positive-id';
 import { notFound } from 'next/navigation';
+
+import { parseRouteId } from '@/utils/positive-id';
 
 import ProductDetailPage from './_components/ProductDetailPage';
 

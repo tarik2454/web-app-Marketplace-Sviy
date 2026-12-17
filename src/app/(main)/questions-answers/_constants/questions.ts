@@ -1,11 +1,6 @@
-export type Question = {
-  id: number;
-  question: string;
-  text: string;
-  link?: string;
-};
+import type { TQuestion } from '../_types/question';
 
-export const questions: readonly Question[] = [
+export const questions: readonly TQuestion[] = [
   {
     id: 1,
     question: 'Що таке СВІЙ маркетплейс?',

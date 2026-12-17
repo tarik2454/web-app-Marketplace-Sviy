@@ -1,16 +1,16 @@
-import { isJsonRecord } from '@/utils/json-record';
 import 'server-only';
 
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 
-import type { AuthFailure, AuthUser } from '@/types/auth';
+import type { TAuthFailure, TAuthUser } from '@/types/auth';
+import { isJsonRecord } from '@/utils/json-record';
 
 export const REFRESH_COOKIE = 'sviy_refresh';
 const REFRESH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 const UPSTREAM_TIMEOUT_MS = 10_000;
 
-export type MarketplaceResult =
+export type TMarketplaceResult =
   | { ok: true; status: number; data: unknown }
   | {
       ok: false;
@@ -41,7 +41,7 @@ export function rejectCrossOriginMutation(
         error: {
           code: 'forbidden',
           message: 'Запит не пройшов перевірку джерела.',
-        } satisfies AuthFailure,
+        } satisfies TAuthFailure,
       },
       403
     );
@@ -65,7 +65,7 @@ export function rejectCrossOriginMutation(
         error: {
           code: 'forbidden',
           message: 'Запит не пройшов перевірку джерела.',
-        } satisfies AuthFailure,
+        } satisfies TAuthFailure,
       },
       403
     );
@@ -82,7 +82,7 @@ export function rejectCrossOriginMutation(
       error: {
         code: 'forbidden',
         message: 'Запит не пройшов перевірку джерела.',
-      } satisfies AuthFailure,
+      } satisfies TAuthFailure,
     },
     403
   );
@@ -111,7 +111,7 @@ export async function requestMarketplace(
     body?: unknown;
     access?: string;
   } = {}
-): Promise<MarketplaceResult> {
+): Promise<TMarketplaceResult> {
   const url = marketplaceUrl(path);
   if (!url) {
     return { ok: false, status: null, data: null, networkFailure: true };
@@ -142,7 +142,7 @@ export async function requestMarketplace(
 }
 
 export function upstreamFailure(
-  result: Extract<MarketplaceResult, { ok: false }>,
+  result: Extract<TMarketplaceResult, { ok: false }>,
   options: {
     invalidCode?: 'invalid_credentials' | 'unauthenticated';
     invalidMessage?: string;
@@ -154,26 +154,32 @@ export function upstreamFailure(
         error: {
           code: 'network',
           message: 'Сервіс тимчасово недоступний. Спробуйте ще раз.',
-        } satisfies AuthFailure,
+        } satisfies TAuthFailure,
       },
       503
     );
   }
 
   const status = result.status ?? 502;
-  const invalidStatus = status === 400 || status === 401;
-  const code = invalidStatus ? (options.invalidCode ?? 'validation') : 'server';
-  const message = invalidStatus
-    ? (options.invalidMessage ?? 'Перевірте введені дані.')
-    : 'Сталася помилка сервера. Спробуйте ще раз.';
-
-  return authJson({ error: { code, message } satisfies AuthFailure }, status);
+  let error: TAuthFailure;
+  if (status === 400 || status === 401) {
+    error = {
+      code: options.invalidCode ?? 'validation',
+      message: options.invalidMessage ?? 'Перевірте введені дані.',
+    };
+  } else {
+    error = {
+      code: 'server',
+      message: 'Сталася помилка сервера. Спробуйте ще раз.',
+    };
+  }
+  return authJson({ error }, status);
 }
 
-export function authUserFrom(data: unknown): AuthUser | undefined {
+export function authUserFrom(data: unknown): TAuthUser | undefined {
   if (!isJsonRecord(data)) return undefined;
   const source = isJsonRecord(data.user) ? data.user : data;
-  const user: AuthUser = {};
+  const user: TAuthUser = {};
 
   if (typeof source.full_name === 'string') user.full_name = source.full_name;
   if (typeof source.email === 'string') user.email = source.email;
@@ -182,7 +188,7 @@ export function authUserFrom(data: unknown): AuthUser | undefined {
     user.googleLinked = source.googleLinked;
   }
   if (isJsonRecord(source.address)) {
-    const address: NonNullable<AuthUser['address']> = {};
+    const address: NonNullable<TAuthUser['address']> = {};
     if (typeof source.address.city === 'string')
       address.city = source.address.city;
     if (typeof source.address.street === 'string')
@@ -198,7 +204,7 @@ export function authUserFrom(data: unknown): AuthUser | undefined {
 export async function findUserForAccess(
   data: unknown,
   access: string
-): Promise<AuthUser | undefined> {
+): Promise<TAuthUser | undefined> {
   const user = authUserFrom(data);
   if (user) return user;
 

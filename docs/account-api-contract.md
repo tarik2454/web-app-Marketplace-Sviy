@@ -7,11 +7,11 @@ the client never sends an owner or user ID. All calls use the shared authenticat
 
 ## List requests
 
-| Purpose | Request |
-| --- | --- |
-| Purchases | `GET /api/orders/mine/` |
-| Sales | `GET /api/orders/selling/` |
-| Reviews | `GET /api/reviews/mine/` |
+| Purpose   | Request                    |
+| --------- | -------------------------- |
+| Purchases | `GET /api/orders/mine/`    |
+| Sales     | `GET /api/orders/selling/` |
+| Reviews   | `GET /api/reviews/mine/`   |
 
 Lists accept `page` (1-based), `page_size`, optional `search`, `ordering`, and
 `status` filters. Reviews additionally accept `direction=written|received`;
@@ -40,7 +40,11 @@ Purchase and sale records use the same shape. Required fields are `id` and
     "warehouse": "Відділення 25"
   },
   "comment": "Зателефонувати перед доставкою",
-  "buyer": { "name": "Ім'я", "phone": "+380...", "email": "buyer@example.test" },
+  "buyer": {
+    "name": "Ім'я",
+    "phone": "+380...",
+    "email": "buyer@example.test"
+  },
   "seller": { "name": "Ім'я", "location": "Львів", "phone": "+380..." },
   "items": [
     {
@@ -63,11 +67,11 @@ status mutations.
 ## Mutations
 
 - `POST /api/orders/{id}/cancel/` cancels a purchase. It may return `204 No
-  Content` or a record containing the same `id` and `status: "canceled"`.
+Content` or a record containing the same `id` and `status: "canceled"`.
 - `PATCH /api/orders/{id}/status/` accepts `{ "status": string }` and must
   return the same `id` and the confirmed new `status`.
 - `POST /api/reviews/` accepts `{ "order_id": id, "item_id": id,
-  "rating": 1..5, "comment": string }` and returns a review record.
+"rating": 1..5, "comment": string }` and returns a review record.
 - `DELETE /api/reviews/{id}/` confirms deletion with any successful 2xx
   response. If a body is returned, its `id` must match the requested ID.
 

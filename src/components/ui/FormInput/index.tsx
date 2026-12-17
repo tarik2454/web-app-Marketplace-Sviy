@@ -1,11 +1,14 @@
 'use client';
 
-import type { FormikProps, FormikValues } from 'formik';
 import { useEffect, useId, useRef, useState } from 'react';
-import { EyeIcon, EyeOffIcon } from '@/assets/icons';
+
 import { twMerge } from 'tailwind-merge';
 
-type Props<Values extends FormikValues> = {
+import { EyeIcon, EyeOffIcon } from '@/assets/icons';
+
+import type { FormikProps, FormikValues } from 'formik';
+
+type TProps<Values extends FormikValues> = {
   name: string;
   label?: React.ReactNode;
   inputType?: 'password' | 'text' | 'email' | 'number' | 'textarea' | 'tel';
@@ -41,7 +44,7 @@ export default function FormInput<Values extends FormikValues>({
   required = false,
   autoComplete,
   inputMode,
-}: Props<Values>) {
+}: TProps<Values>) {
   const [inputTypePass, setInputTypePass] = useState(inputType);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const generatedId = useId();
@@ -66,46 +69,51 @@ export default function FormInput<Values extends FormikValues>({
     setInputTypePass(inputTypePass === 'password' ? 'text' : 'password');
   };
 
+  const isTextarea = inputType === 'textarea';
+  const accessibleLabel = label ? undefined : (ariaLabel ?? name);
+  const describedBy = error ? errorId : undefined;
+
   return (
-    <div className="relative h-auto flex flex-col w-full">
-      {label ? (
+    <div className="relative flex h-auto w-full flex-col">
+      {label && (
         <label
           htmlFor={fieldId}
-          className={`ml-4 md:text-base sm:text-sm ${classNameLogin}`}
+          className={`ml-4 sm:text-sm md:text-base ${classNameLogin}`}
         >
           {label}
         </label>
-      ) : null}
+      )}
 
       <div
         className={twMerge(
-          `flex px-4 py-3 gap-2 relative border-[1px] bg-white rounded-default focus-within:ring-2 focus-within:ring-blue-700 ${error ? 'border-red-800' : 'border-blue-200'}`,
+          `relative flex gap-2 rounded-default border-[1px] bg-white px-4 py-3 focus-within:ring-2 focus-within:ring-blue-700 ${error ? 'border-red-800' : 'border-blue-200'}`,
           stylesInputWrapper
         )}
       >
-        {inputType === 'textarea' ? (
+        {isTextarea && (
           <textarea
             id={fieldId}
             {...fieldProps}
             ref={textAreaRef}
             placeholder={placeholder}
-            aria-label={label ? undefined : ariaLabel ?? name}
+            aria-label={accessibleLabel}
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? errorId : undefined}
+            aria-describedby={describedBy}
             aria-required={required || undefined}
             disabled={disabled}
             required={required}
-            className={`${textAreaStyle} w-full min-h-6 outline-none flex-grow order-2`}
+            className={`${textAreaStyle} order-2 min-h-6 w-full flex-grow outline-none`}
           />
-        ) : (
+        )}
+        {!isTextarea && (
           <input
             id={fieldId}
             {...fieldProps}
             type={inputTypePass}
             placeholder={placeholder}
-            aria-label={label ? undefined : ariaLabel ?? name}
+            aria-label={accessibleLabel}
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? errorId : undefined}
+            aria-describedby={describedBy}
             aria-required={required || undefined}
             className={twMerge(
               'order-2 h-6 w-full flex-grow outline-none',
@@ -122,9 +130,7 @@ export default function FormInput<Values extends FormikValues>({
         )}
 
         {inputIcon && (
-          <span className="text-gray-400 order-1">
-            {inputIcon}
-          </span>
+          <span className="order-1 text-gray-400">{inputIcon}</span>
         )}
 
         {inputType === 'password' && (
@@ -132,13 +138,14 @@ export default function FormInput<Values extends FormikValues>({
             onClick={eyeButtonHandler}
             type="button"
             aria-label={
-              inputTypePass === 'password' ? 'Показати пароль' : 'Приховати пароль'
+              inputTypePass === 'password'
+                ? 'Показати пароль'
+                : 'Приховати пароль'
             }
           >
             <PasswordIcon />
           </button>
         )}
-
       </div>
 
       {error && (

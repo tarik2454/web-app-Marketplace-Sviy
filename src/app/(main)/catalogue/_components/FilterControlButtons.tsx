@@ -1,11 +1,13 @@
-import { ChevronDownIcon, FilterIcon } from '@/assets/icons';
 import { MouseEventHandler } from 'react';
-import Dropdown from '@/components/ui/Dropdown';
 
-type FilterControlButtonsProps = {
+import { ChevronDownIcon, FilterIcon } from '@/assets/icons';
+import Dropdown from '@/components/ui/Dropdown';
+import type { TSelectOption } from '@/types/select-option';
+
+type TFilterControlButtonsProps = {
   filterButtonClick: MouseEventHandler<HTMLButtonElement>;
   sortingMenuButtonClick: MouseEventHandler<HTMLButtonElement>;
-  options: Array<{ value: string; label: string }>;
+  options: TSelectOption[];
   productCount: number;
   sortValue: string;
   onSortChange: (value: string) => void;
@@ -18,13 +20,13 @@ export default function FilterControlButtons({
   productCount,
   sortValue,
   onSortChange,
-}: FilterControlButtonsProps) {
+}: TFilterControlButtonsProps) {
   return (
-    <div className="block flex-row-reverse items-center md:flex md:mb-10 xl:mb-6">
-      <div className="flex mb-5 md:gap-6 md:mb-0 ">
+    <div className="flex flex-col gap-5 md:mb-10 md:flex-row-reverse md:items-center xl:mb-6">
+      <div className="grid grid-cols-2 gap-4 xl:flex">
         <button
           onClick={filterButtonClick}
-          className="flex items-center gap-2 py-[10px] pl-[10px] pr-[80px] max-sm:pr-5 mr-auto bg-white border-[1px] border-slate-300 rounded-default xl:hidden"
+          className="flex h-[46px] items-center gap-2 rounded-default border border-slate-300 bg-white px-2.5 xl:hidden"
         >
           <FilterIcon />
           <p>Фільтр</p>
@@ -32,7 +34,7 @@ export default function FilterControlButtons({
 
         <button
           onClick={sortingMenuButtonClick}
-          className="flex items-center gap-[33px] max-sm:gap-2 py-[10px] px-[10px] bg-white border-2 rounded-default md:hidden"
+          className="flex h-[46px] items-center justify-between gap-1 rounded-default border border-slate-300 bg-white px-2.5 md:hidden"
         >
           <p>Сортування</p>
           <ChevronDownIcon className="text-neutral-400" />
@@ -40,15 +42,16 @@ export default function FilterControlButtons({
 
         <Dropdown
           value={sortValue}
-          onChange={option => option && onSortChange(option.value)}
+          onChange={(option) => option && onSortChange(option.value)}
           options={options}
           placeholder="Сортувати"
           id="novelties"
-          wrapperClassName="hidden min-w-[302px] md:block"
-          menuClassName="min-w-[302px]"
+          wrapperClassName="hidden w-[164px] md:block xl:w-[302px]"
+          stylesInput="px-2.5 py-[3px]"
+          menuClassName="-left-2.5 w-[calc(100%+20px)]"
         />
       </div>
-      <p className="mb-5 md:mt-0 md:mr-auto md:mb-0">Всього: {productCount}</p>
+      <p className="mb-5 md:mb-0 md:mr-auto">Всього: {productCount}</p>
     </div>
   );
 }

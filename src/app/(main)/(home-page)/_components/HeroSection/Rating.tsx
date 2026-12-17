@@ -1,26 +1,27 @@
-import { StarGradientIcon } from '@/assets/icons';
 import React from 'react';
 
-type Props = {
+import { StarGradientIcon } from '@/assets/icons';
+
+type TProps = {
   cssSettings?: string;
 };
 
-const Rating = ({ cssSettings }: Props) => {
+const Rating = ({ cssSettings }: TProps) => {
   return (
-    <ul className="flex items-center justify-center w-fit gap-[3px]">
-      <li className={'w-2 h-2 md:w-3 md:h-3' + ' ' + cssSettings}>
+    <ul className="flex w-fit items-center justify-center gap-[3px]">
+      <li className={'h-2 w-2 md:h-3 md:w-3' + ' ' + cssSettings}>
         <StarGradientIcon />
       </li>
-      <li className={'w-2 h-2 md:w-3 md:h-3' + ' ' + cssSettings}>
+      <li className={'h-2 w-2 md:h-3 md:w-3' + ' ' + cssSettings}>
         <StarGradientIcon />
       </li>
-      <li className={'w-2 h-2 md:w-3 md:h-3' + ' ' + cssSettings}>
+      <li className={'h-2 w-2 md:h-3 md:w-3' + ' ' + cssSettings}>
         <StarGradientIcon />
       </li>
-      <li className={'w-2 h-2 md:w-3 md:h-3' + ' ' + cssSettings}>
+      <li className={'h-2 w-2 md:h-3 md:w-3' + ' ' + cssSettings}>
         <StarGradientIcon />
       </li>
-      <li className={'w-2 h-2 md:w-3 md:h-3' + ' ' + cssSettings}>
+      <li className={'h-2 w-2 md:h-3 md:w-3' + ' ' + cssSettings}>
         <StarGradientIcon />
       </li>
     </ul>

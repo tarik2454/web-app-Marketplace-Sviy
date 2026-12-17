@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
+
 import Breadcrumbs from '@/components/common/Breadcrumbs';
-import ColorSpot from '@/components/ui/ColorSpot';
 import Container from '@/components/common/Container';
+import ColorSpot from '@/components/ui/ColorSpot';
 import PageTitle from '@/components/ui/PageTitle';
 
-type PageWrapperProps = {
+type TPageWrapperProps = {
   children: ReactNode;
   title?: string;
   breadcrumbClassName?: string;
@@ -22,13 +23,16 @@ export default function PageWrapper({
   titleClassName,
   showIntro = true,
   showColorSpot = true,
-}: PageWrapperProps) {
+}: TPageWrapperProps) {
   return (
-    <div className="pt-[81px] md:pt-[113px]">
+    <div className="pt-[calc(var(--header-height)+16px)] md:pt-[calc(var(--header-height)+40px)]">
       {showIntro && (
         <>
           {showColorSpot && <ColorSpot />}
-          <Breadcrumbs containerClasses={breadcrumbClassName} currentPageTitle={breadcrumbCurrentPage} />
+          <Breadcrumbs
+            containerClasses={breadcrumbClassName}
+            currentPageTitle={breadcrumbCurrentPage}
+          />
         </>
       )}
       {title && (

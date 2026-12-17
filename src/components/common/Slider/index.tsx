@@ -1,7 +1,7 @@
 'use client';
 
-import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, A11y, Autoplay } from 'swiper/modules';
+import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
@@ -10,13 +10,13 @@ import 'swiper/css/autoplay';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons';
 import ButtonAllAds from '@/components/common/ButtonAllAds';
 import Card from '@/components/common/Card';
-import type { Product } from '@/types/marketplace';
+import type { TProduct } from '@/types/marketplace';
 
 export default function Slider({
   data,
   pageLink,
 }: {
-  data: readonly Product[];
+  data: readonly TProduct[];
   pageLink?: string;
 }) {
   return (
@@ -59,10 +59,18 @@ export default function Slider({
 
       <ButtonAllAds pageLink={pageLink}>
         <div className="hidden gap-3 md:flex">
-          <button type="button" className="mySwiper-prev" aria-label="Попередні товари">
+          <button
+            type="button"
+            className="mySwiper-prev"
+            aria-label="Попередні товари"
+          >
             <ChevronLeftIcon />
           </button>
-          <button type="button" className="mySwiper-next" aria-label="Наступні товари">
+          <button
+            type="button"
+            className="mySwiper-next"
+            aria-label="Наступні товари"
+          >
             <ChevronRightIcon />
           </button>
         </div>

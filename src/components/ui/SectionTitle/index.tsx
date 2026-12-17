@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+
 import { twMerge } from 'tailwind-merge';
 
 export default function SectionTitle({
@@ -11,7 +12,7 @@ export default function SectionTitle({
   return (
     <h2
       className={twMerge(
-        `mb-10 font-lato text-[24px] font-normal leading-[38.4px] md:font-lora md:text-[32px] md:leading-normal xl:text-[40px] xl:mb-[88px]`,
+        'mb-10 font-lato text-[24px]/[38px] font-normal md:font-lora md:text-[32px]/[41px] xl:mb-[88px] xl:text-[40px]/[51px]',
         className
       )}
     >

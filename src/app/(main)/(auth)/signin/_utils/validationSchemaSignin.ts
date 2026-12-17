@@ -1,14 +1,19 @@
 import * as Yup from 'yup';
 
+import {
+  AUTH_PASSWORD_MIN_LENGTH,
+  AUTH_PASSWORD_MIN_LENGTH_MESSAGE,
+  AUTH_REQUIRED_FIELD_MESSAGE,
+} from '@/constants/auth';
+import { accountEmailSchema } from '@/utils/account-form-validation';
+
 const validationSchemaSignin = Yup.object().shape({
-  email: Yup.string()
-    .email('Дані введені некоректно')
-    .required("Поле обов'язкове для заповнення"),
+  email: accountEmailSchema,
   password: Yup.string()
-    .min(8, 'Пароль має містити не менше 8 символів')
+    .min(AUTH_PASSWORD_MIN_LENGTH, AUTH_PASSWORD_MIN_LENGTH_MESSAGE)
     .matches(/[a-zA-Z]/, 'Пароль має містити хоча б одну літеру')
     .matches(/\d/, 'Пароль має містити хоча б одну цифру')
-    .required("Поле обов'язкове для заповнення"),
+    .required(AUTH_REQUIRED_FIELD_MESSAGE),
   // chekSignIn: Yup.boolean(),
 });
 

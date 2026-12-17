@@ -1,4 +1,3 @@
-import { isJsonRecord } from '@/utils/json-record';
 import { NextRequest, type NextResponse } from 'next/server';
 
 import {
@@ -19,6 +18,7 @@ import {
   setGoogleAuthFlowCookie,
   validateGoogleAuthorizationUrl,
 } from '@/lib/google-auth-server';
+import { isJsonRecord } from '@/utils/json-record';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -68,10 +68,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const sessionResult = await requestMarketplace(
-    '/api/account/user/refresh/',
-    { body: { refresh } }
-  );
+  const sessionResult = await requestMarketplace('/api/account/user/refresh/', {
+    body: { refresh },
+  });
   if (!sessionResult.ok) {
     if (sessionResult.status === 400 || sessionResult.status === 401) {
       const response = authJson(

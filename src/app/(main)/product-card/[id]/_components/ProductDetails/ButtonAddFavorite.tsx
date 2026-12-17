@@ -1,6 +1,7 @@
 import { twMerge } from 'tailwind-merge';
+
 import { HeartIcon } from '@/assets/icons';
-import type { Product } from '@/types/marketplace';
+import type { TProduct } from '@/types/marketplace';
 
 export default function ButtonAddFavorite({
   stylesWrapper,
@@ -9,7 +10,7 @@ export default function ButtonAddFavorite({
   onClick,
 }: {
   stylesWrapper?: string;
-  product: Product;
+  product: TProduct;
   isFavorite: boolean;
   onClick: () => void;
 }) {
@@ -20,7 +21,11 @@ export default function ButtonAddFavorite({
   return (
     <button
       type="button"
-      aria-label={isFavorite ? `Видалити ${product.name} з обраного` : `Додати ${product.name} в обране`}
+      aria-label={
+        isFavorite
+          ? `Видалити ${product.name} з обраного`
+          : `Додати ${product.name} в обране`
+      }
       aria-pressed={isFavorite}
       onClick={onClick}
       className={twMerge(
@@ -29,7 +34,9 @@ export default function ButtonAddFavorite({
       )}
       style={dynamicStyles}
     >
-      <HeartIcon className="text-orange-500" />
+      <HeartIcon
+        className={`text-orange-500 ${isFavorite ? 'fill-current' : 'fill-none'}`}
+      />
     </button>
   );
 }

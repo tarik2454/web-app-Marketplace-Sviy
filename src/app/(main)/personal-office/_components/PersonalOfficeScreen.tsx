@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 
 import PageWrapper from '@/components/common/PageWrapper';
+
 import PersonalDynamicSidebar from './PersonalDynamicSidebar';
 
-type PersonalOfficeScreenProps = {
+type TPersonalOfficeScreenProps = {
   title: string;
-  breadcrumbClassName: string;
+  breadcrumbClassName?: string;
   titleClassName?: string;
   children: ReactNode;
   withSidebar?: boolean;
@@ -13,11 +14,11 @@ type PersonalOfficeScreenProps = {
 
 export function PersonalOfficeScreen({
   title,
-  breadcrumbClassName,
+  breadcrumbClassName = 'mb-11 md:mb-[38px] xl:mb-[98px]',
   titleClassName,
   children,
   withSidebar = true,
-}: PersonalOfficeScreenProps) {
+}: TPersonalOfficeScreenProps) {
   return (
     <PageWrapper
       title={title}
@@ -26,7 +27,9 @@ export function PersonalOfficeScreen({
     >
       {withSidebar ? (
         <PersonalDynamicSidebar>{children}</PersonalDynamicSidebar>
-      ) : children}
+      ) : (
+        children
+      )}
     </PageWrapper>
   );
 }

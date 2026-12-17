@@ -1,8 +1,8 @@
 'use client';
 
 import CartItems from '@/components/common/CartItems';
-import { useBuyer } from '@/providers/BuyerProvider';
 import { CURRENCY_SYMBOL } from '@/constants/marketplace';
+import { useBuyer } from '@/providers/BuyerProvider';
 import { formatMoney } from '@/utils/money';
 
 export default function OrderListHeader() {

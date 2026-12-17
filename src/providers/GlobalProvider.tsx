@@ -1,19 +1,20 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+
 import { Slide, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 import { clearLegacyAuthStorage } from '@/api/client';
 import { useAppDispatch } from '@/hooks/useAppStore';
-import { refreshThunk } from '@/stores/auth/operations';
 import { sessionExpired } from '@/stores/auth/authSlice';
+import { refreshThunk } from '@/stores/auth/operations';
 
-type GlobalProviderProps = {
+type TGlobalProviderProps = {
   children: React.ReactNode;
 };
 
-export default function GlobalProvider({ children }: GlobalProviderProps) {
+export default function GlobalProvider({ children }: TGlobalProviderProps) {
   const dispatch = useAppDispatch();
   const didStartInitialRefresh = useRef(false);
 

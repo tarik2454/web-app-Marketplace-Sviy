@@ -1,5 +1,6 @@
-import type { CartItem, CartLine, Product } from '@/types/marketplace';
 import { MAX_CART_QUANTITY } from '@/constants/marketplace';
+import type { TCartItem, TCartLine, TProduct } from '@/types/marketplace';
+
 import { roundMoney } from './money';
 
 const isValidQuantity = (quantity: unknown): quantity is number =>
@@ -10,11 +11,13 @@ const isValidQuantity = (quantity: unknown): quantity is number =>
 
 export function normalizeCart(
   value: unknown,
-  products?: readonly Product[]
-): CartItem[] {
+  products?: readonly TProduct[]
+): TCartItem[] {
   if (!Array.isArray(value)) return [];
 
-  const productIds = products ? new Set(products.map(product => product.id)) : null;
+  const productIds = products
+    ? new Set(products.map((product) => product.id))
+    : null;
   const quantities = new Map<number, number>();
 
   for (const candidate of value) {
@@ -27,7 +30,7 @@ export function normalizeCart(
       continue;
     }
 
-    const { productId, quantity } = candidate as CartItem;
+    const { productId, quantity } = candidate as TCartItem;
     if (
       !Number.isSafeInteger(productId) ||
       (productIds !== null && !productIds.has(productId)) ||
@@ -42,77 +45,86 @@ export function normalizeCart(
     );
   }
 
-  return [...quantities].map(([productId, quantity]) => ({ productId, quantity }));
+  return [...quantities].map(([productId, quantity]) => ({
+    productId,
+    quantity,
+  }));
 }
 
 export function addCartItem(
-  items: readonly CartItem[],
+  items: readonly TCartItem[],
   productId: number,
   quantity = 1
-): CartItem[] {
-  if (!Number.isSafeInteger(productId) || !isValidQuantity(quantity)) return [...items];
+): TCartItem[] {
+  if (!Number.isSafeInteger(productId) || !isValidQuantity(quantity))
+    return [...items];
 
-  const existing = items.find(item => item.productId === productId);
+  const existing = items.find((item) => item.productId === productId);
   if (!existing) return [...items, { productId, quantity }];
 
-  return items.map(item =>
-    item.productId === productId
-      ? {
-          ...item,
-          quantity: Math.min(MAX_CART_QUANTITY, item.quantity + quantity),
-        }
-      : item
-  );
+  return items.map((item) => {
+    if (item.productId !== productId) return item;
+    return {
+      ...item,
+      quantity: Math.min(MAX_CART_QUANTITY, item.quantity + quantity),
+    };
+  });
+}
+
+export function removeCartItem(
+  items: readonly TCartItem[],
+  productId: number
+): TCartItem[] {
+  return items.filter((item) => item.productId !== productId);
 }
 
 export function setCartItemQuantity(
-  items: readonly CartItem[],
+  items: readonly TCartItem[],
   productId: number,
   quantity: number
-): CartItem[] {
+): TCartItem[] {
   if (!Number.isInteger(quantity) || quantity <= 0) {
     return removeCartItem(items, productId);
   }
 
-  return items.map(item =>
+  return items.map((item) =>
     item.productId === productId
       ? { ...item, quantity: Math.min(MAX_CART_QUANTITY, quantity) }
       : item
   );
 }
 
-export function removeCartItem(
-  items: readonly CartItem[],
-  productId: number
-): CartItem[] {
-  return items.filter(item => item.productId !== productId);
-}
-
 export function getCartLines(
-  items: readonly CartItem[],
-  products: readonly Product[]
-): CartLine[] {
-  const productsById = new Map(products.map(product => [product.id, product]));
+  items: readonly TCartItem[],
+  products: readonly TProduct[]
+): TCartLine[] {
+  const productsById = new Map(
+    products.map((product) => [product.id, product])
+  );
 
-  return items.flatMap(item => {
+  return items.flatMap((item) => {
     const product = productsById.get(item.productId);
-    return product
-      ? [
-          {
-            ...item,
-            product,
-            lineTotal: roundMoney(product.price * item.quantity),
-          },
-        ]
-      : [];
+    if (!product) return [];
+    return [
+      {
+        ...item,
+        product,
+        lineTotal: roundMoney(product.price * item.quantity),
+      },
+    ];
   });
 }
 
-export function getCartSummary(items: readonly CartItem[], products: readonly Product[]) {
+export function getCartSummary(
+  items: readonly TCartItem[],
+  products: readonly TProduct[]
+) {
   const lines = getCartLines(items, products);
   return {
     lines,
     itemCount: lines.reduce((total, line) => total + line.quantity, 0),
-    subtotal: roundMoney(lines.reduce((total, line) => total + line.lineTotal, 0)),
+    subtotal: roundMoney(
+      lines.reduce((total, line) => total + line.lineTotal, 0)
+    ),
   };
 }

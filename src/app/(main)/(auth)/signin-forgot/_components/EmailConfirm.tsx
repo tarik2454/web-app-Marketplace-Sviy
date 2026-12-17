@@ -5,14 +5,14 @@ import { ArrowLink } from '@/components/ui/Buttons/ArrowButton';
 export default function EmailConfirmation({ email }: { email: string }) {
   return (
     <>
-      <h2 className="text-center text-blue-700 text-xl font-normal font-['Lato'] leading-loose pb-6 md:text-2xl">
+      <h2 className="pb-6 text-center font-['Lato'] text-xl font-normal leading-loose text-blue-700 md:text-2xl">
         Перевірте ваш email
       </h2>
       <div className="flex justify-center pb-10">
-        <span className="text-center text-neutral-800 text-base font-normal font-['Lato'] leading-relaxed text-nowrap xl:text-xl">
+        <span className="text-nowrap text-center font-['Lato'] text-base font-normal leading-relaxed text-neutral-800 xl:text-xl">
           якщо адреса зареєстрована, ми надішлемо код <br />
           для відновлення пароля на&nbsp;
-          <span className="text-blue-700 text-base font-normal font-['Lato'] leading-relaxed">
+          <span className="font-['Lato'] text-base font-normal leading-relaxed text-blue-700">
             {email}
           </span>
         </span>

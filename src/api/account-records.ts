@@ -1,18 +1,29 @@
-import { isJsonRecord } from '@/utils/json-record';
 import axios from 'axios';
+
+import { CURRENCY_SYMBOL } from '@/constants/marketplace';
+import type {
+  TRecordId,
+  TAccountContact,
+  TAccountOrderItem,
+  TAccountOrderRecord,
+  TAccountReviewRecord,
+  TRecordQuery,
+  TRecordPage,
+} from '@/types/account-records';
+import { isJsonRecord } from '@/utils/json-record';
 
 import { API } from './client';
 
-import type { RecordId, AccountContact, AccountOrderItem, AccountOrderRecord, AccountReviewRecord, RecordQuery, RecordPage } from '@/types/account-records';
-
 export class AccountRecordsResponseError extends Error {
   constructor() {
-    super('Сервер повернув некоректні дані. Оновіть сторінку та спробуйте ще раз.');
+    super(
+      'Сервер повернув некоректні дані. Оновіть сторінку та спробуйте ще раз.'
+    );
     this.name = 'AccountRecordsResponseError';
   }
 }
 
-function parseId(value: unknown): RecordId | null {
+function parseId(value: unknown): TRecordId | null {
   if (typeof value === 'string' && value.trim()) return value;
   if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) {
     return value;
@@ -29,7 +40,7 @@ function optionalNumber(value: unknown): number | undefined {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
 }
 
-function parseContact(value: unknown): AccountContact | undefined {
+function parseContact(value: unknown): TAccountContact | undefined {
   if (!isJsonRecord(value)) return undefined;
   return {
     name: optionalText(value.name ?? value.full_name),
@@ -39,7 +50,7 @@ function parseContact(value: unknown): AccountContact | undefined {
   };
 }
 
-function parseOrderItem(value: unknown): AccountOrderItem | null {
+function parseOrderItem(value: unknown): TAccountOrderItem | null {
   if (!isJsonRecord(value)) return null;
   const id = parseId(value.id);
   const name = optionalText(value.name);
@@ -57,26 +68,28 @@ function parseOrderItem(value: unknown): AccountOrderItem | null {
   };
 }
 
-export function parseAccountOrder(value: unknown): AccountOrderRecord | null {
+export function parseAccountOrder(value: unknown): TAccountOrderRecord | null {
   if (!isJsonRecord(value)) return null;
   const id = parseId(value.id);
   const status = optionalText(value.status);
   if (id === null || !status) return null;
 
-  const items = Array.isArray(value.items)
-    ? value.items.flatMap(item => {
-        const parsed = parseOrderItem(item);
-        return parsed ? [parsed] : [];
+  let items: TAccountOrderItem[] = [];
+  if (Array.isArray(value.items)) {
+    items = value.items.flatMap((item) => {
+      const parsed = parseOrderItem(item);
+      return parsed ? [parsed] : [];
+    });
+  }
+  let delivery: TAccountOrderRecord['delivery'];
+  if (isJsonRecord(value.delivery)) {
+    delivery = Object.fromEntries(
+      Object.entries(value.delivery).flatMap(([key, item]) => {
+        const text = optionalText(item);
+        return text ? [[key, text]] : [];
       })
-    : [];
-  const delivery = isJsonRecord(value.delivery)
-    ? Object.fromEntries(
-        Object.entries(value.delivery).flatMap(([key, item]) => {
-          const text = optionalText(item);
-          return text ? [[key, text]] : [];
-        })
-      )
-    : undefined;
+    );
+  }
 
   return {
     id,
@@ -84,7 +97,7 @@ export function parseAccountOrder(value: unknown): AccountOrderRecord | null {
     status,
     createdAt: optionalText(value.created_at) ?? '',
     total: optionalNumber(value.total),
-    currency: optionalText(value.currency) ?? '₴',
+    currency: optionalText(value.currency) ?? CURRENCY_SYMBOL,
     items,
     paymentMethod: optionalText(value.payment_method),
     delivery,
@@ -94,7 +107,9 @@ export function parseAccountOrder(value: unknown): AccountOrderRecord | null {
   };
 }
 
-export function parseAccountReview(value: unknown): AccountReviewRecord | null {
+export function parseAccountReview(
+  value: unknown
+): TAccountReviewRecord | null {
   if (!isJsonRecord(value)) return null;
   const id = parseId(value.id);
   const direction = value.direction;
@@ -119,7 +134,9 @@ export function parseAccountReview(value: unknown): AccountReviewRecord | null {
     status: optionalText(value.status) ?? 'published',
     canDelete: value.can_delete === true,
     product: {
-      ...(productId && Number.isSafeInteger(productId) ? { id: productId } : {}),
+      ...(productId && Number.isSafeInteger(productId)
+        ? { id: productId }
+        : {}),
       name: optionalText(product.name) ?? '',
       imageUrl: optionalText(product.image_url),
     },
@@ -127,11 +144,11 @@ export function parseAccountReview(value: unknown): AccountReviewRecord | null {
   };
 }
 
-function parsePage<T extends { id: RecordId }>(
+function parsePage<T extends { id: TRecordId }>(
   value: unknown,
-  query: RecordQuery,
+  query: TRecordQuery,
   parseItem: (item: unknown) => T | null
-): RecordPage<T> {
+): TRecordPage<T> {
   const envelope = isJsonRecord(value) ? value : null;
   const items = envelope ? envelope.results : value;
   if (!Array.isArray(items)) throw new AccountRecordsResponseError();
@@ -160,26 +177,27 @@ function parsePage<T extends { id: RecordId }>(
   };
 }
 
-function buildParams(query: RecordQuery): URLSearchParams {
+function buildParams(query: TRecordQuery): URLSearchParams {
   const params = new URLSearchParams({
     page: String(Math.max(1, query.page)),
     page_size: String(Math.max(1, query.pageSize)),
   });
   if (query.search?.trim()) params.set('search', query.search.trim());
   if (query.ordering) params.set('ordering', query.ordering);
-  if (query.status && query.status !== 'all') params.set('status', query.status);
+  if (query.status && query.status !== 'all')
+    params.set('status', query.status);
   if (query.direction && query.direction !== 'all') {
     params.set('direction', query.direction);
   }
   return params;
 }
 
-async function fetchPage<T extends { id: RecordId }>(
+async function fetchPage<T extends { id: TRecordId }>(
   path: string,
-  query: RecordQuery,
+  query: TRecordQuery,
   parseItem: (value: unknown) => T | null,
   signal?: AbortSignal
-): Promise<RecordPage<T>> {
+): Promise<TRecordPage<T>> {
   const response = await API.get<unknown>(path, {
     params: buildParams(query),
     signal,
@@ -188,39 +206,43 @@ async function fetchPage<T extends { id: RecordId }>(
 }
 
 export function fetchPurchases(
-  query: RecordQuery,
+  query: TRecordQuery,
   signal?: AbortSignal
-): Promise<RecordPage<AccountOrderRecord>> {
+): Promise<TRecordPage<TAccountOrderRecord>> {
   return fetchPage('/api/orders/mine/', query, parseAccountOrder, signal);
 }
 
 export function fetchSales(
-  query: RecordQuery,
+  query: TRecordQuery,
   signal?: AbortSignal
-): Promise<RecordPage<AccountOrderRecord>> {
+): Promise<TRecordPage<TAccountOrderRecord>> {
   return fetchPage('/api/orders/selling/', query, parseAccountOrder, signal);
 }
 
 export function fetchReviews(
-  query: RecordQuery,
+  query: TRecordQuery,
   signal?: AbortSignal
-): Promise<RecordPage<AccountReviewRecord>> {
+): Promise<TRecordPage<TAccountReviewRecord>> {
   return fetchPage('/api/reviews/mine/', query, parseAccountReview, signal);
 }
 
-export async function cancelOrder(id: RecordId): Promise<void> {
+export async function cancelOrder(id: TRecordId): Promise<void> {
   const response = await API.post<unknown>(
     `/api/orders/${encodeURIComponent(id)}/cancel/`
   );
   const body: unknown = response.data;
   if (body === undefined || body === null || body === '') return;
-  if (!isJsonRecord(body) || String(body.id) !== String(id) || body.status !== 'canceled') {
+  if (
+    !isJsonRecord(body) ||
+    String(body.id) !== String(id) ||
+    body.status !== 'canceled'
+  ) {
     throw new AccountRecordsResponseError();
   }
 }
 
 export async function updateSaleStatus(
-  id: RecordId,
+  id: TRecordId,
   status: string
 ): Promise<string> {
   const response = await API.patch<unknown>(
@@ -239,11 +261,11 @@ export async function updateSaleStatus(
 }
 
 export async function createOrderReview(input: {
-  orderId: RecordId;
-  itemId: RecordId;
+  orderId: TRecordId;
+  itemId: TRecordId;
   rating: number;
   comment: string;
-}): Promise<AccountReviewRecord> {
+}): Promise<TAccountReviewRecord> {
   const response = await API.post<unknown>('/api/reviews/', {
     order_id: input.orderId,
     item_id: input.itemId,
@@ -251,13 +273,17 @@ export async function createOrderReview(input: {
     comment: input.comment,
   });
   const review = parseAccountReview(response.data);
-  if (!review || review.direction !== 'written' || review.rating !== input.rating) {
+  if (
+    !review ||
+    review.direction !== 'written' ||
+    review.rating !== input.rating
+  ) {
     throw new AccountRecordsResponseError();
   }
   return review;
 }
 
-export async function deleteReview(id: RecordId): Promise<void> {
+export async function deleteReview(id: TRecordId): Promise<void> {
   const response = await API.delete<unknown>(
     `/api/reviews/${encodeURIComponent(id)}/`
   );
@@ -274,7 +300,8 @@ export function getRecordErrorMessage(error: unknown): string {
       const message = body.detail ?? body.message ?? body.error;
       if (typeof message === 'string' && message.trim()) return message;
     }
-    if (error.response?.status === 401) return 'Увійдіть знову, щоб переглянути записи.';
+    if (error.response?.status === 401)
+      return 'Увійдіть знову, щоб переглянути записи.';
   }
   if (error instanceof Error && error.message) return error.message;
   return 'Не вдалося виконати запит. Спробуйте ще раз.';

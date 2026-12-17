@@ -2,22 +2,24 @@
 
 import { ErrorMessage, Field, useFormikContext } from 'formik';
 
-import type { OrderFormValues } from '@/types/marketplace';
+import { CASH_ON_DELIVERY_LABEL } from '@/constants/transaction-labels';
+
+import type { TOrderFormValues } from '../_types/order-form';
 
 const PAYMENT_OPTIONS = [
-  { value: 'Оплата під час отримання товару', label: 'Оплата під час отримання товару' },
+  { value: CASH_ON_DELIVERY_LABEL, label: CASH_ON_DELIVERY_LABEL },
   { value: 'Оплата на картку продавця', label: 'Оплата на картку продавця' },
 ] as const;
 
 export default function OrderPaymentDetails() {
-  const { values } = useFormikContext<OrderFormValues>();
+  const { values } = useFormikContext<TOrderFormValues>();
 
   return (
     <>
       <fieldset className="mb-10">
         <legend className="mb-5 font-lora text-2xl md:mb-6">Оплата</legend>
         <div className="flex flex-col gap-4 rounded-[20px] bg-white px-4 py-6">
-          {PAYMENT_OPTIONS.map(option => (
+          {PAYMENT_OPTIONS.map((option) => (
             <label key={option.value} className="flex items-center gap-3">
               <Field type="radio" name="picked" value={option.value} />
               {option.label}
@@ -28,7 +30,10 @@ export default function OrderPaymentDetails() {
       </fieldset>
 
       <div>
-        <label htmlFor="order-comment" className="mb-5 block font-lora text-2xl md:mb-6">
+        <label
+          htmlFor="order-comment"
+          className="mb-5 block font-lora text-2xl md:mb-6"
+        >
           Залишити коментар
         </label>
         <Field

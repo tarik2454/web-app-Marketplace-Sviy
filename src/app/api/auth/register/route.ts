@@ -1,4 +1,3 @@
-import { isJsonRecord } from '@/utils/json-record';
 import { NextRequest } from 'next/server';
 
 import {
@@ -8,6 +7,7 @@ import {
   requestMarketplace,
   upstreamFailure,
 } from '@/lib/auth-session-server';
+import { isJsonRecord } from '@/utils/json-record';
 
 export const dynamic = 'force-dynamic';
 
