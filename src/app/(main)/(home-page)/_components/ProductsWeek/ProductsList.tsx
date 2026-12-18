@@ -1,7 +1,6 @@
 import BuyerProductShelf from '@/components/common/BuyerProductShelf';
+import { ROUTES } from '@/constants/routes';
 
 export default function ProductsList() {
-  const pageLink = '/catalogue';
-
-  return <BuyerProductShelf pageLink={pageLink} />;
+  return <BuyerProductShelf pageLink={ROUTES.CATALOGUE} />;
 }

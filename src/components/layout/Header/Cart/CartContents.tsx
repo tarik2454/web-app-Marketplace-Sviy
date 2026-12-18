@@ -6,6 +6,7 @@ import CartItems from '@/components/common/CartItems';
 import OrderFinalPrice from '@/components/common/OrderFinalPrice';
 import UnavailableCartItems from '@/components/common/UnavailableCartItems';
 import { CART_EMPTY_MESSAGE, CART_LOADING_MESSAGE } from '@/constants/cart';
+import { ROUTES } from '@/constants/routes';
 import { useCartProducts } from '@/hooks/useCartProducts';
 import { useBuyer } from '@/providers/BuyerProvider';
 
@@ -68,7 +69,7 @@ export default function CartContents({ closeModal }: TCartProps) {
         <div className="rounded-default bg-white p-6 text-center shadow-default">
           <p className="mb-4">{CART_EMPTY_MESSAGE}</p>
           <Link
-            href="/catalogue"
+            href={ROUTES.CATALOGUE}
             onClick={closeModal}
             className="text-blue-700 underline"
           >

@@ -14,6 +14,7 @@ import Section from '@/components/common/Section';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import FormInput from '@/components/ui/FormInput';
 import Modal from '@/components/ui/Modal';
+import { ROUTES } from '@/constants/routes';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore';
 import { selectAuth } from '@/stores/auth/authSlice';
 import { loginThunk } from '@/stores/auth/operations';
@@ -32,9 +33,6 @@ export default function SigninForm() {
 
   const { email, isLoggedIn } = useAppSelector(selectAuth);
   const dispatch = useAppDispatch();
-
-  const signupPage = '/signup';
-  const signinForgotPage = '/signin-forgot';
 
   const handleSubmit = (values: TSigninFormValues) => {
     const { ...formData } = values;
@@ -85,7 +83,10 @@ export default function SigninForm() {
             autoComplete="current-password"
           />
           <div className="flex items-center justify-end">
-            <Link href={signinForgotPage} className="text-sm text-blue-900">
+            <Link
+              href={ROUTES.FORGOT_PASSWORD}
+              className="text-sm text-blue-900"
+            >
               Нагадати пароль
             </Link>
           </div>
@@ -97,11 +98,11 @@ export default function SigninForm() {
           </div>
         </form>
 
-        <GoogleAuthAlternative returnTo="/signin" />
+        <GoogleAuthAlternative returnTo={ROUTES.SIGN_IN} />
 
         <div className="flex items-baseline justify-center">
           <p className="pr-6">Немає профілю?</p>
-          <Link href={signupPage} className="text-sm text-blue-90">
+          <Link href={ROUTES.SIGN_UP} className="text-sm text-blue-90">
             Зареєструйся
           </Link>
         </div>

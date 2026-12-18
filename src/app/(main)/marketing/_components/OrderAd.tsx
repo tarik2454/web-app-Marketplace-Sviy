@@ -3,7 +3,6 @@
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 
-import { submitAdvertisingInquiry } from '@/api/marketing';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import FormInput from '@/components/ui/FormInput';
 import SectionTitle from '@/components/ui/SectionTitle';
@@ -11,6 +10,7 @@ import {
   EMAIL_REQUIRED_MESSAGE,
   INVALID_EMAIL_MESSAGE,
 } from '@/constants/form-validation';
+import { submitAdvertisingInquiry } from '@/server/marketing';
 
 type TProps = {
   closeModal?: () => void;

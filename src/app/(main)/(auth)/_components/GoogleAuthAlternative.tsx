@@ -1,4 +1,4 @@
-import GoogleAuthFeedback from '@/components/auth/GoogleAuthFeedback';
+import GoogleAuthFeedback from '@/components/common/GoogleAuthFeedback';
 import type { TGoogleAuthLoginReturnPath } from '@/types/auth';
 
 import GoogleAuthButton from './GoogleAuthButton';

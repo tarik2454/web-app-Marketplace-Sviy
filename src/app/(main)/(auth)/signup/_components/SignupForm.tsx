@@ -14,6 +14,7 @@ import Section from '@/components/common/Section';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import FormInput from '@/components/ui/FormInput';
 import Modal from '@/components/ui/Modal';
+import { ROUTES } from '@/constants/routes';
 import { useAppDispatch } from '@/hooks/useAppStore';
 import { registerThunk } from '@/stores/auth/operations';
 import { getFailureMessage } from '@/types/auth';
@@ -34,8 +35,6 @@ export default function SignupForm() {
   const [showModal, setShowModal] = useState(false);
 
   const dispatch = useAppDispatch();
-
-  const signinPage = '/signin';
 
   const handleSubmit = async (
     values: TSignupFormValues,
@@ -136,14 +135,14 @@ export default function SignupForm() {
         </form>
 
         <GoogleAuthAlternative
-          returnTo="/signup"
+          returnTo={ROUTES.SIGN_UP}
           introClassName="text-center pb-3 sm:text-sm"
         />
 
         <div className="flex items-baseline justify-center">
           <p className="pr-6">Маєте профіль?</p>
 
-          <Link href={signinPage} className="text-sm text-blue-90">
+          <Link href={ROUTES.SIGN_IN} className="text-sm text-blue-90">
             Увійти
           </Link>
         </div>

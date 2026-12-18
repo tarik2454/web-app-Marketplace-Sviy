@@ -13,9 +13,9 @@ import {
   EMPTY_CATALOGUE_FILTERS,
   type TBuyerSortKey,
 } from '@/constants/marketplace';
+import { useBuyerCategories } from '@/hooks/useBuyerCategories';
 import ScreenSize from '@/hooks/useMediaQuery';
 import { useBuyer } from '@/providers/BuyerProvider';
-import { fetchBuyerCategories } from '@/queries/category-options';
 import type { TProduct } from '@/types/marketplace';
 import { filterAndSortProducts } from '@/utils/filterAndSortProducts';
 
@@ -44,9 +44,6 @@ export default function FavoritesSection({
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [sort, setSort] = useState<TBuyerSortKey | null>(null);
-  const [categoryLabels, setCategoryLabels] = useState<Map<string, string>>(
-    () => new Map()
-  );
   const requestKey = favoriteIds.join(',');
 
   useEffect(() => {
@@ -71,23 +68,7 @@ export default function FavoritesSection({
     };
   }, [favoriteIds, loadProduct, requestKey]);
 
-  useEffect(() => {
-    if (!isInPersonalOffice) return;
-    let active = true;
-    fetchBuyerCategories().then(
-      (categories) => {
-        if (active) {
-          setCategoryLabels(
-            new Map(categories.map(({ id, label }) => [id, label]))
-          );
-        }
-      },
-      () => undefined
-    );
-    return () => {
-      active = false;
-    };
-  }, [isInPersonalOffice]);
+  const { categories } = useBuyerCategories(isInPersonalOffice);
 
   const favorites = useMemo(() => {
     const productsById = new Map(
@@ -100,6 +81,9 @@ export default function FavoritesSection({
   }, [favoriteIds, products]);
 
   const categoryOptions = useMemo(() => {
+    const categoryLabels = new Map(
+      categories.map(({ id, label }) => [id, label])
+    );
     const categoryIds = new Set(
       favorites.flatMap(({ categoryId }) =>
         categoryId === undefined ? [] : [String(categoryId)]
@@ -112,7 +96,7 @@ export default function FavoritesSection({
         label: categoryLabels.get(id) ?? `Категорія ${id}`,
       })),
     ];
-  }, [categoryLabels, favorites]);
+  }, [categories, favorites]);
   const selectedCategory = categoryOptions.some(
     ({ value }) => value === category
   )

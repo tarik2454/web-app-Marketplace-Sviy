@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import ArrowButton from '@/components/ui/Buttons/ArrowButton';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import { ROUTES } from '@/constants/routes';
 
 type TModalProps = {
   isDeleteModal: boolean;
@@ -52,7 +53,7 @@ export default function ModalForm({
       <div className="mb-5 flex justify-center">
         <OrangeButton
           cssSettings="text-white w-full max-w-[215px] !py-3"
-          onClick={() => router.push('/personal-office/my-ads')}
+          onClick={() => router.push(ROUTES.MY_ADS)}
         >
           Мої оголошення
         </OrangeButton>

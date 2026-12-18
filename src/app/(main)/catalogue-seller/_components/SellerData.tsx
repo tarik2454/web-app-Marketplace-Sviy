@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Container from '@/components/common/Container';
 import Section from '@/components/common/Section';
 import SectionTitle from '@/components/ui/SectionTitle';
+import { ROUTES } from '@/constants/routes';
 
 export default function SellerData({ sellerId }: { sellerId: number | null }) {
   return (
@@ -16,7 +17,7 @@ export default function SellerData({ sellerId }: { sellerId: number | null }) {
               продавця.
             </p>
             <Link
-              href="/catalogue"
+              href={ROUTES.CATALOGUE}
               className="text-blue-700 underline underline-offset-2"
             >
               Перейти до каталогу

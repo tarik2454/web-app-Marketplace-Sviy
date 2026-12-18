@@ -6,6 +6,7 @@ import { twMerge } from 'tailwind-merge';
 
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import { CURRENCY_SYMBOL } from '@/constants/marketplace';
+import { ROUTES } from '@/constants/routes';
 import { formatMoney } from '@/utils/money';
 
 type TProps = {
@@ -53,7 +54,7 @@ export default function OrderFinalPrice({
     productCountLabels[productCountRules.select(itemsQuantity)] ?? 'товарів';
   const handleButtonClick = () => {
     if (!isCart) return;
-    router.push('/order-details');
+    router.push(ROUTES.ORDER_DETAILS);
     closeModal?.();
   };
 

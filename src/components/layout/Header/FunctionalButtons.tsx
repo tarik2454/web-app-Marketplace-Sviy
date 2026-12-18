@@ -5,6 +5,7 @@ import { Dispatch, MouseEventHandler, SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { CartIcon, HeartIcon, SearchIcon, UserIcon } from '@/assets/icons';
+import { ROUTES } from '@/constants/routes';
 import { useAppSelector } from '@/hooks/useAppStore';
 import { useBuyer } from '@/providers/BuyerProvider';
 import { selectAuth } from '@/stores/auth/authSlice';
@@ -29,25 +30,17 @@ export default function FunctionalButtons({
 
   const router = useRouter();
 
-  const signinPage = '/signin';
-  const favoritesPage = '/favorites';
-  const personalOfficePage = '/personal-office/profile';
-
   const handleUserClick = () => {
     setShowCatalog(false);
     setShowSearch(false);
 
-    if (isLoggedIn) {
-      router.push(personalOfficePage);
-    } else {
-      router.push(signinPage);
-    }
+    router.push(isLoggedIn ? ROUTES.PROFILE : ROUTES.SIGN_IN);
   };
 
   const handleFavoritesClick = () => {
     setShowCatalog(false);
     setShowSearch(false);
-    router.push(favoritesPage);
+    router.push(ROUTES.FAVORITES);
   };
 
   return (

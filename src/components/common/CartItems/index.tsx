@@ -9,6 +9,7 @@ import {
   MAX_CART_QUANTITY,
   UNIT_LABELS,
 } from '@/constants/marketplace';
+import { getProductCardPath } from '@/constants/routes';
 import { useBuyer } from '@/providers/BuyerProvider';
 import { formatMoney } from '@/utils/money';
 
@@ -94,7 +95,7 @@ export default function CartItems({ variant = 'checkout' }: TProps) {
             <div className={layout.details}>
               <div className={layout.productInfo}>
                 <Link
-                  href={`/product-card/${product.id}`}
+                  href={getProductCardPath(product.id)}
                   className={`block underline-offset-2 hover:underline ${layout.name}`}
                 >
                   {product.name}

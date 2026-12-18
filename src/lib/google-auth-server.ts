@@ -4,8 +4,9 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 import { GOOGLE_AUTH_CALLBACK_PATH } from '@/constants/google-auth';
+import { ROUTES } from '@/constants/routes';
 import { authJson } from '@/lib/auth-session-server';
-import type { TAuthFailure } from '@/types/auth';
+import type { TAuthFailure, TGoogleAuthLoginReturnPath } from '@/types/auth';
 
 export const GOOGLE_AUTH_FLOW_COOKIE = 'sviy_google_auth_flow';
 export const GOOGLE_AUTH_FLOW_MAX_AGE_SECONDS = 5 * 60;
@@ -15,7 +16,7 @@ export type TGoogleAuthMode = 'login' | 'link';
 
 export type TGoogleAuthFlow = {
   mode: TGoogleAuthMode;
-  returnTo: '/signin' | '/signup' | '/personal-office/profile';
+  returnTo: TGoogleAuthLoginReturnPath | typeof ROUTES.PROFILE;
   state: string;
   transaction: string;
   createdAt: number;
@@ -150,7 +151,10 @@ export function parseGoogleAuthFlowCookie(
     }
 
     if (flow.mode === 'login') {
-      if (flow.returnTo !== '/signin' && flow.returnTo !== '/signup') {
+      if (
+        flow.returnTo !== ROUTES.SIGN_IN &&
+        flow.returnTo !== ROUTES.SIGN_UP
+      ) {
         return null;
       }
       if (flow.refreshHash !== undefined) return null;
@@ -164,7 +168,7 @@ export function parseGoogleAuthFlowCookie(
     }
 
     if (
-      flow.returnTo !== '/personal-office/profile' ||
+      flow.returnTo !== ROUTES.PROFILE ||
       typeof flow.refreshHash !== 'string' ||
       !/^[0-9a-f]{64}$/.test(flow.refreshHash)
     ) {
@@ -173,7 +177,7 @@ export function parseGoogleAuthFlowCookie(
 
     return {
       mode: 'link',
-      returnTo: '/personal-office/profile',
+      returnTo: ROUTES.PROFILE,
       state: flow.state,
       transaction: flow.transaction,
       createdAt: flow.createdAt,
@@ -271,9 +275,9 @@ export function redirectToGoogleAuthResult(
   }
 
   const mode = flow?.mode ?? 'login';
-  const returnTo = flow?.returnTo ?? '/signin';
+  const returnTo = flow?.returnTo ?? ROUTES.SIGN_IN;
   const targetPath =
-    mode === 'link' || options.success ? '/personal-office/profile' : returnTo;
+    mode === 'link' || options.success ? ROUTES.PROFILE : returnTo;
   const destination = new URL(targetPath, config.appOrigin);
   const resultParameter = mode === 'link' ? 'googleLink' : 'google';
   destination.searchParams.set(

@@ -2,6 +2,8 @@ import { Dispatch, SetStateAction } from 'react';
 
 import Link from 'next/link';
 
+import { ROUTES } from '@/constants/routes';
+
 import SocialNetworks from './SocialNetworks';
 
 export default function Contacts({
@@ -27,7 +29,7 @@ export default function Contacts({
         <div className={`md:col-start-1 md:col-end-2 ${stylesContactsLi}`}>
           <Link
             className="block md:text-sm/[1.4] xl:text-xl"
-            href="/about-us"
+            href={ROUTES.ABOUT_US}
             onClick={handleSetDisplayMenu}
           >
             Про нас
@@ -36,7 +38,7 @@ export default function Contacts({
         <div className={`md:col-start-1 md:col-end-2 ${stylesContactsLi}`}>
           <Link
             className="block md:text-sm/[1.4] xl:text-xl"
-            href="/delivery"
+            href={ROUTES.DELIVERY}
             onClick={handleSetDisplayMenu}
           >
             Доставка та оплата
@@ -45,7 +47,7 @@ export default function Contacts({
         <div className={`md:col-start-2 md:col-end-3 ${stylesContactsLi}`}>
           <Link
             className="block md:text-sm/[1.4] xl:text-xl"
-            href="/questions-answers"
+            href={ROUTES.QUESTIONS_ANSWERS}
             onClick={handleSetDisplayMenu}
           >
             Питання та відповіді
@@ -54,7 +56,7 @@ export default function Contacts({
         <div className={`md:col-start-2 md:col-end-3 ${stylesContactsLi}`}>
           <Link
             className="block md:text-sm/[1.4] xl:text-xl"
-            href="/marketing"
+            href={ROUTES.MARKETING}
             onClick={handleSetDisplayMenu}
           >
             Реклама на сайті
@@ -63,7 +65,7 @@ export default function Contacts({
         <div className={`md:col-start-3 md:col-end-4 ${stylesContactsLi}`}>
           <Link
             className="block md:text-sm/[1.4] xl:text-xl"
-            href="/contacts"
+            href={ROUTES.CONTACTS}
             onClick={handleSetDisplayMenu}
           >
             Контакти

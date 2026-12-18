@@ -1,5 +1,6 @@
 import { NextRequest, type NextResponse } from 'next/server';
 
+import { ROUTES } from '@/constants/routes';
 import {
   authJson,
   clearRefreshCookie,
@@ -145,7 +146,7 @@ export async function POST(request: NextRequest) {
   preserveRefreshRotation(response, rotatedRefresh, currentRefresh);
   setGoogleAuthFlowCookie(response, {
     mode: 'link',
-    returnTo: '/personal-office/profile',
+    returnTo: ROUTES.PROFILE,
     state: validated.state,
     transaction,
     createdAt: Date.now(),

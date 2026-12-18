@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { getRecordErrorMessage } from '@/api/account-records';
+import { getRecordErrorMessage } from '@/server/account-records';
 import type { TRecordPage, TRecordQuery } from '@/types/account-records';
 
 type TFetchPage<T> = (

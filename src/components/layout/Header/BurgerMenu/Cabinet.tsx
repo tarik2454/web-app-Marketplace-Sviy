@@ -3,6 +3,7 @@ import { Dispatch, SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { UserIcon } from '@/assets/icons';
+import { ROUTES } from '@/constants/routes';
 import { useAppSelector } from '@/hooks/useAppStore';
 import { selectAuth } from '@/stores/auth/authSlice';
 
@@ -15,25 +16,21 @@ export default function Cabinet({ setDisplayMenu }: TProps) {
 
   const router = useRouter();
 
-  const personalOfficePage = '/personal-office/profile';
-  const signinPage = '/signin';
-  const signupPage = '/signup';
-
   const signupClick = () => {
     setDisplayMenu?.('hidden');
-    router.push(signupPage);
+    router.push(ROUTES.SIGN_UP);
   };
 
   const signinClick = () => {
     setDisplayMenu?.('hidden');
-    router.push(signinPage);
+    router.push(ROUTES.SIGN_IN);
   };
 
   const handleCloseBurgerMenu = () => {
     if (setDisplayMenu) {
       setDisplayMenu('hidden');
     }
-    router.push(personalOfficePage);
+    router.push(ROUTES.PROFILE);
   };
 
   return (

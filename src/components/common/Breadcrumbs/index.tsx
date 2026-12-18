@@ -8,6 +8,7 @@ import { twMerge } from 'tailwind-merge';
 
 import { ChevronRightIcon } from '@/assets/icons';
 import Container from '@/components/common/Container';
+import { ROUTES } from '@/constants/routes';
 
 import { breadcrumbTitles } from './breadcrumb-titles';
 
@@ -31,12 +32,11 @@ const Breadcrumbs = ({
   activeClasses,
 }: TBreadCrumbProps) => {
   const segments = usePathname().split('/').filter(Boolean);
-  const items = segments.flatMap((segment, index) => {
-    const title = breadcrumbTitles[segment];
-    if (!title) return [];
+  const items = segments.flatMap((_, index) => {
     const path = '/' + segments.slice(0, index + 1).join('/');
-    const href =
-      path === '/personal-office' ? '/personal-office/profile' : path;
+    const title = breadcrumbTitles[path];
+    if (!title) return [];
+    const href = path === ROUTES.PERSONAL_OFFICE ? ROUTES.PROFILE : path;
     return [{ path, href, title }];
   });
 
@@ -50,7 +50,7 @@ const Breadcrumbs = ({
           )}
         >
           <li className={linkClasses}>
-            <Link href="/" className="hover:underline">
+            <Link href={ROUTES.HOME} className="hover:underline">
               Головна
             </Link>
           </li>

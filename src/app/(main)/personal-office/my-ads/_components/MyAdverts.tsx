@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 
 import Link from 'next/link';
 
-import { fetchMyAdverts } from '@/api/products';
 import { SearchIcon } from '@/assets/icons';
 import ProductImage from '@/components/common/ProductImage';
 import Dropdown from '@/components/ui/Dropdown';
@@ -16,6 +15,8 @@ import {
   EMPTY_CATALOGUE_FILTERS,
   type TBuyerSortKey,
 } from '@/constants/marketplace';
+import { getProductCardPath, ROUTES } from '@/constants/routes';
+import { fetchMyAdverts } from '@/server/products';
 import type { TProductPage, TProductQuery } from '@/types/catalogue';
 import type { TProduct } from '@/types/marketplace';
 import { filterAndSortProducts } from '@/utils/filterAndSortProducts';
@@ -128,7 +129,7 @@ function MyAdsResults({
                 </div>
                 <div className="min-w-0 flex-1">
                   <Link
-                    href={'/product-card/' + product.id}
+                    href={getProductCardPath(product.id)}
                     className="block break-words hover:text-blue-700"
                   >
                     {product.name}
@@ -188,7 +189,7 @@ export default function MyAdverts() {
           </button>
         </form>
         <Link
-          href="/personal-office/new-ad"
+          href={ROUTES.NEW_AD}
           className="flex min-h-[50px] w-full max-w-[215px] items-center justify-center self-end rounded-default bg-gradient-to-r from-amber-500 to-orange-300 px-4 py-2 text-white shadow transition-colors hover:from-amber-500 hover:to-amber-500"
         >
           Додати оголошення

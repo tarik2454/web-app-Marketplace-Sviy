@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import Container from '@/components/common/Container';
 import PageWrapper from '@/components/common/PageWrapper';
+import { ROUTES } from '@/constants/routes';
 import { useBuyer } from '@/providers/BuyerProvider';
 import type { TProduct } from '@/types/marketplace';
 
@@ -141,7 +142,7 @@ export default function ProductDetailPage({
     return (
       <ProductNotice title={notice.title} message={notice.message}>
         <Link
-          href="/catalogue"
+          href={ROUTES.CATALOGUE}
           className="text-blue-700 underline underline-offset-2"
         >
           Перейти до каталогу
@@ -168,7 +169,7 @@ export default function ProductDetailPage({
             Спробувати ще раз
           </button>
           <Link
-            href="/catalogue"
+            href={ROUTES.CATALOGUE}
             className="text-blue-700 underline underline-offset-2"
           >
             Перейти до каталогу

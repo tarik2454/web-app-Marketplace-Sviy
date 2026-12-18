@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import Container from '@/components/common/Container';
 import Logo from '@/components/common/Logo';
 import useModal from '@/hooks/useModal';
-import { fetchCatalog } from '@/queries/categories';
+import { fetchCatalog } from '@/server/categories';
 import type { TCatalogCategory } from '@/types/catalogue';
 
 import CatalogButton from './Catalog/CatalogButton';

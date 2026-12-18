@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowLink } from '@/components/ui/Buttons/ArrowButton';
+import { ROUTES } from '@/constants/routes';
 
 export default function PasswordChanged() {
   return (
@@ -14,7 +15,7 @@ export default function PasswordChanged() {
         </span>
       </div>
       <div className="flex justify-center">
-        <ArrowLink href="/signin">
+        <ArrowLink href={ROUTES.SIGN_IN}>
           <span>Увійти</span>
         </ArrowLink>
       </div>
