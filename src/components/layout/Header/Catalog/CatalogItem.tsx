@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { ChevronRightIcon } from '@/assets/icons';
+import { getCatalogueCategoryPath } from '@/constants/routes';
 import type { TCatalogCategory } from '@/types/catalogue';
 
 type TCatalogItemProps = {
@@ -20,7 +21,7 @@ export default function CatalogItem({
 }: TCatalogItemProps) {
   const hasChildren = category.sub_categories.length > 0;
   const showMobileCategoryButton = mobile && hasChildren;
-  const href = '/catalogue?category=' + category.id;
+  const href = getCatalogueCategoryPath(category.id);
   const label =
     'flex min-w-0 flex-1 items-center px-4 py-2.5 text-left md:pl-5';
   const arrow = (

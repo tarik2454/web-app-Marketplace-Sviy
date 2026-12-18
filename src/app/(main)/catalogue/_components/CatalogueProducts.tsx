@@ -3,27 +3,27 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 
 import Container from '@/components/common/Container';
+import ProductGridSkeleton from '@/components/common/ProductGridSkeleton';
 import Section from '@/components/common/Section';
 import { BUYER_SORT_OPTIONS } from '@/constants/marketplace';
+import { useBuyerCategories } from '@/hooks/useBuyerCategories';
 import useScreenSize from '@/hooks/useMediaQuery';
-import {
-  fetchBuyerCategories,
-  type TBuyerCategory,
-} from '@/queries/category-options';
 
-import CataloguePagination from './CataloguePagination';
+import CataloguePagination, {
+  CATALOGUE_GRID_CLASSES,
+} from './CataloguePagination';
 import Filter from './Filter';
 import FilterControlButtons from './FilterControlButtons';
 import SortingMenu from './SortingMenu';
 import { useCatalogueResults } from '../_hooks/useCatalogueResults';
 
-type TLoadedCategories = { categories: TBuyerCategory[]; error: string | null };
-
 function CatalogueLoading() {
   return (
-    <p role="status" className="px-4 py-10">
-      Завантажуємо оголошення…
-    </p>
+    <Section className="pt-10 md:pt-[64px] xl:pt-[88px]">
+      <Container>
+        <ProductGridSkeleton count={3} className={CATALOGUE_GRID_CLASSES} />
+      </Container>
+    </Section>
   );
 }
 
@@ -32,40 +32,15 @@ type TCatalogueProductsProps = { ownerId?: number };
 function CatalogueProductsContent({ ownerId }: TCatalogueProductsProps) {
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [categoryState, setCategoryState] = useState<TLoadedCategories>({
-    categories: [],
-    error: null,
-  });
   const { isOnMobile, isOnTablet, isOnDesktop } = useScreenSize();
   let itemsPerPage = 9;
   if (isOnMobile) itemsPerPage = 6;
   else if (isOnTablet) itemsPerPage = 8;
 
   const catalogue = useCatalogueResults(itemsPerPage, ownerId);
+  const { categories, error: categoryError } = useBuyerCategories();
   const isFilterVisible = filterOpen && !isOnDesktop;
   const isSortMenuVisible = sortMenuOpen && isOnMobile;
-
-  useEffect(() => {
-    let active = true;
-    fetchBuyerCategories()
-      .then((categories) => {
-        if (active) setCategoryState({ categories, error: null });
-      })
-      .catch((error) => {
-        if (active) {
-          setCategoryState({
-            categories: [],
-            error:
-              error instanceof Error
-                ? error.message
-                : 'Не вдалося завантажити категорії.',
-          });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (!isFilterVisible) return;
@@ -78,7 +53,7 @@ function CatalogueProductsContent({ ownerId }: TCatalogueProductsProps) {
 
   const categoryOptions = useMemo(() => {
     const categoriesById = new Map(
-      categoryState.categories.map((category) => [category.id, category.label])
+      categories.map((category) => [category.id, category.label])
     );
     const pageProducts = catalogue.pageProducts ?? [];
     for (const product of pageProducts) {
@@ -93,7 +68,7 @@ function CatalogueProductsContent({ ownerId }: TCatalogueProductsProps) {
       }
     }
     return [...categoriesById].map(([value, label]) => ({ value, label }));
-  }, [categoryState.categories, catalogue.pageProducts]);
+  }, [categories, catalogue.pageProducts]);
 
   const showResults = !catalogue.isLoading;
   const hasProducts = catalogue.visibleProducts.length > 0;
@@ -120,17 +95,20 @@ function CatalogueProductsContent({ ownerId }: TCatalogueProductsProps) {
               productCount={catalogue.totalCount}
             />
 
-            {categoryState.error && (
+            {categoryError && (
               <p role="status" className="mb-4 text-sm text-neutral-600">
-                Фільтр категорій тимчасово недоступний: {categoryState.error}
+                Фільтр категорій тимчасово недоступний: {categoryError}
               </p>
             )}
 
-            {(catalogue.isLoading || catalogue.isPaging) && (
-              <p
-                role="status"
-                className={catalogue.isPaging ? 'sr-only' : undefined}
-              >
+            {catalogue.isLoading && (
+              <ProductGridSkeleton
+                count={itemsPerPage}
+                className={CATALOGUE_GRID_CLASSES}
+              />
+            )}
+            {!catalogue.isLoading && catalogue.isPaging && (
+              <p role="status" className="sr-only">
                 Завантажуємо оголошення…
               </p>
             )}

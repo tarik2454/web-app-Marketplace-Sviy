@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import ProductGridSkeleton from '@/components/common/ProductGridSkeleton';
 import Slider from '@/components/common/Slider';
 import { DEFAULT_PRODUCT_PAGE_SIZE } from '@/constants/marketplace';
 import { useBuyer } from '@/providers/BuyerProvider';
@@ -25,7 +26,7 @@ export default function BuyerProductShelf({
   pageLink,
   emptyMessage = 'Оголошень поки немає.',
 }: TBuyerProductShelfProps) {
-  const { loadProducts, loadProduct } = useBuyer();
+  const { loadProducts, loadProduct, catalogueRevision } = useBuyer();
   const [loadedShelf, setLoadedShelf] = useState<TLoadedShelf>(null);
   const [failedShelf, setFailedShelf] = useState<TFailedShelf>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -86,7 +87,14 @@ export default function BuyerProductShelf({
     return () => {
       active = false;
     };
-  }, [loadProduct, loadProducts, ownerId, requestedIds, requestKey]);
+  }, [
+    loadProduct,
+    loadProducts,
+    catalogueRevision,
+    ownerId,
+    requestedIds,
+    requestKey,
+  ]);
 
   const currentProducts =
     loadedShelf?.key === requestKey
@@ -98,7 +106,12 @@ export default function BuyerProductShelf({
     failedShelf?.key === requestKey ? failedShelf.message : null;
 
   if (currentProducts === null && currentError === null) {
-    return <p role="status">Завантажуємо оголошення…</p>;
+    return (
+      <ProductGridSkeleton
+        count={Math.min(productIds?.length ?? 4, 4)}
+        className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-4 xl:grid-cols-4 xl:gap-6 max-md:[&>li:nth-child(n+2)]:hidden md:max-xl:[&>li:nth-child(n+3)]:hidden"
+      />
+    );
   }
   if (currentError) {
     return (

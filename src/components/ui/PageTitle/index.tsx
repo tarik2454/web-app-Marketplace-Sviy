@@ -6,7 +6,7 @@ export default function PageTitle({ name, stylesPageTitle }: TPageTitleProps) {
   return (
     <h1
       className={twMerge(
-        'font-lora text-[32px]/[41px] font-normal text-neutral-800 xl:text-[40px]/[51px]',
+        'font-lora text-[32px]/[41px] font-normal text-ink xl:text-[40px]/[51px]',
         stylesPageTitle
       )}
     >

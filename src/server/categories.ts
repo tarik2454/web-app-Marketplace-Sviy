@@ -4,6 +4,10 @@ import { parsePositiveId } from '@/utils/positive-id';
 
 import { API } from './client';
 
+export type TBuyerCategory = { id: string; label: string };
+
+let catalogRequest: Promise<TCatalogCategory[]> | undefined;
+
 function parseCategory(value: unknown): TCatalogCategory {
   if (!isJsonRecord(value)) {
     throw new Error('Каталог має неочікуваний формат.');
@@ -41,4 +45,25 @@ function getCatalogCategories(data: unknown): TCatalogCategory[] {
 export async function requestCategories(): Promise<TCatalogCategory[]> {
   const response = await API.get<unknown>('/api/catalog/category/');
   return getCatalogCategories(response.data);
+}
+
+export function fetchCatalog(): Promise<TCatalogCategory[]> {
+  catalogRequest ??= requestCategories().catch((error) => {
+    catalogRequest = undefined;
+    throw error;
+  });
+  return catalogRequest;
+}
+
+export function flattenCategories(
+  categories: readonly TCatalogCategory[]
+): TBuyerCategory[] {
+  return categories.flatMap((category) => [
+    { id: String(category.id), label: category.name },
+    ...flattenCategories(category.sub_categories),
+  ]);
+}
+
+export async function fetchBuyerCategories(): Promise<TBuyerCategory[]> {
+  return flattenCategories(await fetchCatalog());
 }

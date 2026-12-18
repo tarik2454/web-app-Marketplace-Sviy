@@ -1,0 +1,43 @@
+name: Deployment smoke probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deployment to check
+        required: true
+        type: choice
+        options: [stage, prod]
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      TARGET: ${{ inputs.target }}
+      STAGE_SITE_URL: ${{ vars.STAGE_SITE_URL }}
+      PROD_SITE_URL: ${{ vars.PROD_SITE_URL }}
+    steps:
+      - name: Check health, home and catalogue
+        shell: bash
+        run: |
+          if [[ "$TARGET" == prod ]]; then
+            SITE_URL="$PROD_SITE_URL"
+          else
+            SITE_URL="$STAGE_SITE_URL"
+          fi
+          if [[ -z "$SITE_URL" || "$SITE_URL" != https://* ]]; then
+            echo 'Configure the stage and production HTTPS origins in repository variables.' >&2
+            exit 1
+          fi
+          origin="${SITE_URL%/}"
+          for route in /api/health / /catalogue; do
+            code=$(curl --fail --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' -- "$origin$route")
+            if [[ "$code" != 200 ]]; then
+              echo "Expected HTTP 200 on $route, received $code" >&2
+              exit 1
+            fi
+            echo "Checked $route"
+          done

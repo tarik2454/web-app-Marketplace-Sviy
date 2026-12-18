@@ -11,7 +11,7 @@ function ArrowIcon({ className = '' }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`flex h-7 w-7 items-center justify-center rounded-full bg-blue-700 text-white transition-all group-hover:rotate-[50deg] group-active:bg-white group-active:text-blue-700 xl:h-[34px] xl:w-[34px] ${className}`}
+      className={`flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white transition-all group-hover:rotate-[50deg] group-active:bg-white group-active:text-brand xl:h-[34px] xl:w-[34px] ${className}`}
     >
       <ArrowUpRightIcon />
     </span>

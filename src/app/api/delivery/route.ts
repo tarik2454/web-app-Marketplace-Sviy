@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import type { TDirectoryEntry, TDirectoryKind } from '@/api/delivery';
+import type { TDirectoryEntry, TDirectoryKind } from '@/server/delivery';
 
 const methods = {
   cities: ['Address', 'getCities'],

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { SearchIcon } from '@/assets/icons';
 import Container from '@/components/common/Container';
 import ProductCardListItem from '@/components/common/ProductCardListItem';
+import ProductGridSkeleton from '@/components/common/ProductGridSkeleton';
 import Section from '@/components/common/Section';
 import Dropdown from '@/components/ui/Dropdown';
 import Pagination from '@/components/ui/Pagination';
@@ -13,9 +14,9 @@ import {
   EMPTY_CATALOGUE_FILTERS,
   type TBuyerSortKey,
 } from '@/constants/marketplace';
+import { useBuyerCategories } from '@/hooks/useBuyerCategories';
 import ScreenSize from '@/hooks/useMediaQuery';
 import { useBuyer } from '@/providers/BuyerProvider';
-import { fetchBuyerCategories } from '@/queries/category-options';
 import type { TProduct } from '@/types/marketplace';
 import { filterAndSortProducts } from '@/utils/filterAndSortProducts';
 
@@ -37,16 +38,13 @@ export default function FavoritesSection({
 }: {
   isInPersonalOffice?: boolean;
 }) {
-  const { favoriteIds, products, loadProduct } = useBuyer();
+  const { favoriteIds, products, loadProduct, catalogueRevision } = useBuyer();
   const { isOnMobile, isOnTablet } = ScreenSize();
   const [loadedFavorites, setLoadedFavorites] =
     useState<TLoadedFavorites>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [sort, setSort] = useState<TBuyerSortKey | null>(null);
-  const [categoryLabels, setCategoryLabels] = useState<Map<string, string>>(
-    () => new Map()
-  );
   const requestKey = favoriteIds.join(',');
 
   useEffect(() => {
@@ -69,25 +67,9 @@ export default function FavoritesSection({
     return () => {
       active = false;
     };
-  }, [favoriteIds, loadProduct, requestKey]);
+  }, [favoriteIds, loadProduct, catalogueRevision, requestKey]);
 
-  useEffect(() => {
-    if (!isInPersonalOffice) return;
-    let active = true;
-    fetchBuyerCategories().then(
-      (categories) => {
-        if (active) {
-          setCategoryLabels(
-            new Map(categories.map(({ id, label }) => [id, label]))
-          );
-        }
-      },
-      () => undefined
-    );
-    return () => {
-      active = false;
-    };
-  }, [isInPersonalOffice]);
+  const { categories } = useBuyerCategories(isInPersonalOffice);
 
   const favorites = useMemo(() => {
     const productsById = new Map(
@@ -100,6 +82,9 @@ export default function FavoritesSection({
   }, [favoriteIds, products]);
 
   const categoryOptions = useMemo(() => {
+    const categoryLabels = new Map(
+      categories.map(({ id, label }) => [id, label])
+    );
     const categoryIds = new Set(
       favorites.flatMap(({ categoryId }) =>
         categoryId === undefined ? [] : [String(categoryId)]
@@ -112,7 +97,7 @@ export default function FavoritesSection({
         label: categoryLabels.get(id) ?? `Категорія ${id}`,
       })),
     ];
-  }, [categoryLabels, favorites]);
+  }, [categories, favorites]);
   const selectedCategory = categoryOptions.some(
     ({ value }) => value === category
   )
@@ -137,9 +122,19 @@ export default function FavoritesSection({
     itemsPerPage = pageSizes.tablet;
   }
 
+  const gridClasses = isInPersonalOffice
+    ? 'mb-8 grid grid-cols-1 gap-5 md:mb-10 md:grid-cols-2 md:gap-x-4 xl:grid-cols-3 xl:gap-x-6'
+    : 'mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-4 xl:gap-6';
+
   const content = () => {
     if (loadedFavorites?.key !== requestKey) {
-      return <p role="status">Завантажуємо обрані оголошення…</p>;
+      return (
+        <ProductGridSkeleton
+          count={Math.max(1, Math.min(favoriteIds.length, itemsPerPage))}
+          className={gridClasses}
+          message="Завантажуємо обрані оголошення…"
+        />
+      );
     }
     if (loadedFavorites.error) {
       return <p role="alert">{loadedFavorites.error}</p>;
@@ -156,11 +151,7 @@ export default function FavoritesSection({
         key={JSON.stringify([query, selectedCategory, sort])}
         itemsPerPage={itemsPerPage}
         array={visibleFavorites}
-        styleUl={
-          isInPersonalOffice
-            ? 'mb-8 grid grid-cols-1 gap-5 md:mb-10 md:grid-cols-2 md:gap-x-4 xl:grid-cols-3 xl:gap-x-6'
-            : 'mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-4 xl:gap-6'
-        }
+        styleUl={gridClasses}
         renderItemLi={renderProduct}
       />
     );

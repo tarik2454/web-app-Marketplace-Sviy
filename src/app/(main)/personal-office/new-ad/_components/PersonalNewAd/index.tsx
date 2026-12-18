@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { useFormik } from 'formik';
 import { toast } from 'react-toastify';
 
-import { createAdvert, uploadAdvertPhotos } from '@/api/adverts';
 import Container from '@/components/common/Container';
 import Section from '@/components/common/Section';
 import ArrowButton from '@/components/ui/Buttons/ArrowButton';
@@ -17,7 +16,9 @@ import {
   PICKUP_LABEL,
 } from '@/constants/transaction-labels';
 import useModal from '@/hooks/useModal';
-import { fetchCatalog } from '@/queries/categories';
+import { useBuyer } from '@/providers/BuyerProvider';
+import { createAdvert, uploadAdvertPhotos } from '@/server/adverts';
+import { fetchCatalog } from '@/server/categories';
 import type { TNewAdvertPayload } from '@/types/advert';
 import type { TCatalogCategory } from '@/types/catalogue';
 
@@ -103,6 +104,7 @@ function toAdvertPayload(values: TNewAdFormValues): TNewAdvertPayload {
 }
 
 export default function PersonalNewAd() {
+  const { invalidateCatalogue } = useBuyer();
   const { isOpenModal, handleOpenModal, handleCloseModal } = useModal();
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [catalogResult, setCatalogResult] = useState<TCatalogResult | null>(
@@ -188,6 +190,7 @@ export default function PersonalNewAd() {
           const createdAdvert = await createAdvert(toAdvertPayload(values));
           advertId = createdAdvert.id;
           setCreatedAdvertId(advertId);
+          invalidateCatalogue();
         }
 
         const photosToUpload = photos.filter(
@@ -200,6 +203,7 @@ export default function PersonalNewAd() {
 
           try {
             await uploadAdvertPhotos({ photos: [photo.file], advertId });
+            invalidateCatalogue();
             updatePhotoStatus(photo.id, 'uploaded');
           } catch (error) {
             failedUploads += 1;
@@ -311,12 +315,8 @@ export default function PersonalNewAd() {
                 formik={formik}
                 catalogData={catalogData}
                 disabled={isLocked || formik.isSubmitting}
+                loading={catalogLoading}
               />
-              {catalogLoading && (
-                <p className="mb-4 text-sm text-gray-600" role="status">
-                  Завантажуємо категорії…
-                </p>
-              )}
               {catalogError && (
                 <div
                   className="mb-4 flex flex-wrap items-center gap-3"

@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from 'react';
 
-import { fetchSales, updateSaleStatus } from '@/api/account-records';
 import RecordResults from '@/app/(main)/personal-office/_components/RecordResults';
 import { selectVisibleOrderPage } from '@/app/(main)/personal-office/_utils/account-records';
 import Dropdown from '@/components/ui/Dropdown';
 import { ACCOUNT_RECORD_SORT_OPTIONS } from '@/constants/account-records';
 import { useAccountPage } from '@/hooks/useAccountPage';
 import { useAccountRecordPagination } from '@/hooks/useAccountRecordPagination';
+import { fetchSales, updateSaleStatus } from '@/server/account-records';
 import type { TAccountOrderRecord } from '@/types/account-records';
 
 import MySalesList from './MySalesList';

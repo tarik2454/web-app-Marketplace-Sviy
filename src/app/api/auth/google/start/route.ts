@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 
+import { ROUTES } from '@/constants/routes';
 import {
   authJson,
   getStringProperty,
@@ -26,7 +27,9 @@ export async function POST(request: NextRequest) {
 
   const body: unknown = await request.json().catch(() => null);
   const returnTo =
-    isJsonRecord(body) && body.returnTo === '/signup' ? '/signup' : '/signin';
+    isJsonRecord(body) && body.returnTo === ROUTES.SIGN_UP
+      ? ROUTES.SIGN_UP
+      : ROUTES.SIGN_IN;
   const result = await requestMarketplace('/api/account/user/google/start/', {
     method: 'POST',
   });

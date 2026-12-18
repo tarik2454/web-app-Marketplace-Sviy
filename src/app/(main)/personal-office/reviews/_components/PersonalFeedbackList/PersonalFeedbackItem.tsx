@@ -4,7 +4,6 @@ import { useState } from 'react';
 
 import Link from 'next/link';
 
-import { getRecordErrorMessage } from '@/api/account-records';
 import {
   RecordStatus,
   ReviewProductImage,
@@ -12,7 +11,9 @@ import {
 import RecordDetailsButton from '@/app/(main)/personal-office/_components/RecordDetailsButton';
 import { TrashIcon } from '@/assets/icons';
 import { ACCOUNT_RECORD_MISSING_DATE } from '@/constants/account-records';
+import { getProductCardPath } from '@/constants/routes';
 import { useAccountRecordDetails } from '@/hooks/useAccountRecordDetails';
+import { getRecordErrorMessage } from '@/server/account-records';
 import type { TAccountReviewRecord } from '@/types/account-records';
 
 import ReviewRating from './ReviewRating';
@@ -117,7 +118,7 @@ export default function PersonalFeedbackItem({ review, onDelete }: TProps) {
               {review.product.id && (
                 <Link
                   className="inline-flex max-w-[196px] items-center justify-center rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 px-8 py-2.5 text-sm text-white shadow transition-colors hover:from-amber-500 hover:to-amber-500 md:max-w-full md:py-3 md:text-base"
-                  href={`/product-card/${review.product.id}`}
+                  href={getProductCardPath(review.product.id)}
                 >
                   Переглянути товар
                 </Link>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { ArrowUpRightIcon } from '@/assets/icons';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import { ROUTES } from '@/constants/routes';
 
 export default function ButtonBlock() {
   const router = useRouter();
@@ -12,13 +13,13 @@ export default function ButtonBlock() {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <OrangeButton
-        onClick={() => router.push('/catalogue')}
+        onClick={() => router.push(ROUTES.CATALOGUE)}
         cssSettings="max-w-[155px]"
       >
         До каталогу
       </OrangeButton>
       <Link
-        href="/personal-office/my-purchases"
+        href={ROUTES.MY_PURCHASES}
         className="flex items-center gap-3 text-blue-700 underline"
       >
         Мої покупки

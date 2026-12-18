@@ -11,7 +11,8 @@ import {
 } from '@/assets/icons';
 import Container from '@/components/common/Container';
 import { districts } from '@/constants/districts';
-import { flattenCategories } from '@/queries/category-options';
+import { ROUTES } from '@/constants/routes';
+import { flattenCategories } from '@/server/categories';
 import type { TCatalogCategory } from '@/types/catalogue';
 
 export default function SearchProducts({
@@ -42,7 +43,7 @@ export default function SearchProducts({
             if (category) params.set('category', category);
             if (query.trim()) params.set('q', query.trim());
             toggleSearchVisibility();
-            router.push('/catalogue' + (params.size ? '?' + params : ''));
+            router.push(ROUTES.CATALOGUE + (params.size ? '?' + params : ''));
           }}
         >
           <div className="flex flex-col gap-3 xl:h-[50px] xl:flex-row xl:gap-0 xl:rounded-default xl:border xl:border-blue-700">

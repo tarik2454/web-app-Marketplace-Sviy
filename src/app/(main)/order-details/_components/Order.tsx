@@ -6,16 +6,18 @@ import Link from 'next/link';
 
 import { Form, Formik } from 'formik';
 
-import { createOrder, InvalidOrderResponseError } from '@/api/orders';
 import OrderFinalPrice from '@/components/common/OrderFinalPrice';
 import UnavailableCartItems from '@/components/common/UnavailableCartItems';
 import SectionTitle from '@/components/ui/SectionTitle';
-import { CART_EMPTY_MESSAGE, CART_LOADING_MESSAGE } from '@/constants/cart';
+import { CART_EMPTY_MESSAGE } from '@/constants/cart';
+import { ROUTES } from '@/constants/routes';
 import { useCartProducts } from '@/hooks/useCartProducts';
 import { useBuyer } from '@/providers/BuyerProvider';
+import { createOrder, InvalidOrderResponseError } from '@/server/orders';
 import type { TCreateOrderRequest } from '@/types/marketplace';
 
 import AfterOrder from './AfterOrder';
+import CheckoutSkeleton from './CheckoutSkeleton';
 import Delivery from './Delivery';
 import OrderCheckout from './OrderCheckout';
 import OrderListHeader from './OrderListHeader';
@@ -128,7 +130,7 @@ export default function Order() {
         <SectionTitle name={CHECKOUT_TITLE} />
         <div className="rounded-default bg-white p-6 text-center shadow-default">
           <p className="mb-4">{CART_EMPTY_MESSAGE}</p>
-          <Link href="/catalogue" className="text-blue-700 underline">
+          <Link href={ROUTES.CATALOGUE} className="text-blue-700 underline">
             Перейти до каталогу
           </Link>
         </div>
@@ -140,7 +142,7 @@ export default function Order() {
     return (
       <>
         <SectionTitle name={CHECKOUT_TITLE} />
-        <p role="status">{CART_LOADING_MESSAGE}</p>
+        <CheckoutSkeleton />
       </>
     );
   }

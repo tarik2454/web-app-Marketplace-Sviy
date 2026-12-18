@@ -3,13 +3,17 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import ProductCardListItem from '@/components/common/ProductCardListItem';
+import ProductGridSkeleton from '@/components/common/ProductGridSkeleton';
 import { DEFAULT_PRODUCT_PAGE_SIZE } from '@/constants/marketplace';
 import useScreenSize from '@/hooks/useMediaQuery';
 import { useBuyer } from '@/providers/BuyerProvider';
 import type { TProductPage } from '@/types/catalogue';
 
+const GRID_CLASSES =
+  'mb-6 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-x-4 xl:grid-cols-4 xl:gap-x-6 xl:gap-y-10';
+
 export default function NoveltiesList() {
-  const { loadProducts } = useBuyer();
+  const { loadProducts, catalogueRevision } = useBuyer();
   const { isOnMobile } = useScreenSize();
   const [pages, setPages] = useState<TProductPage[]>([]);
   const [requestedPage, setRequestedPage] = useState(1);
@@ -53,7 +57,7 @@ export default function NoveltiesList() {
     return () => {
       active = false;
     };
-  }, [loadProducts, requestKey, requestedPage]);
+  }, [loadProducts, catalogueRevision, requestKey, requestedPage]);
 
   const products = useMemo(
     () => pages.flatMap((page) => page.products),
@@ -85,17 +89,17 @@ export default function NoveltiesList() {
       </button>
     </div>
   );
-  if (pages.length === 0 && isLoading)
-    return <p role="status">Завантажуємо оголошення…</p>;
+  if (pages.length === 0 && isLoading) {
+    return (
+      <ProductGridSkeleton count={itemsPerStep} className={GRID_CLASSES} />
+    );
+  }
   if (pages.length === 0 && retryMessage) return retryMessage;
   if (visibleProducts.length === 0) return <p>Оголошень поки немає.</p>;
 
   return (
     <>
-      <ul
-        data-testid="novelties-grid"
-        className="mb-6 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-x-4 xl:grid-cols-4 xl:gap-x-6 xl:gap-y-10"
-      >
+      <ul data-testid="novelties-grid" className={GRID_CLASSES}>
         {visibleProducts.map((product) => (
           <ProductCardListItem key={product.id} product={product} />
         ))}

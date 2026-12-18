@@ -1,4 +1,4 @@
-import GoogleAuthFeedback from '@/components/auth/GoogleAuthFeedback';
+import GoogleAuthFeedback from '@/components/common/GoogleAuthFeedback';
 
 import FormLoginPassword from './FormLoginPassword';
 import FormPersonalData from './FormPersonalData';

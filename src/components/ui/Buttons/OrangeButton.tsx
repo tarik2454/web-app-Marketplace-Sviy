@@ -25,7 +25,7 @@ const OrangeButton = ({
         'flex items-center justify-center rounded-default px-8 py-[9px] text-sm/[20px] text-white shadow transition-colors md:py-3 md:text-base xl:py-4',
         disabled
           ? 'cursor-not-allowed bg-gray-300'
-          : 'bg-gradient-to-r from-amber-500 to-orange-300 hover:from-amber-500 hover:to-amber-500 active:from-orange-300 active:to-orange-300',
+          : 'bg-gradient-to-r from-accent to-accent-light hover:from-accent hover:to-accent active:from-accent-light active:to-accent-light',
         cssSettings
       )}
       onClick={onClick}

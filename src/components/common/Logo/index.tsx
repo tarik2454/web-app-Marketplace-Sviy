@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import logo from '@/assets/images/logo/sviy-logo.svg?url';
+import { ROUTES } from '@/constants/routes';
 
 const LOGO_SIZES = {
   header: 'h-[30px] w-[84px] md:h-[45px] md:w-[130px]',
@@ -15,7 +16,7 @@ export default function Logo({
   placement: 'header' | 'footer';
 }) {
   return (
-    <Link href="/">
+    <Link href={ROUTES.HOME}>
       <Image
         src={logo}
         alt="Свій — на головну"

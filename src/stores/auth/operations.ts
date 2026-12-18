@@ -1,20 +1,20 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 
-import { AuthRequestError, requestAuthRoute } from '@/api/auth-session';
+import { AuthRequestError, requestAuthRoute } from '@/server/auth-session';
 import {
   advanceAuthGeneration,
   clearToken,
   getAuthGeneration,
   isCurrentAuthGeneration,
   setTokenForGeneration,
-} from '@/api/client';
+} from '@/server/client';
 import {
   disableAccount,
   getCurrentUser,
   updatePassword,
   updateProfile,
-} from '@/api/profile';
+} from '@/server/profile';
 import type {
   TAuthFailure,
   TAuthFormValues,

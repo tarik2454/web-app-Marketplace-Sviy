@@ -1,0 +1,20 @@
+.slider :global(.swiper-wrapper) {
+  margin-bottom: 20px;
+}
+
+@screen md {
+  .slider :global(.swiper-wrapper) {
+    margin-bottom: 46px;
+  }
+}
+
+@screen xl {
+  .slider :global(.swiper-wrapper) {
+    margin-bottom: 40px;
+  }
+}
+
+.previousButton,
+.nextButton {
+  @apply relative inset-x-0 top-0 mt-0 inline-flex h-[44px] w-[44px] items-center justify-center rounded-circle border border-neutral-400;
+}

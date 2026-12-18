@@ -11,7 +11,11 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { fetchProductById, fetchProducts } from '@/api/products';
+import {
+  CatalogueCache,
+  getProductDetailKey,
+  getProductPageKey,
+} from '@/cache/catalogue-cache';
 import {
   DEFAULT_PRODUCT_PAGE_SIZE,
   MAX_CATALOG_PAGES,
@@ -19,6 +23,7 @@ import {
   MAX_RECENTLY_VIEWED,
   isProductPurchasable,
 } from '@/constants/marketplace';
+import { fetchProductById, fetchProducts } from '@/server/products';
 import {
   getBuyerServerSnapshot,
   getBuyerStateSnapshot,
@@ -53,6 +58,8 @@ type TBuyerContextValue = {
   loadProducts: (query?: TProductQuery) => Promise<TProductPage>;
   loadProduct: (productId: number) => Promise<TProduct | null>;
   loadCartProducts: () => Promise<number[]>;
+  catalogueRevision: number;
+  invalidateCatalogue: () => void;
 };
 
 const DEFAULT_PRODUCT_QUERY: TProductQuery = {
@@ -92,94 +99,90 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
     getBuyerServerSnapshot
   );
   const [products, setProducts] = useState<TProduct[]>([]);
-  const productPages = useRef(new Map<string, TProductPage>());
-  const productPageRequests = useRef(new Map<string, Promise<TProductPage>>());
-  const productRequests = useRef(new Map<number, Promise<TProduct | null>>());
+  const [pageCache] = useState(
+    () => new CatalogueCache<TProductPage>(MAX_CATALOG_PAGES)
+  );
+  const [detailCache] = useState(
+    () => new CatalogueCache<TProduct | null>(MAX_PRODUCT_CACHE)
+  );
+  const [catalogueRevision, setCatalogueRevision] = useState(0);
+  const catalogueGeneration = useRef(0);
   const productsRef = useRef<TProduct[]>(products);
 
   useEffect(() => {
     initializeBuyerState();
   }, []);
 
-  useEffect(() => {
-    productsRef.current = products;
-  }, [products]);
-
-  const loadProducts = useCallback(async (query = DEFAULT_PRODUCT_QUERY) => {
-    const key = JSON.stringify(query);
-    const cachedPage = productPages.current.get(key);
-    if (cachedPage) return cachedPage;
-    const pendingPage = productPageRequests.current.get(key);
-    if (pendingPage) return pendingPage;
-
-    const request = fetchProducts(query)
-      .then((page) => {
-        setProducts((currentProducts) =>
-          mergeProducts(currentProducts, page.products, [
-            ...getBuyerStateSnapshot().cartItems.map((item) => item.productId),
-            ...getBuyerStateSnapshot().favoriteIds,
-            ...getBuyerStateSnapshot().recentlyViewedIds,
-          ])
-        );
-        productPages.current.set(key, page);
-        while (productPages.current.size > MAX_CATALOG_PAGES) {
-          const oldestKey = productPages.current.keys().next().value;
-          if (oldestKey === undefined) break;
-          productPages.current.delete(oldestKey);
-        }
-        return page;
-      })
-      .finally(() => productPageRequests.current.delete(key));
-    productPageRequests.current.set(key, request);
-    return request;
+  const rememberProducts = useCallback((incoming: readonly TProduct[]) => {
+    const buyer = getBuyerStateSnapshot();
+    const merged = mergeProducts(productsRef.current, incoming, [
+      ...buyer.cartItems.map((item) => item.productId),
+      ...buyer.favoriteIds,
+      ...buyer.recentlyViewedIds,
+    ]);
+    productsRef.current = merged;
+    setProducts(merged);
   }, []);
 
-  const loadProduct = useCallback(async (productId: number) => {
-    const currentProduct = productsRef.current.find(
-      (product) => product.id === productId
-    );
-    if (currentProduct) return currentProduct;
-
-    const pendingRequest = productRequests.current.get(productId);
-    if (pendingRequest) return pendingRequest;
-
-    const request = fetchProductById(productId)
-      .then((product) => {
-        if (product) {
-          setProducts((currentProducts) =>
-            mergeProducts(
-              currentProducts,
-              [product],
-              [
-                ...getBuyerStateSnapshot().cartItems.map(
-                  (item) => item.productId
-                ),
-                ...getBuyerStateSnapshot().favoriteIds,
-                ...getBuyerStateSnapshot().recentlyViewedIds,
-                productId,
-              ]
-            )
+  const loadProducts = useCallback(
+    async (query = DEFAULT_PRODUCT_QUERY) => {
+      while (true) {
+        const generation = catalogueGeneration.current;
+        const page = await pageCache.get(getProductPageKey(query), () =>
+          fetchProducts(query)
+        );
+        if (generation !== catalogueGeneration.current) continue;
+        for (const product of page.products) {
+          detailCache.setIfFreshAbsent(
+            getProductDetailKey(product.id),
+            product
           );
         }
-        return product;
-      })
-      .finally(() => productRequests.current.delete(productId));
-    productRequests.current.set(productId, request);
-    return request;
-  }, []);
+        rememberProducts(page.products);
+        return page;
+      }
+    },
+    [pageCache, detailCache, rememberProducts]
+  );
 
-  const addToCart = useCallback((product: TProduct, quantity = 1) => {
-    if (!isProductPurchasable(product.availability)) return;
-    setProducts((currentProducts) =>
-      mergeProducts(currentProducts, [product], [product.id])
-    );
-    updateBuyerState((current) => ({
-      ...current,
-      cartItems: normalizeCart(
-        addCartItem(current.cartItems, product.id, quantity)
-      ),
-    }));
-  }, []);
+  const loadProduct = useCallback(
+    async (productId: number) => {
+      while (true) {
+        const generation = catalogueGeneration.current;
+        const product = await detailCache.get(
+          getProductDetailKey(productId),
+          () => fetchProductById(productId)
+        );
+        if (generation !== catalogueGeneration.current) continue;
+        if (product) rememberProducts([product]);
+        return product;
+      }
+    },
+    [detailCache, rememberProducts]
+  );
+
+  const invalidateCatalogue = useCallback(() => {
+    catalogueGeneration.current += 1;
+    pageCache.invalidate();
+    detailCache.invalidate();
+    productsRef.current = [];
+    setProducts([]);
+    setCatalogueRevision((revision) => revision + 1);
+  }, [pageCache, detailCache]);
+
+  const addToCart = useCallback(
+    (product: TProduct, quantity = 1) => {
+      if (!isProductPurchasable(product.availability)) return;
+      rememberProducts([product]);
+      updateBuyerState((current) => ({
+        ...current,
+        cartItems: normalizeCart(
+          addCartItem(current.cartItems, product.id, quantity)
+        ),
+      }));
+    },
+    [rememberProducts]
+  );
 
   const setQuantity = useCallback((productId: number, quantity: number) => {
     updateBuyerState((current) => ({
@@ -199,40 +202,39 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
     updateBuyerState((current) => ({ ...current, cartItems: [] }));
   }, []);
 
-  const toggleFavorite = useCallback((product: TProduct) => {
-    setProducts((currentProducts) =>
-      mergeProducts(currentProducts, [product], [product.id])
-    );
-    updateBuyerState((current) => ({
-      ...current,
-      favoriteIds: current.favoriteIds.includes(product.id)
-        ? current.favoriteIds.filter((id) => id !== product.id)
-        : [...current.favoriteIds, product.id],
-    }));
-  }, []);
+  const toggleFavorite = useCallback(
+    (product: TProduct) => {
+      rememberProducts([product]);
+      updateBuyerState((current) => ({
+        ...current,
+        favoriteIds: current.favoriteIds.includes(product.id)
+          ? current.favoriteIds.filter((id) => id !== product.id)
+          : [...current.favoriteIds, product.id],
+      }));
+    },
+    [rememberProducts]
+  );
 
-  const markViewed = useCallback((product: TProduct) => {
-    setProducts((currentProducts) =>
-      mergeProducts(currentProducts, [product], [product.id])
-    );
-    updateBuyerState((current) => ({
-      ...current,
-      recentlyViewedIds: [
-        product.id,
-        ...current.recentlyViewedIds.filter((id) => id !== product.id),
-      ].slice(0, MAX_RECENTLY_VIEWED),
-    }));
-  }, []);
+  const markViewed = useCallback(
+    (product: TProduct) => {
+      rememberProducts([product]);
+      updateBuyerState((current) => ({
+        ...current,
+        recentlyViewedIds: [
+          product.id,
+          ...current.recentlyViewedIds.filter((id) => id !== product.id),
+        ].slice(0, MAX_RECENTLY_VIEWED),
+      }));
+    },
+    [rememberProducts]
+  );
 
   const loadCartProducts = useCallback(async () => {
     const cartIds = getBuyerStateSnapshot()
       .cartItems.map((item) => item.productId)
       .filter((id, index, ids) => ids.indexOf(id) === index);
-    const missingIds = cartIds.filter(
-      (id) => !productsRef.current.some((product) => product.id === id)
-    );
     const fetchedProducts = await Promise.all(
-      missingIds.map((id) => loadProduct(id))
+      cartIds.map((id) => loadProduct(id))
     );
     const loadedIds = new Set([
       ...productsRef.current.map((product) => product.id),
@@ -268,6 +270,8 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
       loadProducts,
       loadProduct,
       loadCartProducts,
+      catalogueRevision,
+      invalidateCatalogue,
     }),
     [
       products,
@@ -283,6 +287,8 @@ export function BuyerProvider({ children }: { children: React.ReactNode }) {
       loadProducts,
       loadProduct,
       loadCartProducts,
+      catalogueRevision,
+      invalidateCatalogue,
     ]
   );
 

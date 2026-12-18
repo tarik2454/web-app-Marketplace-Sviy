@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 
-import {
-  createOrderReview,
-  getRecordErrorMessage,
-} from '@/api/account-records';
 import { StarIcon } from '@/assets/icons';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
 import Modal from '@/components/ui/Modal';
+import {
+  createOrderReview,
+  getRecordErrorMessage,
+} from '@/server/account-records';
 import type { TAccountOrderRecord, TRecordId } from '@/types/account-records';
 
 type TProps = {

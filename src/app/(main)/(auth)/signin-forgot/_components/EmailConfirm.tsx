@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowLink } from '@/components/ui/Buttons/ArrowButton';
+import { ROUTES } from '@/constants/routes';
 
 export default function EmailConfirmation({ email }: { email: string }) {
   return (
@@ -19,7 +20,7 @@ export default function EmailConfirmation({ email }: { email: string }) {
       </div>
       <div className="flex justify-center">
         <ArrowLink
-          href={`/recover-password?email=${encodeURIComponent(email)}`}
+          href={`${ROUTES.RECOVER_PASSWORD}?email=${encodeURIComponent(email)}`}
         >
           <span className="text-nowrap">Встановити новий пароль</span>
         </ArrowLink>

@@ -1,3 +1,5 @@
+import { ROUTES } from '@/constants/routes';
+
 import type { TQuestion } from '../_types/question';
 
 export const questions: readonly TQuestion[] = [
@@ -15,7 +17,7 @@ export const questions: readonly TQuestion[] = [
     id: 3,
     question: 'Як СВІЙ доставляє?',
     text: 'Усі доставки організовуються продавцями, у яких ви замовляєте на СВІЙ, через відповідних перевізників. Якщо у вашому кошику є кілька роздрібних продавців, плата за доставку стягуватиметься з кожного продавця, оскільки кожен роздрібний продавець доставлятиме свої товари окремо. Більш детально про доставку та оплату можна дізнатись ',
-    link: '/delivery',
+    link: ROUTES.DELIVERY,
   },
   {
     id: 4,

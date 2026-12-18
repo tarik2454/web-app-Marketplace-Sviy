@@ -1,124 +1,89 @@
-# Свій — фронтенд маркетплейсу
+# Marketplace Sviy
 
-## Локальний запуск
+Marketplace Sviy connects shoppers with local Ukrainian producers. Buyers can browse and save listings, place orders for pickup or Nova Poshta delivery, and leave reviews. Sellers can publish listings with photos and manage sales from their account.
 
-1. Встановіть Node.js 24 LTS і виконайте `npm ci`.
-2. Скопіюйте `.env.example` у `.env.local` і задайте адреси API свого середовища. `NEXT_PUBLIC_API_BASE_URL` використовується браузером та вбудовується під час збірки. Якщо він порожній, інфраструктура має маршрутизувати запити каталогу, замовлень та профілю на API під тим самим доменом. `MARKETPLACE_API_BASE_URL` — приватна адреса upstream для серверних маршрутів авторизації. Для доставки потрібен серверний `NOVA_POSHTA_API_KEY`.
-3. Виконайте `npm run dev` і відкрийте `http://localhost:3000`.
+This repository contains the Ukrainian-language web storefront and account area, built with Next.js, React, TypeScript, and Tailwind CSS.
 
-Для локального запуску production-збірки виконайте `npm run build` і `npm start`.
+[Live storefront](https://web-app-marketplace-sviy.vercel.app/) · [Backend API](https://github.com/tarik2454/backend-web-app-Marketplace-Sviy)
 
-Для контейнерного запуску виконайте `docker compose --env-file .env.local up --build` і відкрийте порт 3000. Для публічного розгортання потрібен HTTPS, зокрема для cookie сесії.
+## Quick start
 
-### Вхід через Google та Auth0
+Install Node.js 24 and start the [Marketplace API](https://github.com/tarik2454/backend-web-app-Marketplace-Sviy#readme) on port `3001`.
 
-Інтеграція необов’язкова. Для її ввімкнення задайте серверну змінну `AUTH0_ISSUER_URL` з тим самим значенням, що й у backend, а `APP_ORIGIN` — як зовнішню origin-адресу сайту зі схемою та хостом, без шляху. У Auth0 додайте `{APP_ORIGIN}/api/auth/google/callback` до дозволених callback URL; локально можна використовувати origin `http://localhost:3000`. Значення `APP_ORIGIN` також має збігатися з backend. Коли ці налаштування або приватна адреса backend відсутні, форми входу за паролем продовжують працювати, а Google-кнопки приховані.
-
-## Контракти інтеграції
-
-Маршрути входу й відновлення пароля описує [контракт авторизації](docs/auth-api-contract.md), а покупки, продажі та відгуки — [контракт особистого кабінету](docs/account-api-contract.md). Тіло замовлення, повторні запити та підтвердження суми описано в [контракті оформлення замовлення](docs/order-api-contract.md). Список оголошень поточного продавця читається з `GET /api/catalog/adverts/mine/` з bearer-токеном. Список приймає `page`, `page_size`, `search` та `ordering` і повертає `{ count, results }`; також підтримується масив оголошень. Для заявки на рекламу фронтенд надсилає `POST /api/marketing/inquiries/` з полями `email`, `phone` і `text`. Підтвердження показується після HTTP 201 або 202.
-
-## Перевірки
-
-`npm run format:check`, `npm run lint`, `npm run type-check` і `npm run build` перевіряють код та створюють production-збірку. Після збірки встановіть Chromium командою `npx playwright install chromium --only-shell` та виконайте `npm run test:e2e`. Тести запускають production-сервер на локальному порту 3190 та використовують тестові відповіді сервісів. Команда `npm run check:bundle` окремо перевіряє gzip-розмір скриптів початкового HTML.
-
-Під час коміту Husky запускає ESLint і Prettier для підготовлених файлів та перевіряє типи всього проєкту.
-
-## Розгортання на Vercel
-
-GitHub Actions перевіряє код і тести при push та у pull request. Інтеграція Vercel з GitHub створює Preview для робочих гілок і відстежує `prod` для production. Vercel перемикає production-домен на нову збірку після успішної перевірки `verify` для цього коміту. Для збірки та серверних функцій проєкт використовує Node.js 24.x.
-
-# Code styles
-
-## Наш сайт розробляється з використанням принципу "mobile first"
-
-Спочатку ми працюємо над версією для мобільних пристроїв, а потім адаптуємо для більших екранів.
-За принципом "mobile first" у tailwindcss стилях починаємо опис стилів з мобільного breakpoint'у і потім додаємо інші breakpoint'и в порядку зростання ширини екрану. Для мобільного breakpoint'у не потрібно використовувати ідентифікатор sm, оскільки він заданий за замовчуванням. Наприклад: `className="flex justify-between items-center gap-5 mb-3 md:gap-5 md:mb-5 xl:justify-stretch xl:items-start xl:gap-6 xl:mb-0"`.
-
-## component
-
-Ми створюємо нові компоненти за допомогою функцій та експортуємо їх одним рядком з використанням ключового слова export default. Компонент називається з великої літери і кемелкейсом(ExampleName). Наприклад: `export default function Reviews() {}`.
-
-## Підключення до API
-
-Бекенд розташований у сусідньому репозиторії `backend-web-app-Marketplace-Sviy`. Команди запуску MongoDB, NestJS та налаштування пошти описані в README бекенду. Для локальної роботи через один origin задайте у `.env.local`:
-
-```dotenv
-MARKETPLACE_API_BASE_URL=http://127.0.0.1:3001
-MARKETPLACE_PROXY_ORIGIN=http://127.0.0.1:3001
-NEXT_PUBLIC_API_BASE_URL=
-NEXT_PUBLIC_MEDIA_BASE_URL=
+```sh
+git clone https://github.com/tarik2454/web-app-Marketplace-Sviy.git
+cd web-app-Marketplace-Sviy
+npm ci
+cp .env.example .env.local
 ```
 
-Перезапустіть `npm run dev`. Next.js обслуговує форми входу та довідник доставки, а запити каталогу, замовлень, відгуків і фото передає до NestJS. Для production задайте адресу проксі під час збірки і приватну адресу API під час запуску.
+Set these values in `.env.local` to use the local API through the storefront's origin.
 
-## Архітектура фронтенду
+```dotenv
+APP_ORIGIN=http://localhost:3000
+MARKETPLACE_API_BASE_URL=http://127.0.0.1:3001
+MARKETPLACE_PROXY_ORIGIN=http://127.0.0.1:3001
+```
 
-| Каталог                                                   | Відповідальність                                                                                                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/app`                                                 | Маршрути Next.js та серверні обробники в `app/api`. Кореневий layout підключає провайдери й додає спільні шапку, основну область і підвал.                               |
-| `app/**/_components`, `_utils`, `_constants`, `_types.ts` | Компоненти, валідація, налаштування й типи конкретної сторінки. Складні екрани збираються в `_components`. Файл `page.tsx` приймає параметри маршруту й відкриває екран. |
-| `src/components/ui`                                       | Базові поля, кнопки у `Buttons`, модальні вікна й пагінація.                                                                                                             |
-| `src/components/common`                                   | Спільні компоненти маркетплейсу й розкладки, зокрема `MainShell`, `Container` і `PageWrapper`.                                                                           |
-| `src/components/auth`                                     | Спільні компоненти авторизації, які також використовуються поза групою `(auth)`, зокрема в профілі.                                                                      |
-| `src/api`, `src/queries`                                  | HTTP-клієнт, виклики сервісів і перевірка відповідей. У queries — повторне використання запитів та стан завантаження списків.                                            |
-| `src/providers`, `src/stores`, `src/hooks`                | Провайдери React, стан застосунку й спільні хуки.                                                                                                                        |
-| `src/types`, `constants`, `utils`, `lib`                  | Спільні моделі, налаштування предметної області, чисті функції та серверна логіка сесій.                                                                                 |
-| `src/assets`, `src/styles`, `src/data`                    | Зображення, іконки, шрифти, глобальні стилі та статичні дані.                                                                                                            |
+```sh
+npm run dev
+```
 
-Наприклад, маршрут `/catalogue` починається в `src/app/(main)/catalogue/page.tsx`. Його фільтри розташовані поруч у `_components`, запит товарів — у `src/api/products.ts`, а спільна картка товару — у `src/components/common/Card`.
+Open [http://localhost:3000](http://localhost:3000).
 
-У групі `(main)/(auth)` форми мають спільний layout і використовують компоненти з `(auth)/_components`. Сторінки кабінету зібрані в `personal-office`, де layout перевіряє сесію перед показом вкладок. Назви груп у дужках не входять до URL.
+### Optional configuration
 
-## типiзацiя
+- Set `NOVA_POSHTA_API_KEY` to load delivery directories from Nova Poshta.
+- For Google sign-in, match `AUTH0_ISSUER_URL` and `APP_ORIGIN` with the backend. Register `${APP_ORIGIN}/api/auth/google/callback` in Auth0.
+- Set `NEXT_PUBLIC_API_BASE_URL` when the browser should call a separate public API origin. The public API, media, and Cloudinary settings in [`.env.example`](.env.example) are applied at build time.
 
-Для типу пропсів додаємо префікс `T` і суфікс `Props` до назви компонента. Наприклад:<br />
-`type TSortingMenuProps = {
-  display: string;
-  closeButtonClick: () => void;
-};`<br />
-`export default function SortingMenu({ display, closeButtonClick }: TSortingMenuProps) {}`
+### Docker
 
-# Розробка фіч або багфіксів
+```sh
+docker compose --env-file .env.local up --build
+```
 
-- кожна фіча або багфікс виконується в окремій гілці
-- перед початком роботи над новою фічею або багфіксом оновлюємо локальну гілку `stage`, щоб вона відповідала `stage` на GitHub. В залежності від обраного способу взаємодії з Git<br />
-  a) переходимо в GitHub Desktop на гілку `stage` і робимо fetch+pull, щоб синхронізувати локальну гілку з тією, що на GitHub чи<br />
-  b) в терміналі<br />
-  `git checkout stage`<br />
-  `git pull`
-- робимо нову гілку з `stage`. Рекомендується давати назву гілки за шаблоном **feat/назва-фічі** та **bugfix/назва-бага**<br />
-  a) в GitHub Desktop<br />
-  чи<br />
-  b) в терміналі<br />
-  git checkout -b ‘feature/назва-фічі’
+The container serves the frontend on port `3000`. If the API runs on the Docker Desktop host, use `http://host.docker.internal:3001` for the two API origins and keep `APP_ORIGIN` set to the address you open in the browser.
 
-Працюємо у цій гілці та вносимо необхідні зміни. Комітимо зміни за потребою.
+## Checks
 
-- після того, як фіча готова, відправляємо історію (комміти) локальної гілки на GitHub і відкриваємо Pull request. У GitHub, що відкрився, уважно виберіть репозиторій вашого Tімліда і натисніть Create pull request
-- якщо необхідні редагування, вносимо їх у тій самій гілці і відправляємо зміни на GitHub. Поточний Pull request оновиться автоматично, відкривати новий не треба
-- після того як Pull request пройшов review коду, Тімлід приймає його (merge у гілку `stage`).
-- після того, як Pull request був прийнятий, розробник у GitHub Desktop: переходить на гілку `stage` і робить fetch+pull щоб синхронізувати локальну гілку з тієї що на GitHub в терміналі<br />
-  `git checkout stage`<br />
-  `git pull`
-- після синхронізації гілки `stage` розробник видаляє свою локальну гілку фічі/баги
+```sh
+npm run format:check
+npm run lint
+npm run type-check
+npm test
+```
 
-Для релізу відкрийте pull request зі `stage` у `prod`.
+Build the production bundle before running browser tests.
 
-# Коміти
+```sh
+npm run build
+npx playwright install chromium --only-shell
+npm run test:e2e
+```
 
-- коміти мають бути написані у такому стилі: **category: do something; do some other things**
-- кожен коміт має починатися з категорії зміни. Ви можете використовувати наступні категорії для всього:<br />
-  a) **feat**: Призначено для додавання нової функції<br />
-  b) **fix**: Призначений для виправлення помилки
-- після категорії має бути символ ":", що вказує на опис коміту.
+Playwright runs the production build against test API responses. CI also runs a container smoke test against the NestJS API with an isolated MongoDB instance. Run `npm run check:bundle` after a build to check the JavaScript size budgets separately.
 
-Повiдомлення:
+## Project structure
 
-- після двокрапки опис коміту має складатися з коротких операторів, що описують зміни. Кожен вислів має починатися з дієслова в теперiшнюму часi
-- твердження повинні бути відокремлені від самих себе символом ";"
+| Path                                                           | Responsibility                                             |
+| -------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`src/app`](src/app)                                           | Pages, route-specific components, and Next.js API handlers |
+| [`src/server`](src/server)                                     | Marketplace API requests and response parsing              |
+| [`src/cache`](src/cache), [`src/stores`](src/stores)           | Catalogue caching and application state                    |
+| [`src/components`](src/components), [`src/styles`](src/styles) | Shared UI, layout, and styles                              |
+| [`tests`](tests), [`unit-tests`](unit-tests)                   | Playwright and Vitest suites                               |
 
-Приклади:<br />
-feat: adds new button component; add new button components to templates<br />
-fix: adds the stop directive to button component to prevent propagation
-‌
+## Deployment
+
+Open feature and fix pull requests against `stage`. Release by opening a pull request from `stage` into `prod`. GitHub Actions reports the combined `verify` result. Vercel serves production from `prod` and creates preview deployments for working branches.
+
+See the [deployment runbook](docs/deployment.md) for environment settings, post-deployment checks, and rollback.
+
+## Documentation and support
+
+- [Authentication API](docs/auth-api-contract.md)
+- [Account API](docs/account-api-contract.md)
+- [Order API](docs/order-api-contract.md)
+
+For bugs and feature requests, open a [GitHub issue](https://github.com/tarik2454/web-app-Marketplace-Sviy/issues). Include the affected page or command and steps to reproduce the issue. The repository is maintained by [@tarik2454](https://github.com/tarik2454).
