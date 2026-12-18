@@ -17,13 +17,13 @@ export default function CatalogButton({
     <button
       aria-expanded={isClicked}
       onClick={catalogueClick}
-      className={`hidden items-center gap-2 justify-self-start rounded-default border border-blue-700 py-[11px] pl-8 pr-5 transition-colors md:flex ${
+      className={`hidden items-center justify-center gap-2 justify-self-start rounded-default border border-blue-700 px-[26px] py-[11px] transition-colors md:flex ${
         isClicked ? 'bg-blue-700 text-neutral-50' : 'text-blue-700'
       }`}
     >
       <Icon />
 
-      <p>Каталог</p>
+      <span>Каталог</span>
     </button>
   );
 }
