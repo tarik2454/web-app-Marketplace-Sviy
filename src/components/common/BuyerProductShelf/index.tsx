@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import ProductGridSkeleton from '@/components/common/ProductGridSkeleton';
 import Slider from '@/components/common/Slider';
 import { DEFAULT_PRODUCT_PAGE_SIZE } from '@/constants/marketplace';
 import { useBuyer } from '@/providers/BuyerProvider';
@@ -105,7 +106,12 @@ export default function BuyerProductShelf({
     failedShelf?.key === requestKey ? failedShelf.message : null;
 
   if (currentProducts === null && currentError === null) {
-    return <p role="status">Завантажуємо оголошення…</p>;
+    return (
+      <ProductGridSkeleton
+        count={Math.min(productIds?.length ?? 4, 4)}
+        className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-4 xl:grid-cols-4 xl:gap-6 max-md:[&>li:nth-child(n+2)]:hidden md:max-xl:[&>li:nth-child(n+3)]:hidden"
+      />
+    );
   }
   if (currentError) {
     return (

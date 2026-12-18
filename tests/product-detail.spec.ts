@@ -56,6 +56,33 @@ async function mockBuyerApi(page: Page) {
   );
 }
 
+test('product detail shows a skeleton until the product arrives', async ({
+  page,
+}) => {
+  await mockBuyerApi(page);
+  const pending = Promise.withResolvers<void>();
+  await page.route('**/api/catalog/adverts/42/', async (route) => {
+    await pending.promise;
+    await route.fulfill({ json: product });
+  });
+
+  const loading = page
+    .getByRole('status')
+    .filter({ hasText: 'Завантажуємо оголошення…' });
+  try {
+    await page.goto('/product-card/42');
+    await expect(loading.locator('[aria-hidden="true"]').first()).toBeVisible();
+    await expect(loading.getByText('Завантажуємо оголошення…')).toHaveClass(
+      'sr-only'
+    );
+  } finally {
+    pending.resolve();
+  }
+
+  await expect(page.getByRole('heading', { name: product.name })).toBeVisible();
+  await expect(loading).toHaveCount(0);
+});
+
 test('product detail actions share cart and favorite state and link to seller', async ({
   page,
 }) => {

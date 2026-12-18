@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { RecordPagination } from './AccountRecords';
+import AccountResultsSkeleton from './AccountResultsSkeleton';
 
 import type { TVisiblePage } from '../_utils/account-records';
 
@@ -27,7 +28,7 @@ export default function RecordResults({
   onPageChange,
   children,
 }: TProps) {
-  if (loading) return <p role="status">{loadingMessage}</p>;
+  if (loading) return <AccountResultsSkeleton message={loadingMessage} />;
 
   if (error) {
     return (

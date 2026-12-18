@@ -315,12 +315,8 @@ export default function PersonalNewAd() {
                 formik={formik}
                 catalogData={catalogData}
                 disabled={isLocked || formik.isSubmitting}
+                loading={catalogLoading}
               />
-              {catalogLoading && (
-                <p className="mb-4 text-sm text-gray-600" role="status">
-                  Завантажуємо категорії…
-                </p>
-              )}
               {catalogError && (
                 <div
                   className="mb-4 flex flex-wrap items-center gap-3"

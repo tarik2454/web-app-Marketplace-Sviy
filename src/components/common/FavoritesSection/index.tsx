@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { SearchIcon } from '@/assets/icons';
 import Container from '@/components/common/Container';
 import ProductCardListItem from '@/components/common/ProductCardListItem';
+import ProductGridSkeleton from '@/components/common/ProductGridSkeleton';
 import Section from '@/components/common/Section';
 import Dropdown from '@/components/ui/Dropdown';
 import Pagination from '@/components/ui/Pagination';
@@ -121,9 +122,19 @@ export default function FavoritesSection({
     itemsPerPage = pageSizes.tablet;
   }
 
+  const gridClasses = isInPersonalOffice
+    ? 'mb-8 grid grid-cols-1 gap-5 md:mb-10 md:grid-cols-2 md:gap-x-4 xl:grid-cols-3 xl:gap-x-6'
+    : 'mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-4 xl:gap-6';
+
   const content = () => {
     if (loadedFavorites?.key !== requestKey) {
-      return <p role="status">Завантажуємо обрані оголошення…</p>;
+      return (
+        <ProductGridSkeleton
+          count={Math.max(1, Math.min(favoriteIds.length, itemsPerPage))}
+          className={gridClasses}
+          message="Завантажуємо обрані оголошення…"
+        />
+      );
     }
     if (loadedFavorites.error) {
       return <p role="alert">{loadedFavorites.error}</p>;
@@ -140,11 +151,7 @@ export default function FavoritesSection({
         key={JSON.stringify([query, selectedCategory, sort])}
         itemsPerPage={itemsPerPage}
         array={visibleFavorites}
-        styleUl={
-          isInPersonalOffice
-            ? 'mb-8 grid grid-cols-1 gap-5 md:mb-10 md:grid-cols-2 md:gap-x-4 xl:grid-cols-3 xl:gap-x-6'
-            : 'mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-4 xl:gap-6'
-        }
+        styleUl={gridClasses}
         renderItemLi={renderProduct}
       />
     );
