@@ -10,6 +10,26 @@ const config: Config = {
     },
     extend: {
       colors: {
+        brand: {
+          DEFAULT: '#1565C0',
+          light: '#BBDEFB',
+        },
+        ink: {
+          DEFAULT: '#212121',
+          muted: '#656565',
+        },
+        surface: {
+          DEFAULT: '#FFFFFF',
+          muted: '#FAFAFA',
+        },
+        line: {
+          DEFAULT: '#B3C5D3',
+          light: '#BBDEFB',
+        },
+        accent: {
+          DEFAULT: '#FF9800',
+          light: '#FFCC80',
+        },
         blue: {
           90: '#386A93',
           200: '#BBDEFB',

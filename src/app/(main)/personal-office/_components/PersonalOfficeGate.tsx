@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import { useRouter } from 'next/navigation';
 
+import Skeleton from '@/components/ui/Skeleton';
 import { ROUTES } from '@/constants/routes';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore';
 import { selectAuth } from '@/stores/auth/authSlice';
@@ -48,10 +49,13 @@ export default function PersonalOfficeGate({
   return (
     <div
       aria-live="polite"
-      className="flex min-h-64 items-center justify-center px-4 text-center"
+      className="mx-auto flex min-h-64 w-full max-w-xl flex-col justify-center gap-4 px-4"
       role="status"
     >
-      Перевіряємо ваш сеанс…
+      <span className="sr-only">Перевіряємо ваш сеанс…</span>
+      <Skeleton className="h-8 w-1/2 rounded" />
+      <Skeleton className="h-16 w-full rounded-default" />
+      <Skeleton className="h-16 w-full rounded-default" />
     </div>
   );
 }

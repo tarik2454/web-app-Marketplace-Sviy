@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ChevronLeftIcon } from '@/assets/icons';
 import Container from '@/components/common/Container';
 import CloseButton from '@/components/ui/Buttons/CloseButton';
+import Skeleton from '@/components/ui/Skeleton';
 import { getCatalogueCategoryPath, ROUTES } from '@/constants/routes';
 import useScreenSize from '@/hooks/useMediaQuery';
 import type { TCatalogCategory } from '@/types/catalogue';
@@ -84,9 +85,12 @@ export default function Catalog({
           className="mx-auto max-w-[375px] py-5 md:mx-0 md:max-w-none md:px-8 md:py-4"
         >
           {isLoading && (
-            <p className="px-4 py-2 text-gray-600" role="status">
-              Завантажуємо категорії…
-            </p>
+            <div className="max-w-[302px] space-y-3 px-4 py-2" role="status">
+              <span className="sr-only">Завантажуємо категорії…</span>
+              {Array.from({ length: 5 }, (_, index) => (
+                <Skeleton key={index} className="h-8 w-full rounded-default" />
+              ))}
+            </div>
           )}
           {error && (
             <div

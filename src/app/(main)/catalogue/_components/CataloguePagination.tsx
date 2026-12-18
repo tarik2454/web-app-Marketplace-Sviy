@@ -4,6 +4,9 @@ import ProductCardListItem from '@/components/common/ProductCardListItem';
 import Pagination from '@/components/ui/Pagination';
 import type { TProduct } from '@/types/marketplace';
 
+export const CATALOGUE_GRID_CLASSES =
+  'mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-6';
+
 type TCataloguePaginationProps = {
   products: TProduct[];
   itemsPerPage: number;
@@ -60,7 +63,7 @@ export default class CataloguePagination extends Component<TCataloguePaginationP
           currentPage={page - 1}
           isPageData={true}
           onPageChange={(pageIndex) => onPageChange(pageIndex + 1)}
-          styleUl="mb-8 grid grid-cols-1 gap-6 md:mb-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-6"
+          styleUl={CATALOGUE_GRID_CLASSES}
           renderItemLi={(product) => (
             <ProductCardListItem key={product.id} product={product} />
           )}

@@ -86,7 +86,7 @@ export default function FormInput<Values extends FormikValues>({
 
       <div
         className={twMerge(
-          `relative flex gap-2 rounded-default border-[1px] bg-white px-4 py-3 focus-within:ring-2 focus-within:ring-blue-700 ${error ? 'border-red-800' : 'border-blue-200'}`,
+          `relative flex gap-2 rounded-default border-[1px] bg-surface px-4 py-3 focus-within:ring-2 focus-within:ring-brand ${error ? 'border-red-800' : 'border-line-light'}`,
           stylesInputWrapper
         )}
       >

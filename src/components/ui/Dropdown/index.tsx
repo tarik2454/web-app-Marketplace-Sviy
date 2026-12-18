@@ -45,7 +45,7 @@ export default function Dropdown({
 
       <div
         className={twMerge(
-          'rounded-default border-[1px] border-slate-300 bg-white px-4 py-1',
+          'rounded-default border-[1px] border-line bg-surface px-4 py-1',
           stylesInput
         )}
       >
@@ -56,22 +56,19 @@ export default function Dropdown({
             },
             menu: () => {
               return twMerge(
-                'w-full mt-[14px] bg-neutral-50 border-x-[1px] border-b-[1px] border-slate-300 rounded-default overflow-hidden absolute -left-[16px] xl:overflow-auto',
+                'w-full mt-[14px] bg-surface-muted border-x-[1px] border-b-[1px] border-line rounded-default overflow-hidden absolute -left-[16px] xl:overflow-auto',
                 menuClassName
               );
             },
             option: () => {
               return twMerge(
-                'px-5 py-2 bg-neutral-50 font-lato border-b-[1px] border-slate-300 last-of-type:border-b-0',
+                'px-5 py-2 bg-surface-muted font-lato border-b-[1px] border-line last-of-type:border-b-0',
                 optionClassName
               );
             },
 
             dropdownIndicator: () => {
-              return twMerge(
-                'text-[#212121] font-thin',
-                dropdownIndicatorClassName
-              );
+              return twMerge('text-ink font-thin', dropdownIndicatorClassName);
             },
           }}
           unstyled={true}

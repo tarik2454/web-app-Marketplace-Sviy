@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import Link from 'next/link';
 
+import AccountResultsSkeleton from '@/app/(main)/personal-office/_components/AccountResultsSkeleton';
 import { SearchIcon } from '@/assets/icons';
 import ProductImage from '@/components/common/ProductImage';
 import Dropdown from '@/components/ui/Dropdown';
@@ -74,7 +75,12 @@ function MyAdsResults({
   }, [query, attempt, onCountChange]);
 
   if (result === null)
-    return <p role="status">Завантажуємо ваші оголошення…</p>;
+    return (
+      <AccountResultsSkeleton
+        message="Завантажуємо ваші оголошення…"
+        variant="ads"
+      />
+    );
   if (result === 'error')
     return (
       <div role="alert">

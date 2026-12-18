@@ -6,6 +6,8 @@ import Link from 'next/link';
 
 import Container from '@/components/common/Container';
 import PageWrapper from '@/components/common/PageWrapper';
+import Section from '@/components/common/Section';
+import Skeleton from '@/components/ui/Skeleton';
 import { ROUTES } from '@/constants/routes';
 import { useBuyer } from '@/providers/BuyerProvider';
 import type { TProduct } from '@/types/marketplace';
@@ -68,19 +70,30 @@ function ProductNotice({
 
 export default function ProductDetailPage({
   productId,
+  initialProduct,
 }: {
   productId: number | null;
+  initialProduct?: TProduct;
 }) {
-  const { loadProduct, markViewed } = useBuyer();
+  const { catalogueRevision, loadProduct, markViewed } = useBuyer();
+  const initialRevision = useRef(catalogueRevision);
   const [retryCount, setRetryCount] = useState(0);
-  const [pageState, setPageState] = useState<TProductPageState>({
-    productId,
-    status: productId === null ? 'not-found' : 'loading',
+  const [pageState, setPageState] = useState<TProductPageState>(() => {
+    if (initialProduct)
+      return { productId, status: 'ready', product: initialProduct };
+    return { productId, status: productId === null ? 'not-found' : 'loading' };
   });
   const markedProductId = useRef<number | null>(null);
 
   useEffect(() => {
     if (productId === null) return;
+    if (initialProduct && catalogueRevision === initialRevision.current) {
+      if (markedProductId.current !== initialProduct.id) {
+        markedProductId.current = initialProduct.id;
+        markViewed(initialProduct);
+      }
+      return;
+    }
     let active = true;
 
     void loadProduct(productId)
@@ -115,7 +128,14 @@ export default function ProductDetailPage({
     return () => {
       active = false;
     };
-  }, [loadProduct, markViewed, productId, retryCount]);
+  }, [
+    catalogueRevision,
+    initialProduct,
+    loadProduct,
+    markViewed,
+    productId,
+    retryCount,
+  ]);
 
   const visibleState =
     pageState.productId === productId
@@ -124,12 +144,23 @@ export default function ProductDetailPage({
 
   if (visibleState.status === 'loading') {
     return (
-      <PageWrapper showColorSpot={false}>
-        <Container>
-          <p role="status" className="py-12 text-center">
-            Завантажуємо оголошення…
-          </p>
-        </Container>
+      <PageWrapper breadcrumbClassName="mt-1 md:mt-0">
+        <Section className="pt-10 md:pt-[88px] xl:pt-[98px]">
+          <Container>
+            <div role="status">
+              <span className="sr-only">Завантажуємо оголошення…</span>
+              <div className="flex flex-col gap-[30px] md:flex-row md:gap-4 xl:gap-6">
+                <Skeleton className="h-[333px] w-full max-w-[343px] rounded-default md:h-[326px] md:w-[344px] md:max-w-none md:shrink-0 xl:h-[505px] xl:w-[628px]" />
+                <div className="flex-1 space-y-5 xl:rounded-default xl:bg-white xl:px-6 xl:py-[22px]">
+                  <Skeleton className="h-8 w-4/5 rounded" />
+                  <Skeleton className="h-4 w-2/5 rounded" />
+                  <Skeleton className="h-9 w-1/3 rounded" />
+                  <Skeleton className="h-12 w-2/3 max-w-[186px] rounded-[20px]" />
+                </div>
+              </div>
+            </div>
+          </Container>
+        </Section>
       </PageWrapper>
     );
   }

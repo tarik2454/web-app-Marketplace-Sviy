@@ -11,8 +11,9 @@ env:
   HUSKY: '0'
 
 jobs:
-  verify:
+  frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,9 +21,82 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run format:check
       - run: npm run lint
       - run: npm run type-check
+      - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test:e2e
+      - name: Save Playwright traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  catalogue-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping: 1})'"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: mongodb://127.0.0.1:27017/catalogue_smoke
+      JWT_SECRET: local-ci-catalogue-smoke-fixture-secret
+      PORT: '3001'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+      - uses: actions/checkout@v4
+        with:
+          repository: tarik2454/backend-web-app-Marketplace-Sviy
+          # Update alongside intentional API contract changes.
+          ref: 1a0ecf1e7a430b2d07381cf97cbde15d849807cd
+          path: backend
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Seed and start the isolated API
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+          npm run seed:catalog
+          node dist/main.js > "$RUNNER_TEMP/catalogue-api.log" 2>&1 &
+      - name: Build and verify the frontend container
+        working-directory: frontend
+        run: |
+          docker build --build-arg MARKETPLACE_PROXY_ORIGIN=http://127.0.0.1:3001 -t sviy-catalogue-smoke .
+          docker run --detach --name sviy-catalogue-smoke --network host \
+            -e PORT=3191 -e APP_ORIGIN=http://127.0.0.1:3191 \
+            -e MARKETPLACE_API_BASE_URL=http://127.0.0.1:3001 sviy-catalogue-smoke
+          npm run test:smoke -- http://127.0.0.1:3191
+      - name: Show smoke service logs
+        if: failure()
+        run: |
+          cat "$RUNNER_TEMP/catalogue-api.log" 2>/dev/null || true
+          docker logs sviy-catalogue-smoke 2>/dev/null || true
+
+  verify:
+    runs-on: ubuntu-latest
+    needs: [frontend, catalogue-smoke]
+    if: always()
+    steps:
+      - name: Require frontend and catalogue smoke checks
+        env:
+          FRONTEND: ${{ needs.frontend.result }}
+          CATALOGUE: ${{ needs.catalogue-smoke.result }}
+        run: test "$FRONTEND" = success && test "$CATALOGUE" = success

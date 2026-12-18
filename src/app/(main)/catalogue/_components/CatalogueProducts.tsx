@@ -3,12 +3,15 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 
 import Container from '@/components/common/Container';
+import ProductGridSkeleton from '@/components/common/ProductGridSkeleton';
 import Section from '@/components/common/Section';
 import { BUYER_SORT_OPTIONS } from '@/constants/marketplace';
 import { useBuyerCategories } from '@/hooks/useBuyerCategories';
 import useScreenSize from '@/hooks/useMediaQuery';
 
-import CataloguePagination from './CataloguePagination';
+import CataloguePagination, {
+  CATALOGUE_GRID_CLASSES,
+} from './CataloguePagination';
 import Filter from './Filter';
 import FilterControlButtons from './FilterControlButtons';
 import SortingMenu from './SortingMenu';
@@ -16,9 +19,11 @@ import { useCatalogueResults } from '../_hooks/useCatalogueResults';
 
 function CatalogueLoading() {
   return (
-    <p role="status" className="px-4 py-10">
-      Завантажуємо оголошення…
-    </p>
+    <Section className="pt-10 md:pt-[64px] xl:pt-[88px]">
+      <Container>
+        <ProductGridSkeleton count={3} className={CATALOGUE_GRID_CLASSES} />
+      </Container>
+    </Section>
   );
 }
 
@@ -96,11 +101,14 @@ function CatalogueProductsContent({ ownerId }: TCatalogueProductsProps) {
               </p>
             )}
 
-            {(catalogue.isLoading || catalogue.isPaging) && (
-              <p
-                role="status"
-                className={catalogue.isPaging ? 'sr-only' : undefined}
-              >
+            {catalogue.isLoading && (
+              <ProductGridSkeleton
+                count={itemsPerPage}
+                className={CATALOGUE_GRID_CLASSES}
+              />
+            )}
+            {!catalogue.isLoading && catalogue.isPaging && (
+              <p role="status" className="sr-only">
                 Завантажуємо оголошення…
               </p>
             )}

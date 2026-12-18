@@ -3,8 +3,10 @@
 import Link from 'next/link';
 
 import CartItems from '@/components/common/CartItems';
+import CartItemsSkeleton from '@/components/common/CartItems/CartItemsSkeleton';
 import OrderFinalPrice from '@/components/common/OrderFinalPrice';
 import UnavailableCartItems from '@/components/common/UnavailableCartItems';
+import Skeleton from '@/components/ui/Skeleton';
 import { CART_EMPTY_MESSAGE, CART_LOADING_MESSAGE } from '@/constants/cart';
 import { ROUTES } from '@/constants/routes';
 import { useCartProducts } from '@/hooks/useCartProducts';
@@ -40,7 +42,23 @@ export default function CartContents({ closeModal }: TCartProps) {
         Кошик
       </h2>
 
-      {isLoading && <p role="status">{CART_LOADING_MESSAGE}</p>}
+      {isLoading && (
+        <div
+          role="status"
+          className="flex flex-col gap-5 md:flex-row md:gap-4 xl:gap-5"
+        >
+          <span className="sr-only">{CART_LOADING_MESSAGE}</span>
+          <CartItemsSkeleton />
+          <div
+            aria-hidden="true"
+            className="flex flex-col gap-6 py-10 md:w-[190px] md:shrink-0 md:px-[10px] md:py-5 xl:w-[392px] xl:px-4 xl:py-10"
+          >
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-5 w-full" />
+            <Skeleton className="h-10 w-full rounded-full" />
+          </div>
+        </div>
+      )}
       {hasProductLoadError && (
         <div role="alert" className="mb-4 flex flex-col gap-3">
           <p>{error}</p>
@@ -77,7 +95,7 @@ export default function CartContents({ closeModal }: TCartProps) {
           </Link>
         </div>
       )}
-      {!isEmpty && (
+      {!isEmpty && !isLoading && (
         <div className="flex flex-col gap-5 md:flex-row md:gap-4 xl:gap-5">
           {cartLines.length > 0 && <CartItems variant="cart" />}
           <OrderFinalPrice

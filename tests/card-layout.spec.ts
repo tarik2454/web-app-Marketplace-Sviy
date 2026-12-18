@@ -37,6 +37,34 @@ const products = [
   },
 ];
 
+test('catalogue reserves card space while results load', async ({ page }) => {
+  const pending = Promise.withResolvers<void>();
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.route('**/api/catalog/category/', (route) =>
+    route.fulfill({ json: { results: [] } })
+  );
+  await page.route('**/api/catalog/adverts/**', async (route) => {
+    await pending.promise;
+    await route.fulfill({ json: products });
+  });
+
+  const loading = page
+    .getByRole('status')
+    .filter({ hasText: 'Завантажуємо оголошення…' });
+  try {
+    await page.goto('/catalogue');
+    await expect(loading.locator('li').first()).toBeVisible();
+    await expect(loading.getByText('Завантажуємо оголошення…')).toHaveClass(
+      'sr-only'
+    );
+  } finally {
+    pending.resolve();
+  }
+
+  await expect(page.getByTestId('product-card-901')).toBeVisible();
+  await expect(loading).toHaveCount(0);
+});
+
 test('catalogue cards retain the original cart button size and corner link', async ({
   page,
 }) => {
