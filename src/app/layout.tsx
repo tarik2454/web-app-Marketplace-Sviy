@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import MainShell from '@/components/layout/MainShell';
 import AppProviders from '@/providers/AppProviders';
 
+import '@/styles/fonts.css';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {

@@ -1,0 +1,46 @@
+.gallery:global(.swiper) {
+  position: relative;
+  width: 343px;
+  height: 361px;
+  margin-inline: 0;
+  padding-bottom: 28px;
+}
+
+.gallery :global(.swiper-wrapper) {
+  margin-bottom: 16px;
+}
+
+.gallery :global(.swiper-slide) {
+  overflow: hidden;
+  border-radius: theme('borderRadius.default');
+}
+
+@screen md {
+  .gallery:global(.swiper) {
+    width: 344px;
+    height: 358px;
+    padding-bottom: 32px;
+  }
+
+  .gallery :global(.swiper-wrapper) {
+    margin-bottom: 20px;
+  }
+}
+
+@screen xl {
+  .gallery:global(.swiper) {
+    --slider-pagination-display: none;
+    width: 520px;
+    height: 505px;
+    padding-bottom: 0;
+  }
+
+  .gallery :global(.swiper-wrapper) {
+    margin-bottom: 0;
+  }
+}
+
+.previousButton,
+.nextButton {
+  @apply rounded-circle border border-neutral-400 p-[10px] transition-all hover:border-transparent hover:bg-blue-200 active:border-transparent active:bg-blue-700 active:text-white;
+}

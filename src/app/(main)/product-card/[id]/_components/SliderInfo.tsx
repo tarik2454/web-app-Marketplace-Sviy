@@ -8,6 +8,8 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { CurvedArrowLeftIcon, CurvedArrowRightIcon } from '@/assets/icons';
 import ProductImage from '@/components/common/ProductImage';
 import { useBuyer } from '@/providers/BuyerProvider';
+import styles from '@/styles/SliderInfo.module.css';
+import paginationStyles from '@/styles/swiper-pagination.module.css';
 import type { TProduct } from '@/types/marketplace';
 
 import ButtonAddFavorite from './ProductDetails/ButtonAddFavorite';
@@ -54,14 +56,17 @@ export default function SliderInfo({ product }: { product: TProduct }) {
 
         <Swiper
           modules={[Navigation, Pagination]}
-          navigation={{ nextEl: '.mySwiper2-next', prevEl: '.mySwiper2-prev' }}
+          navigation={{
+            nextEl: `.${styles.nextButton}`,
+            prevEl: `.${styles.previousButton}`,
+          }}
           pagination={hasMultipleImages && { clickable: true }}
           spaceBetween={10}
           onSwiper={(swiper) => {
             galleryRef.current = swiper;
           }}
           onSlideChange={(swiper) => setSelectedImage(swiper.realIndex)}
-          className="mySwiper2 max-w-full"
+          className={`${styles.gallery} ${paginationStyles.withPagination} max-w-full`}
         >
           {galleryImages.map((image, index) => (
             <SwiperSlide key={`${image ?? 'empty'}-${index}`}>
@@ -78,14 +83,14 @@ export default function SliderInfo({ product }: { product: TProduct }) {
             <div className="absolute left-1/2 top-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 gap-[399px] xl:flex">
               <button
                 type="button"
-                className="mySwiper2-prev rounded-full border border-neutral-400 p-[10px] transition-colors hover:border-transparent hover:bg-blue-200 active:border-transparent active:bg-blue-700 active:text-white"
+                className={styles.previousButton}
                 aria-label="Попереднє фото"
               >
                 <CurvedArrowLeftIcon className="h-6 w-6" />
               </button>
               <button
                 type="button"
-                className="mySwiper2-next rounded-full border border-neutral-400 p-[10px] transition-colors hover:border-transparent hover:bg-blue-200 active:border-transparent active:bg-blue-700 active:text-white"
+                className={styles.nextButton}
                 aria-label="Наступне фото"
               >
                 <CurvedArrowRightIcon className="h-6 w-6" />

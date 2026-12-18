@@ -1,0 +1,18 @@
+.withPagination :global(.swiper-pagination) {
+  display: var(--slider-pagination-display, flex);
+  position: initial !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.withPagination :global(.swiper-pagination-bullet) {
+  width: 12px !important;
+  height: 12px !important;
+  margin: 0 7px !important;
+  border: 1px solid theme('colors.amber.500');
+  background-color: transparent !important;
+}
+
+.withPagination :global(.swiper-pagination-bullet-active) {
+  background-color: theme('colors.amber.500') !important;
+}
