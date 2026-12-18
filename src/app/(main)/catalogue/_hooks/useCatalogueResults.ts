@@ -70,7 +70,7 @@ export function useCatalogueResults(pageSize: number, ownerId?: number) {
   const router = useRouter();
   const pathname = usePathname();
   const searchString = useSearchParams().toString();
-  const { loadProducts } = useBuyer();
+  const { loadProducts, catalogueRevision } = useBuyer();
   const [loadedResult, setLoadedResult] = useState<TLoadedCataloguePage | null>(
     null
   );
@@ -122,7 +122,14 @@ export function useCatalogueResults(pageSize: number, ownerId?: number) {
     return () => {
       active = false;
     };
-  }, [loadProducts, collectionQuery, collectionKey, requestedPage, requestKey]);
+  }, [
+    loadProducts,
+    catalogueRevision,
+    collectionQuery,
+    collectionKey,
+    requestedPage,
+    requestKey,
+  ]);
 
   const matchingResult =
     loadedResult?.collectionKey === collectionKey ? loadedResult : null;

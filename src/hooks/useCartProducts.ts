@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import { useBuyer } from '@/providers/BuyerProvider';
 import type { TCartItem } from '@/types/marketplace';
 
 type TCartLoadResult = {
@@ -14,13 +15,14 @@ export function useCartProducts(
   cartItems: readonly TCartItem[],
   loadCartProducts: () => Promise<number[]>
 ) {
+  const { catalogueRevision } = useBuyer();
   const [loadResult, setLoadResult] = useState<TCartLoadResult | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const cartIdsKey = useMemo(
     () => cartItems.map((item) => item.productId).join(','),
     [cartItems]
   );
-  const requestKey = `${cartIdsKey}/${retryCount}`;
+  const requestKey = `${cartIdsKey}/${retryCount}/${catalogueRevision}`;
   const hasCartItems = cartIdsKey !== '';
 
   useEffect(() => {

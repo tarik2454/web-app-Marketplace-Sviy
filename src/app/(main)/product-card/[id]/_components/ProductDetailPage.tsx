@@ -68,19 +68,30 @@ function ProductNotice({
 
 export default function ProductDetailPage({
   productId,
+  initialProduct,
 }: {
   productId: number | null;
+  initialProduct?: TProduct;
 }) {
-  const { loadProduct, markViewed } = useBuyer();
+  const { catalogueRevision, loadProduct, markViewed } = useBuyer();
+  const initialRevision = useRef(catalogueRevision);
   const [retryCount, setRetryCount] = useState(0);
-  const [pageState, setPageState] = useState<TProductPageState>({
-    productId,
-    status: productId === null ? 'not-found' : 'loading',
+  const [pageState, setPageState] = useState<TProductPageState>(() => {
+    if (initialProduct)
+      return { productId, status: 'ready', product: initialProduct };
+    return { productId, status: productId === null ? 'not-found' : 'loading' };
   });
   const markedProductId = useRef<number | null>(null);
 
   useEffect(() => {
     if (productId === null) return;
+    if (initialProduct && catalogueRevision === initialRevision.current) {
+      if (markedProductId.current !== initialProduct.id) {
+        markedProductId.current = initialProduct.id;
+        markViewed(initialProduct);
+      }
+      return;
+    }
     let active = true;
 
     void loadProduct(productId)
@@ -115,7 +126,14 @@ export default function ProductDetailPage({
     return () => {
       active = false;
     };
-  }, [loadProduct, markViewed, productId, retryCount]);
+  }, [
+    catalogueRevision,
+    initialProduct,
+    loadProduct,
+    markViewed,
+    productId,
+    retryCount,
+  ]);
 
   const visibleState =
     pageState.productId === productId

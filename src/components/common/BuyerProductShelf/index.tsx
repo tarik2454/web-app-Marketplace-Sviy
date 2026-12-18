@@ -25,7 +25,7 @@ export default function BuyerProductShelf({
   pageLink,
   emptyMessage = 'Оголошень поки немає.',
 }: TBuyerProductShelfProps) {
-  const { loadProducts, loadProduct } = useBuyer();
+  const { loadProducts, loadProduct, catalogueRevision } = useBuyer();
   const [loadedShelf, setLoadedShelf] = useState<TLoadedShelf>(null);
   const [failedShelf, setFailedShelf] = useState<TFailedShelf>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -86,7 +86,14 @@ export default function BuyerProductShelf({
     return () => {
       active = false;
     };
-  }, [loadProduct, loadProducts, ownerId, requestedIds, requestKey]);
+  }, [
+    loadProduct,
+    loadProducts,
+    catalogueRevision,
+    ownerId,
+    requestedIds,
+    requestKey,
+  ]);
 
   const currentProducts =
     loadedShelf?.key === requestKey

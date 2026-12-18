@@ -9,7 +9,7 @@ import { useBuyer } from '@/providers/BuyerProvider';
 import type { TProductPage } from '@/types/catalogue';
 
 export default function NoveltiesList() {
-  const { loadProducts } = useBuyer();
+  const { loadProducts, catalogueRevision } = useBuyer();
   const { isOnMobile } = useScreenSize();
   const [pages, setPages] = useState<TProductPage[]>([]);
   const [requestedPage, setRequestedPage] = useState(1);
@@ -53,7 +53,7 @@ export default function NoveltiesList() {
     return () => {
       active = false;
     };
-  }, [loadProducts, requestKey, requestedPage]);
+  }, [loadProducts, catalogueRevision, requestKey, requestedPage]);
 
   const products = useMemo(
     () => pages.flatMap((page) => page.products),

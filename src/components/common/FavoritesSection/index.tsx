@@ -37,7 +37,7 @@ export default function FavoritesSection({
 }: {
   isInPersonalOffice?: boolean;
 }) {
-  const { favoriteIds, products, loadProduct } = useBuyer();
+  const { favoriteIds, products, loadProduct, catalogueRevision } = useBuyer();
   const { isOnMobile, isOnTablet } = ScreenSize();
   const [loadedFavorites, setLoadedFavorites] =
     useState<TLoadedFavorites>(null);
@@ -66,7 +66,7 @@ export default function FavoritesSection({
     return () => {
       active = false;
     };
-  }, [favoriteIds, loadProduct, requestKey]);
+  }, [favoriteIds, loadProduct, catalogueRevision, requestKey]);
 
   const { categories } = useBuyerCategories(isInPersonalOffice);
 

@@ -16,6 +16,7 @@ import {
   PICKUP_LABEL,
 } from '@/constants/transaction-labels';
 import useModal from '@/hooks/useModal';
+import { useBuyer } from '@/providers/BuyerProvider';
 import { createAdvert, uploadAdvertPhotos } from '@/server/adverts';
 import { fetchCatalog } from '@/server/categories';
 import type { TNewAdvertPayload } from '@/types/advert';
@@ -103,6 +104,7 @@ function toAdvertPayload(values: TNewAdFormValues): TNewAdvertPayload {
 }
 
 export default function PersonalNewAd() {
+  const { invalidateCatalogue } = useBuyer();
   const { isOpenModal, handleOpenModal, handleCloseModal } = useModal();
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [catalogResult, setCatalogResult] = useState<TCatalogResult | null>(
@@ -188,6 +190,7 @@ export default function PersonalNewAd() {
           const createdAdvert = await createAdvert(toAdvertPayload(values));
           advertId = createdAdvert.id;
           setCreatedAdvertId(advertId);
+          invalidateCatalogue();
         }
 
         const photosToUpload = photos.filter(
@@ -200,6 +203,7 @@ export default function PersonalNewAd() {
 
           try {
             await uploadAdvertPhotos({ photos: [photo.file], advertId });
+            invalidateCatalogue();
             updatePhotoStatus(photo.id, 'uploaded');
           } catch (error) {
             failedUploads += 1;
