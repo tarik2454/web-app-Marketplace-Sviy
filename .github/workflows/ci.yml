@@ -1,5 +1,10 @@
 name: CI
-on: [push, pull_request]
+on:
+  pull_request:
+    branches: [stage, prod]
+  push:
+    # Vercel reads `verify` on the production merge commit.
+    branches: [prod]
 permissions:
   contents: read
 
@@ -39,6 +44,7 @@ jobs:
           retention-days: 7
 
   catalogue-smoke:
+    if: github.base_ref == 'prod'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -95,8 +101,9 @@ jobs:
     needs: [frontend, catalogue-smoke]
     if: always()
     steps:
-      - name: Require frontend and catalogue smoke checks
+      - name: Require checks for this release target
         env:
           FRONTEND: ${{ needs.frontend.result }}
           CATALOGUE: ${{ needs.catalogue-smoke.result }}
-        run: test "$FRONTEND" = success && test "$CATALOGUE" = success
+          EXPECTED_CATALOGUE: ${{ github.base_ref == 'prod' && 'success' || 'skipped' }}
+        run: test "$FRONTEND" = success && test "$CATALOGUE" = "$EXPECTED_CATALOGUE"

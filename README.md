@@ -62,7 +62,7 @@ npx playwright install chromium --only-shell
 npm run test:e2e
 ```
 
-Playwright runs the production build against test API responses. CI also runs a container smoke test against the NestJS API with an isolated MongoDB instance. Run `npm run check:bundle` after a build to check the JavaScript size budgets separately.
+Playwright runs the production build against test API responses. Release pull requests into `prod` also run a container smoke test against the NestJS API with an isolated MongoDB instance. Run `npm run check:bundle` after a build to check the JavaScript size budgets separately.
 
 ## Project structure
 
@@ -76,7 +76,7 @@ Playwright runs the production build against test API responses. CI also runs a 
 
 ## Deployment
 
-Open feature and fix pull requests against `stage`. Release by opening a pull request from `stage` into `prod`. GitHub Actions reports the combined `verify` result. Vercel serves production from `prod` and creates preview deployments for working branches.
+Open feature and fix pull requests against `stage`. Release by opening a pull request from `stage` into `prod`. GitHub Actions runs the frontend checks on both pull request targets and again on the final `prod` commit. The required `verify` check includes the container smoke test on pull requests into `prod`. Vercel serves production from `prod` and creates preview deployments for working branches.
 
 See the [deployment runbook](docs/deployment.md) for environment settings, post-deployment checks, and rollback.
 
