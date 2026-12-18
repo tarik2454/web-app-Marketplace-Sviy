@@ -5,8 +5,8 @@ import { useEffect, useRef } from 'react';
 import { Slide, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-import { clearLegacyAuthStorage } from '@/api/client';
 import { useAppDispatch } from '@/hooks/useAppStore';
+import { clearLegacyAuthStorage } from '@/server/client';
 import { sessionExpired } from '@/stores/auth/authSlice';
 import { refreshThunk } from '@/stores/auth/operations';
 

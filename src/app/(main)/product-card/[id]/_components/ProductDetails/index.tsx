@@ -11,6 +11,7 @@ import {
   PRODUCT_AVAILABILITY_OPTIONS,
   UNIT_LABELS,
 } from '@/constants/marketplace';
+import { ROUTES } from '@/constants/routes';
 import { useBuyer } from '@/providers/BuyerProvider';
 import type { TProduct } from '@/types/marketplace';
 
@@ -48,7 +49,7 @@ export default function ProductDetails({ product }: { product: TProduct }) {
   const sellerHref =
     product.ownerId === undefined
       ? null
-      : `/catalogue-seller?owner=${product.ownerId}`;
+      : `${ROUTES.CATALOGUE_SELLER}?owner=${product.ownerId}`;
 
   const addProductToCart = () => {
     if (!canAddToCart) return;

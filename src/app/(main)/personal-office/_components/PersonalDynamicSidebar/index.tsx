@@ -20,33 +20,44 @@ import {
 } from '@/assets/icons';
 import Container from '@/components/common/Container';
 import Section from '@/components/common/Section';
+import { ROUTES } from '@/constants/routes';
 import { useAppDispatch } from '@/hooks/useAppStore';
 import { logoutThunk } from '@/stores/auth/operations';
 import { getFailureMessage } from '@/types/auth';
 
 const sections = [
-  { path: 'profile', title: 'Профіль', Icon: UserIcon, row: 'xl:row-start-1' },
   {
-    path: 'my-purchases',
+    href: ROUTES.PROFILE,
+    title: 'Профіль',
+    Icon: UserIcon,
+    row: 'xl:row-start-1',
+  },
+  {
+    href: ROUTES.MY_PURCHASES,
     title: 'Мої замовлення',
     Icon: CartIcon,
     row: 'xl:row-start-2',
   },
   {
-    path: 'my-ads',
+    href: ROUTES.MY_ADS,
     title: 'Мої оголошення',
     Icon: MegaphoneIcon,
     row: 'xl:row-start-3',
   },
   {
-    path: 'my-sales',
+    href: ROUTES.MY_SALES,
     title: 'Мої продажі',
     Icon: PriceTagIcon,
     row: 'xl:row-start-4',
   },
-  { path: 'selected', title: 'Обране', Icon: HeartIcon, row: 'xl:row-start-5' },
   {
-    path: 'reviews',
+    href: ROUTES.SELECTED,
+    title: 'Обране',
+    Icon: HeartIcon,
+    row: 'xl:row-start-5',
+  },
+  {
+    href: ROUTES.REVIEWS,
     title: 'Відгуки',
     Icon: MessageIcon,
     row: 'xl:row-start-6',
@@ -72,7 +83,7 @@ export default function PersonalDynamicSidebar({
     } catch (error) {
       toast.error(getFailureMessage(error));
     } finally {
-      router.replace('/signin');
+      router.replace(ROUTES.SIGN_IN);
     }
   }
 
@@ -80,16 +91,15 @@ export default function PersonalDynamicSidebar({
     <Section className="pb-[80px] pt-0 md:pb-[104px] md:pt-0 xl:pb-[164px] xl:pt-0">
       <Container>
         <div className="relative xl:grid xl:grid-cols-[302px_minmax(0,1fr)] xl:grid-rows-[repeat(7,max-content)] xl:items-start xl:gap-x-6 xl:before:pointer-events-none xl:before:absolute xl:before:left-0 xl:before:top-0 xl:before:z-0 xl:before:h-[504px] xl:before:w-[302px] xl:before:rounded-default xl:before:bg-white xl:before:shadow-default xl:before:content-['']">
-          {sections.map(({ path, title, Icon, row }) => {
-            const href = '/personal-office/' + path;
+          {sections.map(({ href, title, Icon, row }) => {
             const active = pathname === href;
             const ChevronIcon = active ? ChevronUpIcon : ChevronDownIcon;
             return (
-              <Fragment key={path}>
+              <Fragment key={href}>
                 <Link
                   href={href}
                   aria-current={active ? 'page' : undefined}
-                  className={`${itemClass} ${row} ${path === 'profile' ? 'rounded-t-[20px]' : ''} ${active ? 'bg-blue-200 text-blue-700' : 'xl:bg-white'}`}
+                  className={`${itemClass} ${row} ${href === ROUTES.PROFILE ? 'rounded-t-[20px]' : ''} ${active ? 'bg-blue-200 text-blue-700' : 'xl:bg-white'}`}
                 >
                   <Icon />
                   {title}

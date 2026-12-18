@@ -9,6 +9,7 @@ import {
   isProductPurchasable,
   UNIT_LABELS,
 } from '@/constants/marketplace';
+import { getProductCardPath } from '@/constants/routes';
 import { useBuyer } from '@/providers/BuyerProvider';
 import type { TProduct } from '@/types/marketplace';
 import { formatMoney } from '@/utils/money';
@@ -22,7 +23,7 @@ export default function Card({ product }: { product: TProduct }) {
   const canPurchase = isProductPurchasable(product.availability);
   const unitLabel = UNIT_LABELS[unit] ?? unit;
 
-  const productHref = `/product-card/${id}`;
+  const productHref = getProductCardPath(id);
 
   return (
     <article

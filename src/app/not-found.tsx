@@ -8,6 +8,7 @@ import cake from '@/assets/images/not-found/cake.png';
 import Container from '@/components/common/Container';
 import PageWrapper from '@/components/common/PageWrapper';
 import Section from '@/components/common/Section';
+import { ROUTES } from '@/constants/routes';
 
 export const metadata: Metadata = {
   title: '404 — Сторінку не знайдено | Свій',
@@ -76,7 +77,7 @@ export default function NotFound() {
               Можливо, ви перейшли за застарілим посиланням або сторінка була
               переміщена. Щоб повернутися на головну сторінку, натисніть кнопку.
             </p>
-            <Link href="/" className={homeLinkClasses}>
+            <Link href={ROUTES.HOME} className={homeLinkClasses}>
               На головну
             </Link>
           </div>

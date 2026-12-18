@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ChevronLeftIcon } from '@/assets/icons';
 import Container from '@/components/common/Container';
 import CloseButton from '@/components/ui/Buttons/CloseButton';
+import { getCatalogueCategoryPath, ROUTES } from '@/constants/routes';
 import useScreenSize from '@/hooks/useMediaQuery';
 import type { TCatalogCategory } from '@/types/catalogue';
 
@@ -144,8 +145,8 @@ export default function Catalog({
                     <Link
                       href={
                         parent
-                          ? '/catalogue?category=' + parent.id
-                          : '/catalogue'
+                          ? getCatalogueCategoryPath(parent.id)
+                          : ROUTES.CATALOGUE
                       }
                       onClick={onNavigate}
                       className="block px-4 py-2 text-blue-700 md:px-5"

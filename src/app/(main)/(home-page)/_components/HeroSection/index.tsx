@@ -15,6 +15,7 @@ import av_tamara from '@/assets/images/hero-section/response/tamara.jpg';
 import Container from '@/components/common/Container';
 import Section from '@/components/common/Section';
 import ColorSpot from '@/components/ui/ColorSpot';
+import { ROUTES } from '@/constants/routes';
 
 import BottomListItem from './BottomListItem';
 import CommonRating from './CommonRating';
@@ -88,13 +89,13 @@ const HeroSection = () => {
             </div>
             <div className="flex flex-col items-start gap-5 xl:flex-row xl:gap-6">
               <Link
-                href="/catalogue"
+                href={ROUTES.CATALOGUE}
                 className="flex h-[38px] items-center justify-center rounded-default bg-gradient-to-r from-amber-500 to-orange-300 px-8 text-sm text-white shadow transition-colors hover:to-amber-500 active:from-orange-300 active:to-orange-300 md:h-[50px] md:text-base xl:h-[58px]"
               >
                 Обрати товар
               </Link>
               <Link
-                href="/personal-office/new-ad"
+                href={ROUTES.NEW_AD}
                 className="group flex h-10 items-center gap-3 rounded-full px-3 text-sm transition-colors hover:bg-blue-200 active:bg-blue-700 active:text-white md:h-14 md:px-[18px] md:text-base xl:h-[58px]"
               >
                 Продати товар

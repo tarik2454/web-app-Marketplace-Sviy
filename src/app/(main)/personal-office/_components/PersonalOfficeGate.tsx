@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import { useRouter } from 'next/navigation';
 
+import { ROUTES } from '@/constants/routes';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore';
 import { selectAuth } from '@/stores/auth/authSlice';
 import { refreshThunk } from '@/stores/auth/operations';
@@ -20,7 +21,7 @@ export default function PersonalOfficeGate({
 
   useEffect(() => {
     if (sessionStatus === 'unauthenticated') {
-      router.replace('/signin');
+      router.replace(ROUTES.SIGN_IN);
     }
   }, [router, sessionStatus]);
 

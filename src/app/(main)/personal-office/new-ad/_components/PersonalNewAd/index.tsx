@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { useFormik } from 'formik';
 import { toast } from 'react-toastify';
 
-import { createAdvert, uploadAdvertPhotos } from '@/api/adverts';
 import Container from '@/components/common/Container';
 import Section from '@/components/common/Section';
 import ArrowButton from '@/components/ui/Buttons/ArrowButton';
@@ -17,7 +16,8 @@ import {
   PICKUP_LABEL,
 } from '@/constants/transaction-labels';
 import useModal from '@/hooks/useModal';
-import { fetchCatalog } from '@/queries/categories';
+import { createAdvert, uploadAdvertPhotos } from '@/server/adverts';
+import { fetchCatalog } from '@/server/categories';
 import type { TNewAdvertPayload } from '@/types/advert';
 import type { TCatalogCategory } from '@/types/catalogue';
 

@@ -17,6 +17,7 @@ import {
   EMAIL_REQUIRED_MESSAGE,
   INVALID_EMAIL_MESSAGE,
 } from '@/constants/form-validation';
+import { ROUTES } from '@/constants/routes';
 import { useAppDispatch } from '@/hooks/useAppStore';
 import { requestPasswordResetThunk } from '@/stores/auth/operations';
 import { getFailureMessage } from '@/types/auth';
@@ -73,7 +74,10 @@ export default function SigninForgotForm() {
             Надіслати
           </OrangeButton>
         </div>
-        <Link href="/signin" className="pb-8 text-center text-sm text-blue-900">
+        <Link
+          href={ROUTES.SIGN_IN}
+          className="pb-8 text-center text-sm text-blue-900"
+        >
           Я згадав свій пароль
         </Link>
       </form>
@@ -84,10 +88,10 @@ export default function SigninForgotForm() {
         </Modal>
       )}
 
-      <GoogleAuthAlternative returnTo="/signin" />
+      <GoogleAuthAlternative returnTo={ROUTES.SIGN_IN} />
       <div className="flex items-baseline justify-center">
         <p className="pr-6">Немає профілю?</p>
-        <Link href="/signup" className="text-sm text-blue-90">
+        <Link href={ROUTES.SIGN_UP} className="text-sm text-blue-90">
           Зареєструйся
         </Link>
       </div>

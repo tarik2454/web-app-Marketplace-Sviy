@@ -5,14 +5,19 @@ import { usePathname, useRouter } from 'next/navigation';
 import { CheckMarkIcon } from '@/assets/icons';
 import { ArrowLink } from '@/components/ui/Buttons/ArrowButton';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import { ROUTES } from '@/constants/routes';
 import { useAppSelector } from '@/hooks/useAppStore';
 import { selectAuth } from '@/stores/auth/authSlice';
 
 const AUTH_SUCCESS_CONTENT = {
-  signin: { action: 'До каталогу', href: '/catalogue', heading: 'Авторизація' },
+  signin: {
+    action: 'До каталогу',
+    href: ROUTES.CATALOGUE,
+    heading: 'Авторизація',
+  },
   signup: {
     action: 'До сторінки авторизації',
-    href: '/signin',
+    href: ROUTES.SIGN_IN,
     heading: 'Реєстрація',
   },
 };
@@ -22,7 +27,7 @@ export default function AuthSuccessMessage() {
   const router = useRouter();
   const { email } = useAppSelector(selectAuth);
 
-  const isSignIn = pathname === '/signin';
+  const isSignIn = pathname === ROUTES.SIGN_IN;
   const content = AUTH_SUCCESS_CONTENT[isSignIn ? 'signin' : 'signup'];
 
   const handleOrangeButtonClick = () => {
@@ -47,7 +52,7 @@ export default function AuthSuccessMessage() {
         </div>
 
         {isSignIn && (
-          <ArrowLink href="/personal-office/profile">
+          <ArrowLink href={ROUTES.PROFILE}>
             <span className="text-nowrap">До профілю</span>
           </ArrowLink>
         )}

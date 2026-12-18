@@ -1,5 +1,3 @@
-import axios from 'axios';
-
 import { CURRENCY_SYMBOL } from '@/constants/marketplace';
 import type {
   TRecordId,
@@ -11,8 +9,6 @@ import type {
   TRecordPage,
 } from '@/types/account-records';
 import { isJsonRecord } from '@/utils/json-record';
-
-import { API } from './client';
 
 export class AccountRecordsResponseError extends Error {
   constructor() {
@@ -144,7 +140,7 @@ export function parseAccountReview(
   };
 }
 
-function parsePage<T extends { id: TRecordId }>(
+export function parseAccountRecordsPage<T extends { id: TRecordId }>(
   value: unknown,
   query: TRecordQuery,
   parseItem: (item: unknown) => T | null
@@ -177,132 +173,52 @@ function parsePage<T extends { id: TRecordId }>(
   };
 }
 
-function buildParams(query: TRecordQuery): URLSearchParams {
-  const params = new URLSearchParams({
-    page: String(Math.max(1, query.page)),
-    page_size: String(Math.max(1, query.pageSize)),
-  });
-  if (query.search?.trim()) params.set('search', query.search.trim());
-  if (query.ordering) params.set('ordering', query.ordering);
-  if (query.status && query.status !== 'all')
-    params.set('status', query.status);
-  if (query.direction && query.direction !== 'all') {
-    params.set('direction', query.direction);
-  }
-  return params;
-}
-
-async function fetchPage<T extends { id: TRecordId }>(
-  path: string,
-  query: TRecordQuery,
-  parseItem: (value: unknown) => T | null,
-  signal?: AbortSignal
-): Promise<TRecordPage<T>> {
-  const response = await API.get<unknown>(path, {
-    params: buildParams(query),
-    signal,
-  });
-  return parsePage(response.data, query, parseItem);
-}
-
-export function fetchPurchases(
-  query: TRecordQuery,
-  signal?: AbortSignal
-): Promise<TRecordPage<TAccountOrderRecord>> {
-  return fetchPage('/api/orders/mine/', query, parseAccountOrder, signal);
-}
-
-export function fetchSales(
-  query: TRecordQuery,
-  signal?: AbortSignal
-): Promise<TRecordPage<TAccountOrderRecord>> {
-  return fetchPage('/api/orders/selling/', query, parseAccountOrder, signal);
-}
-
-export function fetchReviews(
-  query: TRecordQuery,
-  signal?: AbortSignal
-): Promise<TRecordPage<TAccountReviewRecord>> {
-  return fetchPage('/api/reviews/mine/', query, parseAccountReview, signal);
-}
-
-export async function cancelOrder(id: TRecordId): Promise<void> {
-  const response = await API.post<unknown>(
-    `/api/orders/${encodeURIComponent(id)}/cancel/`
-  );
-  const body: unknown = response.data;
-  if (body === undefined || body === null || body === '') return;
+export function validateCanceledOrderResponse(
+  value: unknown,
+  id: TRecordId
+): void {
+  if (value === undefined || value === null || value === '') return;
   if (
-    !isJsonRecord(body) ||
-    String(body.id) !== String(id) ||
-    body.status !== 'canceled'
+    !isJsonRecord(value) ||
+    String(value.id) !== String(id) ||
+    value.status !== 'canceled'
   ) {
     throw new AccountRecordsResponseError();
   }
 }
 
-export async function updateSaleStatus(
+export function parseUpdatedSaleStatus(
+  value: unknown,
   id: TRecordId,
   status: string
-): Promise<string> {
-  const response = await API.patch<unknown>(
-    `/api/orders/${encodeURIComponent(id)}/status/`,
-    { status }
-  );
+): string {
   if (
-    !isJsonRecord(response.data) ||
-    String(response.data.id) !== String(id) ||
-    typeof response.data.status !== 'string' ||
-    response.data.status.trim() !== status
+    !isJsonRecord(value) ||
+    String(value.id) !== String(id) ||
+    typeof value.status !== 'string' ||
+    value.status.trim() !== status
   ) {
     throw new AccountRecordsResponseError();
   }
-  return response.data.status;
+  return value.status;
 }
 
-export async function createOrderReview(input: {
-  orderId: TRecordId;
-  itemId: TRecordId;
-  rating: number;
-  comment: string;
-}): Promise<TAccountReviewRecord> {
-  const response = await API.post<unknown>('/api/reviews/', {
-    order_id: input.orderId,
-    item_id: input.itemId,
-    rating: input.rating,
-    comment: input.comment,
-  });
-  const review = parseAccountReview(response.data);
-  if (
-    !review ||
-    review.direction !== 'written' ||
-    review.rating !== input.rating
-  ) {
+export function parseCreatedOrderReview(
+  value: unknown,
+  rating: number
+): TAccountReviewRecord {
+  const review = parseAccountReview(value);
+  if (!review || review.direction !== 'written' || review.rating !== rating) {
     throw new AccountRecordsResponseError();
   }
   return review;
 }
 
-export async function deleteReview(id: TRecordId): Promise<void> {
-  const response = await API.delete<unknown>(
-    `/api/reviews/${encodeURIComponent(id)}/`
-  );
-  const body: unknown = response.data;
-  if (isJsonRecord(body) && String(body.id) !== String(id)) {
+export function validateDeletedReviewResponse(
+  value: unknown,
+  id: TRecordId
+): void {
+  if (isJsonRecord(value) && String(value.id) !== String(id)) {
     throw new AccountRecordsResponseError();
   }
-}
-
-export function getRecordErrorMessage(error: unknown): string {
-  if (axios.isAxiosError(error)) {
-    const body: unknown = error.response?.data;
-    if (isJsonRecord(body)) {
-      const message = body.detail ?? body.message ?? body.error;
-      if (typeof message === 'string' && message.trim()) return message;
-    }
-    if (error.response?.status === 401)
-      return 'Увійдіть знову, щоб переглянути записи.';
-  }
-  if (error instanceof Error && error.message) return error.message;
-  return 'Не вдалося виконати запит. Спробуйте ще раз.';
 }

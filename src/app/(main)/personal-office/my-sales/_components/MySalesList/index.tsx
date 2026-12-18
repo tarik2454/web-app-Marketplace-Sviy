@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 
-import { getRecordErrorMessage } from '@/api/account-records';
 import { getRecordStatusBorderClassName } from '@/app/(main)/personal-office/_components/AccountRecords';
 import OrderRecordHeader from '@/app/(main)/personal-office/_components/OrderRecordHeader';
 import Dropdown from '@/components/ui/Dropdown';
 import { ACCOUNT_ORDER_STATUS_LABELS } from '@/constants/account-records';
 import { useAccountRecordDetails } from '@/hooks/useAccountRecordDetails';
+import { getRecordErrorMessage } from '@/server/account-records';
 import type { TAccountOrderRecord } from '@/types/account-records';
 import type { TSelectOption } from '@/types/select-option';
 

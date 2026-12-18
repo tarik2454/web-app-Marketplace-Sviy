@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
-import { requestAuthRoute } from '@/api/auth-session';
 import {
   GOOGLE_AUTH_LINK_START_PATH,
   GOOGLE_AUTH_LOGIN_START_PATH,
 } from '@/constants/google-auth';
+import { requestAuthRoute } from '@/server/auth-session';
 import {
   getFailureMessage,
   type TGoogleAuthLoginReturnPath,

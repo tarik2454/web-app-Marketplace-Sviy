@@ -108,9 +108,15 @@ test('password recovery only confirms after mocked requests succeed', async ({
   });
 
   await page.getByRole('link', { name: 'Встановити новий пароль' }).click();
-  await expect(page.getByLabel('Електронна пошта')).toHaveValue(
-    'seller@example.test'
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === '/recover-password' &&
+      url.searchParams.get('email') === 'seller@example.test'
   );
+  await expect(
+    page.getByRole('heading', { name: 'Встановити новий пароль', exact: true })
+  ).toBeVisible();
+  await expect(page.getByLabel('Електронна пошта')).toHaveCount(0);
   await page.getByLabel('Код підтвердження').fill('01234567');
   await page.getByLabel('Введіть новий пароль').fill('SecurePass123');
   await page.getByRole('button', { name: 'Підтвердити' }).click();

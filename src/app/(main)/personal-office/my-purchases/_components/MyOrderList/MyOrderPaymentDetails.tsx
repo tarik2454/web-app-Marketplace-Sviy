@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 
-import { getRecordErrorMessage } from '@/api/account-records';
 import { OrderSummary } from '@/app/(main)/personal-office/_components/AccountRecords';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import { getRecordErrorMessage } from '@/server/account-records';
 import type { TAccountOrderRecord } from '@/types/account-records';
 
 import MyOrderFeedback from './MyOrderFeedback';

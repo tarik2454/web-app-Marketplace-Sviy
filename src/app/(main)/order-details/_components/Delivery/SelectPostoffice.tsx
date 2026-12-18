@@ -4,7 +4,11 @@ import { useEffect, useState } from 'react';
 
 import { ErrorMessage, Field, useFormikContext } from 'formik';
 
-import { TDirectoryEntry, TDirectoryKind, getDirectory } from '@/api/delivery';
+import {
+  TDirectoryEntry,
+  TDirectoryKind,
+  getDirectory,
+} from '@/server/delivery';
 
 import type { TOrderFormValues } from '../../_types/order-form';
 

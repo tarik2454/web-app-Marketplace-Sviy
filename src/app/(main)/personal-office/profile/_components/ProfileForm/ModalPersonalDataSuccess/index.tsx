@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 
 import { CheckMarkIcon } from '@/assets/icons';
 import OrangeButton from '@/components/ui/Buttons/OrangeButton';
+import { ROUTES } from '@/constants/routes';
 import { useAppDispatch } from '@/hooks/useAppStore';
 import {
   deleteProfileThunk,
@@ -36,8 +37,6 @@ export default function ModalPersonalDataSuccess({
 
   const dispatch = useAppDispatch();
 
-  const singUpPage = '/signup';
-
   const handleUpdateProfile = async () => {
     if (!dataToSubmitUpdate) return;
 
@@ -59,7 +58,7 @@ export default function ModalPersonalDataSuccess({
       await dispatch(deleteProfileThunk()).unwrap();
       setShowModal?.(false);
       toast.success('Ваш профіль успішно видалено');
-      router.push(singUpPage);
+      router.push(ROUTES.SIGN_UP);
     } catch (error) {
       setShowModal?.(false);
       toast.error(getFailureMessage(error));

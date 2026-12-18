@@ -11,7 +11,6 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { fetchProductById, fetchProducts } from '@/api/products';
 import {
   DEFAULT_PRODUCT_PAGE_SIZE,
   MAX_CATALOG_PAGES,
@@ -19,6 +18,7 @@ import {
   MAX_RECENTLY_VIEWED,
   isProductPurchasable,
 } from '@/constants/marketplace';
+import { fetchProductById, fetchProducts } from '@/server/products';
 import {
   getBuyerServerSnapshot,
   getBuyerStateSnapshot,

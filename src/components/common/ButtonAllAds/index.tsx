@@ -2,9 +2,11 @@ import { ReactNode } from 'react';
 
 import Link from 'next/link';
 
+import { ROUTES } from '@/constants/routes';
+
 export default function ButtonAllAds({
   children,
-  pageLink = '/',
+  pageLink = ROUTES.HOME,
 }: {
   children?: ReactNode;
   pageLink?: string;

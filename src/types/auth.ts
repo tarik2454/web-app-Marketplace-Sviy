@@ -1,3 +1,5 @@
+import type { ROUTES } from '@/constants/routes';
+
 import type { TAddress } from './profile';
 
 export type TAuthUser = {
@@ -28,7 +30,8 @@ export type TAuthResponse = {
   user?: TAuthUser;
 };
 
-export type TGoogleAuthLoginReturnPath = '/signin' | '/signup';
+export type TGoogleAuthLoginReturnPath =
+  typeof ROUTES.SIGN_IN | typeof ROUTES.SIGN_UP;
 
 export function getFailureMessage(
   failure: unknown,
