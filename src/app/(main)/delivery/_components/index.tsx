@@ -8,7 +8,7 @@ export default function DeliveryPage() {
     <PageWrapper
       title="Доставка та оплата"
       breadcrumbClassName="mb-11 md:mb-[38px] xl:mb-[98px]"
-      titleClassName="visually-hidden"
+      titleClassName="sr-only"
     >
       <DeliveryInfo />
       <PayInfo />

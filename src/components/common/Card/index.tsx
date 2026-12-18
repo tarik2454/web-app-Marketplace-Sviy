@@ -85,7 +85,7 @@ export default function Card({ product }: { product: TProduct }) {
             aria-label={`Додати ${name} в кошик`}
             onClick={() => addToCart(product)}
             disabled={!canPurchase}
-            className="custom-box-shadow relative z-10 flex w-[214px] max-w-[calc(100%-56px)] items-center justify-center rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 py-3 text-white transition-colors hover:to-amber-500 focus:to-amber-500 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300 xl:w-[186px]"
+            className="relative z-10 flex w-[214px] max-w-[calc(100%-56px)] items-center justify-center rounded-[20px] bg-gradient-to-r from-amber-500 to-orange-300 py-3 text-white shadow-[0_2px_4px_0_rgba(0,0,0,0.14)] transition-colors hover:to-amber-500 focus:to-amber-500 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-300 xl:w-[186px]"
           >
             <span className="text-base font-normal leading-relaxed">
               {canPurchase ? 'В кошик' : 'Немає в наявності'}

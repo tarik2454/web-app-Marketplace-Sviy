@@ -10,6 +10,8 @@ import 'swiper/css/autoplay';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons';
 import ButtonAllAds from '@/components/common/ButtonAllAds';
 import Card from '@/components/common/Card';
+import styles from '@/styles/Slider.module.css';
+import paginationStyles from '@/styles/swiper-pagination.module.css';
 import type { TProduct } from '@/types/marketplace';
 
 export default function Slider({
@@ -23,10 +25,13 @@ export default function Slider({
     <>
       <Swiper
         modules={[Navigation, Pagination, A11y, Autoplay]}
-        navigation={{ nextEl: '.mySwiper-next', prevEl: '.mySwiper-prev' }}
+        navigation={{
+          nextEl: `.${styles.nextButton}`,
+          prevEl: `.${styles.previousButton}`,
+        }}
         pagination={{ clickable: true }}
         autoplay={{ delay: 3000 }}
-        className="mySwiper"
+        className={`${styles.slider} ${paginationStyles.withPagination}`}
         breakpoints={{
           // when window width is >= 320px
           320: {
@@ -61,14 +66,14 @@ export default function Slider({
         <div className="hidden gap-3 md:flex">
           <button
             type="button"
-            className="mySwiper-prev"
+            className={styles.previousButton}
             aria-label="Попередні товари"
           >
             <ChevronLeftIcon />
           </button>
           <button
             type="button"
-            className="mySwiper-next"
+            className={styles.nextButton}
             aria-label="Наступні товари"
           >
             <ChevronRightIcon />
